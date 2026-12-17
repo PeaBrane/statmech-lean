@@ -92,4 +92,10 @@ example (N : Normalization) (u : Values) : IsEmpty (FourData N u 0) := by
   refine ⟨fun D ↦ ?_⟩
   exact N.amplitude_pos.ne (N.identify D le_rfl).1
 
+-- The level-six shift permits the vacuum to energy edge, but the vacuum null excludes it.
+example : SpinShift (Kac.label (Kac.emb 0)) (Kac.weight (Kac.emb 2)) ∧
+    ¬ Kac.Tests (Kac.emb 0) (Kac.emb 2) := by
+  refine ⟨(Kac.step_iff _ _).mp (by decide), fun h ↦ ?_⟩
+  exact (show ¬ Generation.SpinEdge 0 2 by decide) h.edge
+
 end Examples

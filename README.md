@@ -73,6 +73,8 @@ Three-state Potts theory gives a useful test case. Suppose two hierarchies agree
 
 The proof cancels a whole family of [descendants](StatMech/CFT/Descendants.lean) and uses [polarization](StatMech/Analysis/Coefficients.lean) to separate the remaining factors. On a [generic complex line](StatMech/Analysis/GenericLine.lean), the resulting collision bounds force a first difference to vanish. [Spin reconstruction](StatMech/CFT/SpinReconstruction.lean#L84-L107) starts with limits of finite clock-spin expectations. Given the analytic forms at three and four points and fusion data for higher neutral words, it proves agreement of all separated moments. Constructing those inputs for the critical lattice remains open in Lean.
 
+Why are there six candidate weights? A [level-six null relation](StatMech/CFT/SpinNull.lean) constrains spin insertions between primary states. Given Ward transfer and the ten-label unitary classification, [three more endpoint tests](docs/four-spin.md#which-channels-survive-a-spin-insertion) narrow the allowed transitions in the spin-generated space.
+
 A separate [spectrum theorem](StatMech/CFT/Multiplicity.lean#L286-L323) derives the twelve primary lines within a given list of candidate weights. Its inputs include a radial spin space, a rule for inserting another spin, analytic triple charts, and a dictionary relating pair projections to the braid matrices. The [color calculation](StatMech/CFT/NeutralCharge.lean) tracks how the three color characters act.
 
 ## Get started

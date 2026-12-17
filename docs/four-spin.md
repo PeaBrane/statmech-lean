@@ -70,6 +70,22 @@ A real-slice pairing of the six functions determines all its matrix entries by [
 
 [FourData](../StatMech/CFT/FourPointUnique.lean#L96-L110) specifies an expansion, the two symmetries, the vacuum limits and the equal-charge spin limit. [FourPointModel.lean](../StatMech/CFT/FourPointModel.lean) constructs a solution from the charge projectors. With channel scales $d_i$, the positive three-point amplitude is $\sqrt{2}|d_4|/|d_0|$. [Changing normalization](../StatMech/CFT/SpinReconstruction.lean#L24-L46) leaves this amplitude and all three scalar functions on the lens unchanged.
 
+## Which channels survive a spin insertion?
+
+For a highest-weight spin of weight $1/15$ at central charge $4/5$, there are eleven ordered partitions of level six. [SpinNull.lean](../StatMech/CFT/SpinNull.lean) combines the corresponding descendants. The first two positive modes kill the combination. So do all the others, and unitarity forces its norm to vanish.
+
+A [reduced Ward recursion](../StatMech/CFT/SpinPolynomial.lean) evaluates the same eleven terms between two primary states. Write $h(x)=(x^2-1)/120$. For a nonzero coefficient with incoming weight $h(x)$, the [factored polynomial](../StatMech/CFT/SpinRule.lean) forces the outgoing weight to be
+
+$
+h(x+j),\qquad j\in\{-16,-6,-4,4,6,16\}.
+$
+
+All the shifts are even. Starting at the vacuum $x=1$ therefore leaves six of the ten labels in the unitary classification. [KacSupport.lean](../StatMech/CFT/KacSupport.lean) extends this restriction to the closed span of spin words and uses integral rotation to pair the left and right weights.
+
+There is a trap here. The shift $1\mapsto 7$ would allow the vacuum to couple to the energy field. But translation kills the vacuum. This and two more [endpoint relations](../StatMech/CFT/Endpoint.lean) remove the unordered pairs $(0,2/5)$, $(2/5,7/5)$ and $(7/5,3)$. The surviving [graph](../StatMech/CFT/SpinGraph.lean) agrees exactly with the minimal-model triangle and parity tests.
+
+These are necessary conditions. The argument takes the ten-label decomposition as input. It also needs a dense set of spin words and a way to detect each nonzero transition by primary matrix elements satisfying the local Ward tests. It does not construct a nonzero coupling on every surviving edge.
+
 ## Where the lattice enters
 
 [SpinScaling.lean](../StatMech/Potts/SpinScaling.lean) starts with expectations of clock spins on finite networks. FK positivity fixes the sign of the amplitude. [Exhaustion.lean](../StatMech/Potts/Exhaustion.lean) converts iterated limits in volume and mesh into a common sequence using finite windows. [Permuting the marked points and using continuity](../StatMech/CFT/SpinIdentification.lean) extends the comparison to every separated quadruple, including ties at the edge of the lens.
