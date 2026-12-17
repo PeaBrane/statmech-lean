@@ -28,10 +28,10 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Finite probability and observables | [Weights and marginal transfer](StatMech/Finite/Weight.lean) · [Gibbs laws, quenched averages and gauge symmetry](StatMech/Finite/Gibbs.lean) |
 | Graphs and random clusters | [Bond configurations and connected components](StatMech/Finite/Bonds.lean) · [Edwards–Sokal coupling](StatMech/Potts/Coupling.lean) |
 | Correlation inequalities | [FK positive association and stochastic monotonicity](StatMech/Potts/Association.lean) |
-| Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Finite-range Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
+| Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Borel conditional laws](StatMech/Gibbs/Events.lean) · [Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
-| Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) |
-| Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) |
+| Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) |
+| Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) · [Signed orders](StatMech/Analysis/Divisor.lean) |
 | Two-dimensional conformal field theory | [An affine-line criterion for three-state Potts correlations](StatMech/CFT/ThreeState.lean) |
 
 ### Conventions
@@ -49,9 +49,14 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 **Infinite volume.** Every locally finite interaction of finite support terms on countably many sites with nonempty finite spins admits a Gibbs state. The library constructs the resampling kernels, proves consistency and takes a compact intersection of weakly closed constraints. Examples include the nearest-neighbor three-state model on the whole square lattice. Existence leaves uniqueness and convergence of any particular sequence of volumes open.
 
-**A paper theorem.** [Theorem 2, equations (2) and (3)](https://peabrane.github.io/files/papers/25026035.pdf#page=2) of *Failure of Nishimori domination for cut energies in the fair ±J Ising model* is [`FourCycle.checkerboard_cut`](StatMech/Ising/FourCycle.lean#L134-L159). It derives both exact, strictly positive differences from the Gibbs experiment for every $\beta>0$.
+### From papers to Lean
 
-**An application with open inputs.** The three-state criterion proves a ten-spin cutoff under stated growth and weight bounds. Its uniqueness theorem assumes agreement through degree two and a way to obtain a witness from agreement at the preceding degree and a current discrepancy. Constructing those witnesses for the physical correlations and identifying the full CFT remain open formalization tasks.
+[Theorem 2, equations (2) and (3)](https://peabrane.github.io/files/papers/25026035.pdf#page=2) of *Failure of Nishimori domination for cut energies in the fair ±J Ising model* is [`FourCycle.checkerboard_cut`](StatMech/Ising/FourCycle.lean#L134-L159). It derives both exact, strictly positive differences from the Gibbs experiment for every $\beta>0$.
+
+[Theorem 1, equations (1) and (2)](https://peabrane.github.io/files/papers/25042583.pdf#page=2) of *Exponential and extremal Nishimori comparisons for binary Ising disorder* is [`Tilt.nishimori_comparisons`](StatMech/Ising/Nishimori.lean#L46-L93). The [comparison predicate](StatMech/Ising/Tilt.lean#L27-L34) spells out the direction, equality at tilt one and exact strictness criteria. The result concerns simultaneous satisfaction and joint exponential tests. The four-cycle example shows why the choice of test matters.
+
+### An application with open inputs
+ The three-state criterion proves a ten-spin cutoff under stated growth and weight bounds. Its uniqueness theorem assumes agreement through degree two and a way to obtain a witness from agreement at the preceding degree and a current discrepancy. Constructing those witnesses for the physical correlations and identifying the full CFT remain open formalization tasks.
 
 ## Get started
 
