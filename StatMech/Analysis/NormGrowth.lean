@@ -33,8 +33,10 @@ lemma NormCharts.constant_near_peak (charts : NormCharts F u) {z : ℂ}
     rintro _ ⟨t, ht, rfl⟩
     exact ht)
 
-/-- An upper power bound at infinity for a nonzero continuous norm cannot decay. -/
-theorem NormCharts.exponent_nonneg (charts : NormCharts F u) (hc : Continuous u)
+/-- On the plane a continuous profile with locally constant global peaks cannot
+have a positive value and decay to zero at infinity. -/
+theorem exponent_nonneg_of_peak (hc : Continuous u)
+    (peak : ∀ z, (∀ w, u w ≤ u z) → ∀ᶠ w in 𝓝 z, u w = u z)
     (hne : ∃ z, 0 < u z) {K d : ℝ}
     (hg : ∀ᶠ z in cocompact ℂ, u z ≤ K * ‖z‖ ^ d) : 0 ≤ d := by
   by_contra! hd
@@ -59,11 +61,17 @@ theorem NormCharts.exponent_nonneg (charts : NormCharts F u) (hc : Continuous u)
     refine ⟨isClosed_eq hc continuous_const, isOpen_iff_mem_nhds.mpr ?_⟩
     intro w hw
     change u w = u a at hw
-    exact (charts.constant_near_peak (z := w) (fun t => (hmax t).trans_eq hw.symm)).mono
+    exact (peak w (fun t => (hmax t).trans_eq hw.symm)).mono
       (fun _ h => h.trans hw)
   obtain ⟨b, hb⟩ := hsmall.exists
   have heq : u b = u a := Set.eq_univ_iff_forall.mp (hcl.eq_univ ⟨a, rfl⟩) b
   exact hb.not_ge ((hmax z).trans_eq heq.symm)
+
+/-- An upper power bound at infinity for a nonzero continuous norm cannot decay. -/
+theorem NormCharts.exponent_nonneg (charts : NormCharts F u) (hc : Continuous u)
+    (hne : ∃ z, 0 < u z) {K d : ℝ}
+    (hg : ∀ᶠ z in cocompact ℂ, u z ≤ K * ‖z‖ ^ d) : 0 ≤ d :=
+  exponent_nonneg_of_peak hc (fun _ => charts.constant_near_peak) hne hg
 
 /-- The global sub-mean inequality makes sense even for a scalar extension
 that is not given in holomorphic charts at exceptional points. -/

@@ -1,6 +1,6 @@
 module
 
-public import StatMech.Analysis.NormGrowth
+public import StatMech.Analysis.Punctured
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 The analytic input is a norm on a generic line after removing the prescribed pair powers. -/
 @[expose] public section
 noncomputable section
-open Filter Finset
+open Filter Finset Topology
 namespace StatMech.ThreeState
 
 def sign (s : Bool) : ℝ := if s then 1 else -1
@@ -45,17 +45,35 @@ theorem cost_identity (t : ℝ) (s : Fin n → Bool) :
   change 4 * ((n : ℝ) + ∑ i, ∑ j, p i j) = _
   linarith only [h]
 
+/-- Only regular points need a holomorphic branch. At the excluded collisions
+the normalized profile can be assigned zero, provided it stays bounded nearby. -/
+def PuncturedLine (u : ℂ → ℝ) : Prop :=
+  ∃ (S : Finset ℂ) (D : ℕ), (∀ w, 0 ≤ u w) ∧ (∃ w ∉ S, 0 < u w) ∧
+    (∀ a ∈ S, ∃ M : ℝ, ∀ᶠ w in 𝓝 a, u w ≤ M) ∧
+    ∀ z ∉ S, ∃ f : ℂ → EuclideanSpace ℂ (Fin D),
+      (∀ᶠ w in 𝓝 z, DifferentiableAt ℂ f w) ∧ ∀ᶠ w in 𝓝 z, u w = ‖f w‖
+
+theorem PuncturedLine.exponent_nonneg {u : ℂ → ℝ} (h : PuncturedLine u) {K d : ℝ}
+    (hg : ∀ᶠ w in cocompact ℂ, u w ≤ K * ‖w‖ ^ d) : 0 ≤ d := by
+  obtain ⟨S, D, hu, hne, hb, hf⟩ := h
+  refine punctured_exponent_nonneg S hu ?_ hb hne hg
+  intro z hz
+  obtain ⟨f, hd, he⟩ := hf z hz
+  exact SupportedAt.of_local_norm hd he
+
 /-- A nonzero factor of weight b on a generic affine line. The norm has been
-divided by the pair powers. Either global sub-means or continuous chart descent
-and the asymptotic bound must come from the model. -/
+divided by the pair powers. The local data and the asymptotic
+bound must come from the model. -/
 def LineWitness (s : Fin n → Bool) (t b : ℝ) : Prop :=
-  ∃ (u : ℂ → ℝ) (K : ℝ), (∃ z, 0 < u z) ∧
-    (CircleMeans u ∨ (Continuous u ∧ ∃ d : ℕ, NormCharts (EuclideanSpace ℂ (Fin d)) u)) ∧
+  ∃ (u : ℂ → ℝ) (K : ℝ), (PuncturedLine u ∨
+    ((∃ z, 0 < u z) ∧ (CircleMeans u ∨
+      (Continuous u ∧ ∃ d : ℕ, NormCharts (EuclideanSpace ℂ (Fin d)) u)))) ∧
     ∀ᶠ z in cocompact ℂ, u z ≤ K * ‖z‖ ^ (b - cost t s / 15)
 
 theorem weight_bound {s : Fin n → Bool} {t b : ℝ} (h : LineWitness s t b) :
     cost t s ≤ 15*b := by
-  obtain ⟨_, _, hne, hm | ⟨hc, _, hchart⟩, hg⟩ := h
+  obtain ⟨_, _, hp | ⟨hne, hm | ⟨hc, _, hchart⟩⟩, hg⟩ := h
+  · linarith [hp.exponent_nonneg hg]
   · linarith [hm.exponent_nonneg hne hg]
   · linarith [hchart.exponent_nonneg hc hne hg]
 

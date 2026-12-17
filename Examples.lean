@@ -1,6 +1,6 @@
 import StatMech
 
-/-! Regression checks for easy-to-confuse cases of the finite identities. -/
+/-! Regression checks for the finite identities and the analytic boundary cases. -/
 open StatMech
 open Classical
 noncomputable section
@@ -28,5 +28,27 @@ example :
 -- The affine-line exclusion cannot start at two spins of opposite charge.
 example : ThreeState.cost 8 ![false, true] = 0 := by
   norm_num [ThreeState.cost, ThreeState.pair, Fin.sum_univ_succ]
+
+open Filter Topology
+
+-- One can assign zero at a puncture even when the regular values tend to one.
+def puncturedOne (z : ℂ) : ℝ := if z = 0 then 0 else 1
+
+example {K d : ℝ} (hg : ∀ᶠ z in cocompact ℂ, puncturedOne z ≤ K * ‖z‖ ^ d) :
+    0 ≤ d := by
+  refine punctured_exponent_nonneg {0} ?_ ?_ ?_ ⟨1, by simp, by simp [puncturedOne]⟩ hg
+  · intro z
+    unfold puncturedOne
+    split <;> norm_num
+  · intro z hz
+    simp only [Finset.mem_singleton] at hz
+    apply SupportedAt.of_local_norm (g := fun _ => (1 : ℂ))
+      (Eventually.of_forall fun _ => differentiableAt_const _)
+    filter_upwards [eventually_ne_nhds hz] with w hw
+    simp [puncturedOne, hw]
+  · intro a _
+    refine ⟨1, Eventually.of_forall fun w => ?_⟩
+    unfold puncturedOne
+    split <;> norm_num
 
 end Examples

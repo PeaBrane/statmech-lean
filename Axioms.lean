@@ -34,6 +34,15 @@ open StatMech
 #print axioms NormCharts.constant_near_peak
 #print axioms NormCharts.exponent_nonneg
 #print axioms CircleMeans.exponent_nonneg
+#print axioms exponent_nonneg_of_peak
+#print axioms SupportedAt.of_local_norm
+#print axioms SupportedAt.peak
+#print axioms SupportedAt.barrier
+#print axioms barrier_at_puncture
+#print axioms barrier_growth
+#print axioms SupportedAt.exponent_nonneg
+#print axioms punctured_exponent_nonneg
+#print axioms ThreeState.PuncturedLine.exponent_nonneg
 #print axioms ThreeState.cost_identity
 #print axioms ThreeState.weight_bound
 #print axioms ThreeState.first_appearance

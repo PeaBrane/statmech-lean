@@ -7,4 +7,5 @@ public import StatMech.Potts.TwoPoint
 public import StatMech.Potts.Charges
 public import StatMech.Potts.LowPoints
 public import StatMech.Analysis.NormGrowth
+public import StatMech.Analysis.Punctured
 public import StatMech.CFT.ThreeState
