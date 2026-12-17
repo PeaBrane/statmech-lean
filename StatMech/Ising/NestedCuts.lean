@@ -1,7 +1,7 @@
 module
 
 public import StatMech.Ising.FourCycle
-public import StatMech.Finite.Bonds
+public import StatMech.Finite.Cut
 import Mathlib.Tactic.FinCases
 
 /-! Nested minimal cuts on the four-cycle. The upper orthants and their increasing union
@@ -18,8 +18,7 @@ def shore₁ : Finset (Fin 4) := {0}
 
 def shore₂ : Finset (Fin 4) := univ.erase 2
 
-def cut (A : Finset (Fin 4)) : Finset (Fin 4) :=
-  univ.filter (fun i ↦ decide (cycle.src i ∈ A) ≠ decide (cycle.dst i ∈ A))
+abbrev cut := cycle.cut
 
 /-- Deleting these edges separates 0 and 2. Deleting any proper subset leaves the entire
 graph connected. -/

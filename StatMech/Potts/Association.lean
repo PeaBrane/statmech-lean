@@ -1,5 +1,6 @@
 module
 
+public import StatMech.Finite.Probability
 public import StatMech.Potts.Coupling
 import Mathlib.Combinatorics.SetFamily.FourFunctions
 import Mathlib.Algebra.Group.Fin.Basic
@@ -98,20 +99,6 @@ end StatMech.Network
 namespace StatMech.Weight
 
 variable {Ω : Type*} [Fintype Ω] (μ ν : Weight Ω)
-
-private def prob (x : Ω) : ℝ := μ.total⁻¹ * μ.mass x
-
-private theorem prob_nonneg : 0 ≤ μ.prob :=
-  fun x ↦ mul_nonneg (inv_nonneg.mpr μ.total_pos.le) (μ.nonneg x)
-
-private theorem sum_prob : ∑ x, μ.prob x = 1 := by
-  unfold prob
-  rw [← mul_sum]
-  exact inv_mul_cancel₀ μ.total_pos.ne'
-
-private theorem expect_prob (f : Ω → ℝ) :
-    μ.expect f = ∑ x, μ.prob x * f x := by
-  simp only [expect, smul_eq_mul, prob, mul_sum, mul_assoc]
 
 private theorem unshift (f g : Ω → ℝ) (c : ℝ)
     (h : μ.expect (fun x ↦ f x + c) * μ.expect g ≤ μ.expect (fun x ↦ (f x + c) * g x)) :

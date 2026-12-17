@@ -26,11 +26,16 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | I want to work with… | Start here |
 | --- | --- |
 | Finite probability and observables | [Weights and marginal transfer](StatMech/Finite/Weight.lean) · [Gibbs laws, quenched averages and gauge symmetry](StatMech/Finite/Gibbs.lean) |
+| Independent random variables | [Finite product laws and coordinate comparison](StatMech/Finite/Product.lean) · [Indicator count bounds](StatMech/Probability/Trials.lean) · [Bond activation](StatMech/Probability/Activation.lean) |
 | Graphs and random clusters | [Bond configurations and connected components](StatMech/Finite/Bonds.lean) · [Edwards–Sokal coupling](StatMech/Potts/Coupling.lean) |
-| Correlation inequalities | [FK positive association and stochastic monotonicity](StatMech/Potts/Association.lean) |
+| Correlation inequalities | [FK positive association and stochastic monotonicity](StatMech/Potts/Association.lean) · [Character correlations at all orders](StatMech/Potts/Correlation.lean) |
+| Critical FK estimates | [Fixed-ratio annuli](StatMech/Analysis/Annuli.lean) · [One-arm transfer](StatMech/FK/OneArm.lean) · [Reflection estimates](StatMech/FK/Reflection.lean) |
 | Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Borel conditional laws](StatMech/Gibbs/Events.lean) · [Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
 | Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
+| Long-range percolation | [Kernel and critical point](StatMech/Percolation/LongRange/Model.lean) · [Finite network bridge](StatMech/Percolation/Network.lean) · [Critical clusters](StatMech/Percolation/LongRange/Clusters.lean) |
+| Disordered XY | [One-edge interpolation and independent disorder](StatMech/XY/Comparison.lean) · [Bond dilution](StatMech/XY/Dilution.lean) |
+| Periodic negative-Riesz gases | [Palm law](StatMech/Riesz/Statement.lean) · [Log-concave tails](StatMech/Probability/LogConcaveTails.lean) · [Fourier intensity](StatMech/Probability/Fourier.lean) |
 | Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Selected limits](StatMech/CMR/Transfer.lean) |
 | Spatial averages | [Følner windows and the mean ergodic theorem](StatMech/Analysis/Ergodic.lean) · [Stationary limits](StatMech/CMR/Stationary.lean) |
 | Special functions | [Gauss equation and Wronskian](StatMech/Analysis/Gauss.lean) · [Local uniqueness](StatMech/Analysis/GaussUnique.lean) · [Pfaff transformation](StatMech/Analysis/Pfaff.lean) · [Quadratic transformation](StatMech/Analysis/Quadratic.lean) · [ODE bases](StatMech/Analysis/ODEBasis.lean) |
@@ -49,19 +54,38 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 **Finite models.** Both Edwards–Sokal marginals, partition equality and expectation transfer are proved. Clusterwise charge neutrality determines multipoint character averages, even with repeated marks. In the three-state four-point example the all-connected event contributes once.
 
-**Random clusters.** On any finite network, increasing real observables are positively correlated for $q\geq 1$. Raising the edge activities and lowering $q$ within that range increases their expectations. Zero activities are allowed.
+**Random clusters.** On any finite network, increasing real observables are positively correlated for $q\geq 1$. Raising the edge activities and lowering $q$ within that range increases their expectations. Zero activities are allowed. [Character moments](StatMech/Potts/Correlation.lean) increase with the activities. The moment of a product of two character words is at least the product of the moments, even for overlapping sites. The key observation is that merging neutral clusters preserves neutrality.
 
-**Infinite volume.** Every locally finite interaction of finite support terms on countably many sites with nonempty finite spins admits a Gibbs state. The library constructs the resampling kernels, proves consistency and takes a compact intersection of weakly closed constraints. Examples include the nearest-neighbor three-state model on the whole square lattice. Existence leaves uniqueness and convergence of any particular sequence of volumes open.
+**Infinite volume.** Every locally finite interaction of finite support terms on countably many sites with nonempty finite spins admits a Gibbs state. The library constructs the resampling kernels, proves consistency and takes a compact intersection of weakly closed constraints. Examples include the nearest-neighbor three-state model on the whole square lattice. When every finite set lies in a finite region with no crossing interactions, [`unique_dlr_of_closed`](StatMech/Gibbs/FiniteComponents.lean) also proves uniqueness. This includes interactions supported on finite components. General existence alone gives no convergence assertion for a chosen sequence of volumes.
 
 ### From papers to Lean
+
+**Long-range percolation.** For independent bonds on $\mathbb Z^d$, $d\ge 2$, assume a nonnegative summable kernel invariant under signed coordinate permutations, positive on nearest neighbors, with $\liminf_n n^d T(n)=0$ for the tail outside the radius-$n$ cube. [`Kernel.main`](StatMech/Percolation/LongRange/Main.lean) proves a positive critical point, a finite supercritical parameter and $\theta(\beta_c)=0$. [`Kernel.critical_finite_clusters_ae`](StatMech/Percolation/LongRange/Clusters.lean) then rules out infinite clusters at every vertex simultaneously almost surely. The original [companion proof](https://github.com/PeaBrane/lr-continuity-lean/tree/89e39848c07382de6da96c9742d50f5f5d42fdf4) supplies the main theorem.
+
+**Diluted spins.** [`Kernel.critical_unique_dlr_ae`](StatMech/Percolation/Gibbs.lean) combines these results. At the critical bond parameter, almost every configuration admits a unique Gibbs state for every locally finite finite-spin interaction whose terms stay inside the realized open components, at every thermal inverse temperature. Arbitrary signs are allowed. The support restriction applies to each realized configuration.
+
+**Negative-Riesz gas.** For $0<a<1$, $N\ge2$ and $\beta>0$, [`uniform_particle_displacements`](StatMech/Riesz/Main.lean) gives the exact means, a second moment bound of $96/(a^2(1-a)\beta)$ for displacements, exponential tails and an exponential moment bound. [`fourier_intensity_lower`](StatMech/Riesz/Fourier.lean) deduces a uniform first-harmonic lower bound. Both statements concern the finite periodic Palm density with the image kernel. The [companion proof](https://github.com/PeaBrane/negative-riesz-lean/tree/360b82637451a521f5f6e202d9a015ca675f02a1) starts from that density. The labeled-ensemble reduction and infinite-volume Gibbs limit are outside this formalization.
+
+**Disordered XY.** [`XY.independent_comparison`](StatMech/XY/Comparison.lean) compares the quenched response for independent, finitely supported nonnegative couplings to its value at $-\tfrac12\log\mathbb E e^{-2K_e}$ on each edge. [`XY.dilution_comparison`](StatMech/XY/Dilution.lean) compares densities $0\le p\le q\le1$ with $q>0$ by reducing the coupling at density $q$. Both proofs assume the derivative identities, the two Ginibre covariance signs and the bound on the bond mean in `XY.Response`. Deriving these inputs from the XY spin integrals is a separate step.
 
 [Theorem 2, equations (2) and (3)](https://peabrane.github.io/files/papers/25026035.pdf#page=2) of *Failure of Nishimori domination for cut energies in the fair ±J Ising model* is [`FourCycle.checkerboard_cut`](StatMech/Ising/FourCycle.lean#L134-L159). It derives both exact, strictly positive differences from the Gibbs experiment for every $\beta>0$. [Proposition 3](StatMech/Ising/NestedCuts.lean#L137-L164) gives nested cuts for which the comparison holds on every upper orthant and reverses on a union of two of them.
 
 [Theorem 1, equations (1) and (2)](https://peabrane.github.io/files/papers/25042583.pdf#page=2) of *Exponential and extremal Nishimori comparisons for binary Ising disorder* is [`Tilt.nishimori_comparisons`](StatMech/Ising/Nishimori.lean#L46-L93). The [comparison predicate](StatMech/Ising/Tilt.lean#L27-L34) spells out the direction, equality at tilt one and exact strictness criteria. The result concerns simultaneous satisfaction and joint exponential tests. The four-cycle example shows why the choice of test matters.
 
+**Nishimori cut comparisons.** [Theorem 2](StatMech/Ising/CutComparison.lean) treats simultaneous maximal absolute energies and products of cosh ratios on edge-disjoint cuts. [Flipping a shore](StatMech/Ising/CutFlip.lean) averages the two orientations exactly and allows overlapping shores. With unit couplings and at most three edges per cut, [every upper orthant](StatMech/Ising/CutOrthant.lean) reduces to an alignment event or the empty event.
+
 [Lemmas 2 and 3](https://peabrane.github.io/files/papers/24455534.pdf#page=2) of *Blue-Cluster Density Imbalance Characterizes Overlap Order in the Edwards–Anderson Spin Glass* start with a graph split at a proposed cluster. [Closing the cut](StatMech/CMR/Cluster.lean#L114-L132) makes the exterior overlap a negative ratio of sums of squares. For a [singleton](StatMech/CMR/Root.lean#L88-L107), the bound has an explicit coefficient. Both statements allow several edges to meet the same exterior spin.
 
 For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean#L164-L170) proves both directions of the order equivalence and a strict moment comparison. It takes a weak limit, finite-model identities, spatial averages and a local expansion with centered errors as inputs. Applying it to Theorem 1 still requires constructing those data together for the periodic two-replica experiment.
+
+### Which FK estimates are conditional?
+
+Two separate arguments from [OpenAI 223a](https://github.com/openai/math/blob/4eaee87548250b2682affda7d05d947c05554bae/preprints/Square-lattice-FK-interfaces-and-nested-loops-for-1-leq-q-lt-4-September-23-2026/paper.pdf) are available through `StatMech.FK`.
+
+- In §§16.1 and 16.3, [`one_arm_exponent`](StatMech/FK/OneArm.lean) takes weak convergence, open and closed rim comparisons, continuum power bounds and quasi-multiplicativity as hypotheses. It derives the lattice exponent without assuming a uniform rate of convergence across radius ratios. For square-bond percolation the continuum input is $5/48$. [`arm_exponent`](StatMech/FK/Arms.lean) also works directly with logarithmic envelopes.
+- In §9.3, [`ReflectionBound`](StatMech/FK/Reflection.lean) records the split multiplicities and the cost bound for each terminal diagram. Given such a tree and the inequalities (3.6) and (3.8), the proof derives (9.7) and an explicit power saving. With just two s-marks, the scalar inequalities allow zero saving. The formalization leaves the geometric construction of the tree and the third mark's charge as inputs.
+
+These arguments do not establish the paper's interface convergence theorem or resolve the validity of the diagram estimates.
 
 ### What can a half-turn see?
 
@@ -88,6 +112,17 @@ lake exe cache get
 ./check.sh
 ```
 
+For a focused build, use the same module name in Lean and Lake. For example,
+`import StatMech.XY` corresponds to `lake build StatMech.XY`. The subject roots are
+`Finite`, `Gibbs`, `Ising`, `Potts`, `FK`, `CMR`, `Analysis`, `CFT`, `Percolation`, `Riesz` and `XY`.
+`StatMech.Potts` covers finite models. The scaling interface is available through
+`StatMech.Potts.Exhaustion` and `StatMech.CFT`. Import individual
+[probability modules](StatMech/Probability) for model-independent estimates.
+The optional `StatMech.Percolation.Gibbs` application imports both the cluster and Gibbs results.
+The two imported paper proofs keep their `Peapods.LongRange` and
+`Peapods.NegativeRiesz` declaration namespaces. See the [source notes](OAI/README.md)
+for the shared upstream dependencies.
+
 Here is a first proof. In a compatible coloring, an open bond forces equal colors at its ends.
 
 ```lean
@@ -109,7 +144,7 @@ Try [Examples.lean](Examples.lean) next. It includes a disconnected configuratio
 
 1. Open an issue for a larger proposal. Include the mathematical statement, a reference when available, and a small case where the definitions matter.
 2. Keep model-independent lemmas in a reusable module. State physical inputs explicitly and give new public declarations a short mathematical description.
-3. Import the module in [StatMech.lean](StatMech.lean), list the theorem in [Axioms.lean](Axioms.lean), and add an example that would catch a mistake.
+3. Import the module through its subject root and add an example that would catch a mistake. [Axioms.lean](Axioms.lean) checks imported declarations and flags missing source modules automatically.
 4. Run `./check.sh` and open a pull request. The script builds the library, runs the examples and checks for admissions and nonstandard axiom dependencies. Use `./check.sh --fresh` for an additional Lean kernel replay.
 
 Created by Yan Ru Pei with AI-assisted proof development. Built on [mathlib](https://github.com/leanprover-community/mathlib4). Distributed under the [Apache License 2.0](LICENSE).

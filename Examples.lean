@@ -1,3 +1,5 @@
+module
+
 import StatMech
 
 /-! Regression checks for the finite identities and the analytic boundary cases. -/
@@ -104,3 +106,151 @@ example {m : ℂ} (h : Kac.PrimaryCoefficient (Kac.emb 2) (Kac.emb 0) m) : m = 0
   exact (show ¬ Generation.SpinEdge 2 0 by decide) (h.tests hn).edge
 
 end Examples
+
+namespace Examples.LongRange
+
+open Peapods.LongRange
+
+-- A compatible coloring is constant along a long-range path, even though
+-- the network chose one orientation for each unordered pair.
+example {d : ℕ} (G : FinGraph d) (ω : Config d) (x y : G.vertices)
+    (σ : G.vertices → Fin 3)
+    (hσ : G.network.Compatible (Network.openBonds (fun e : G.edges ↦ ω e.val)) σ)
+    (h : G.Conn ω x.val y.val) : σ x = σ y :=
+  G.network.eq_of_compatible _ hσ ((FinGraph.conn_iff_linked ω x y).mp h)
+
+-- Use the paper's liminf hypothesis, including kernels without a tail limit.
+example {d : ℕ} (K : Kernel d) (hd : 2 ≤ d) (hs : K.SignInvariant)
+    (hp : 0 < K.J (unitAt 0))
+    (ht : Filter.liminf (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ d * K.tail n))
+      Filter.atTop = 0) :
+    0 < K.critical ∧ ∀ᵐ ω ∂K.law K.critical, ∀ x, (cluster ω x).Finite := by
+  have hT := K.tailSmall_iff_liminf.mpr ht
+  exact ⟨(K.main hd hs hp hT).1, K.critical_finite_clusters_ae hd hs hp hT⟩
+
+-- In particular, a binary model may use arbitrary signed pair scores on open edges.
+example {d : ℕ} (K : Kernel d) (hd : 2 ≤ d) (hs : K.SignInvariant)
+    (hp : 0 < K.J (unitAt 0)) (ht : K.TailSmall) :
+    ∀ᵐ ω ∂K.law K.critical, ∀ H : Gibbs.Interaction (Vertex d) (Fin 2) ℕ,
+      (∀ e, ∃ x y, H.support e = {x, y} ∧ Adj ω x y) → ∀ β, ∃! μ, H.IsDLR β μ := by
+  filter_upwards [K.critical_unique_dlr_ae hd hs hp ht (Fin 2) ℕ] with ω h
+  intro H hH
+  apply h H
+  intro e i hi j hj
+  obtain ⟨x, y, he, hxy⟩ := hH e
+  simp only [he, Finset.mem_insert, Finset.mem_singleton] at hi hj
+  rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
+  · exact .refl
+  · exact Relation.ReflTransGen.single hxy
+  · exact Relation.ReflTransGen.single (adj_symm hxy)
+  · exact .refl
+
+end Examples.LongRange
+
+namespace Examples.Riesz
+
+open Peapods.NegativeRiesz MeasureTheory
+
+-- The explicit temperature condition gives strictly positive intensity at every size.
+example {a β : ℝ} (ha : 0 < a) (ha' : a < 1) (hβ : 0 < β)
+    (hc : 2 * Real.pi ^ 2 * (96 / (a ^ 2 * (1 - a))) < β) {N : ℕ} (hN : 2 ≤ N) :
+    0 < ∫ y, ‖Fourier.amplitude N (pos N y)‖ ^ 2 ∂palmLaw a β N := by
+  refine lt_of_lt_of_le ?_ (fourier_intensity_lower ha ha' hβ hN)
+  apply pow_pos
+  apply lt_max_of_lt_left
+  rw [sub_pos, ← mul_div_assoc]
+  exact (div_lt_one hβ).mpr hc
+
+-- At four displacement scales, exp(-4κ) = 1/3. The same C works at every size.
+example {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 2 ≤ N → ∀ β : ℝ, 0 < β → ∀ i < N,
+      palmLaw a β N {y | 4 * Real.sqrt (C / β) < |pos N y i - i|} ≤
+        ENNReal.ofReal (2 / 3) := by
+  obtain ⟨C, hC, h⟩ := uniform_particle_displacements ha ha'
+  refine ⟨C, hC, ?_⟩
+  intro N hN β hβ i hi
+  have hs : 0 < Real.sqrt (C / β) := by positivity
+  have he : LogConcave.tailRate * (4 * Real.sqrt (C / β)) / Real.sqrt (C / β) =
+      Real.log 3 := by
+    unfold LogConcave.tailRate
+    field_simp
+  have ht := (h N hN β hβ i hi).2.2.2.1 (4 * Real.sqrt (C / β)) (by positivity)
+  rwa [he, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3), ← div_eq_mul_inv] at ht
+
+end Examples.Riesz
+
+-- Thinning all the way to zero erases the coupling. Full retention recovers it.
+example (β : ℝ) : XY.thinned 0 β = 0 ∧ XY.thinned 1 β = β := by
+  simp [XY.thinned, Bond.rate, Bond.activation]
+
+-- Two independent occupied edges contribute the square of the one-edge mean.
+example (p : Set.Icc (0 : ℝ) 1) (β : ℝ) :
+    XY.diluted (fun z : Bool → ℝ ↦ z true * z false) p β = (p.val * β) ^ 2 := by
+  rw [XY.diluted, Weight.expect_prob, ← (Equiv.boolArrowEquivProd Bool).symm.sum_comp]
+  simp only [Weight.product_prob]
+  simp [Weight.prob, Weight.bernoulli, Weight.total,
+    Fintype.sum_prod_type, Equiv.boolArrowEquivProd]
+  ring
+
+namespace Examples.Cuts
+
+open StatMech.FourCycle Finset
+
+def shore (i : Bool) := if i then shore₁ else shore₂
+
+-- The two nested shores overlap. Their joint strict inequality comes from a
+-- surviving path after one edge is removed, with no partition enumeration.
+example (β : ℝ) (hβ : 0 < β) :
+    let f := Tilt.cutOrthant cycle shore univ (fun _ ↦ 1)
+    Tilt.tilted cycle β (fun _ ↦ 1) 0 f < Tilt.independent β (fun _ ↦ 1) f := by
+  have hs := nested_cuts β hβ
+  have hd : (↑(univ : Finset Bool) : Set Bool).PairwiseDisjoint (fun i ↦ cycle.cut (shore i)) := by
+    intro i _ j _ hij
+    cases i <;> cases j
+    · contradiction
+    · exact hs.2.1.symm
+    · exact hs.2.1
+    · contradiction
+  have hc (i : Bool) : (cycle.cut (shore i)).card = 2 := by cases i <;> decide
+  have ht := Tilt.cut_orthant_comparison cycle shore univ (fun _ ↦ 1) hβ hd
+    (fun i _ ↦ card_pos.mp (by rw [hc]; decide)) (fun i _ ↦ by rw [hc]; decide) 0
+  apply (ht.strict_lower (by constructor <;> norm_num)).mpr
+  refine ⟨fun i _ ↦ by rw [hc]; norm_num, 0, ?_, ?_⟩
+  · exact mem_biUnion.mpr ⟨true, mem_filter.mpr ⟨mem_univ _, by rw [hc]; norm_num⟩, by decide⟩
+  have h := hs.2.2.1.2 {0} (by decide) (cycle.src 0) (cycle.dst 0)
+  exact cycle.linked_mono _ (by decide) h
+
+-- At size four the intermediate magnitude two survives, so alignment alone
+-- cannot classify the upper orthants of the checkerboard cut.
+example : |Tilt.cutEnergy (fun _ ↦ 1) (cycle.cut {0, 2}) (fun i ↦ decide (i = 0))| = 2 := by
+  rw [show cycle.cut {0, 2} = {0, 1, 2, 3} by decide]
+  norm_num [Tilt.cutEnergy, Tilt.sign]
+
+end Examples.Cuts
+
+-- The two words share a site. Concatenation needs no disjoint-support assumption.
+example {V E C : Type*} [Fintype V] [Fintype E] [CommRing C] [Fintype C]
+    (G : Network V E) {v : E → ℝ} (hv : ∀ e, 0 ≤ v e)
+    {χ : AddChar C ℂ} (hχ : χ.IsPrimitive) (x y z : V) (a : C) :
+    let μ := G.potts v hv C
+    let W := fun u w (σ : V → C) ↦ χ (σ u * a) * χ (σ w * -a)
+    (μ.expect (W x y)).re * (μ.expect (W y z)).re ≤ (μ.expect (W x z)).re := by
+  let marks := fun (u w : V) (b : Bool) ↦ if b = true then u else w
+  let charges := fun b : Bool ↦ if b then a else -a
+  have h := G.multipoint_product hv hχ (marks x y) charges (marks y z) charges
+  unfold spinWord at h
+  simp only [Fintype.prod_bool, marks, charges, ↓reduceIte, Bool.false_eq_true] at h
+  have cancel (σ : V → C) : χ (σ y * -a) * χ (σ y * a) = 1 := by
+    rw [← χ.map_add_eq_mul, mul_neg, neg_add_cancel, χ.map_zero_eq_one]
+  simp_rw [mul_assoc, ← mul_assoc (χ (_ * -a)) (χ (_ * a)), cancel, one_mul] at h
+  exact h
+
+-- An uneven split can put all mirrored copies on one side. With three
+-- s-marks the paired cost is -1. Omitting one makes the same numbers sum to zero.
+example : FK.ReflectionBound (fun _ ↦ 0) (FK.bankCharges (-1) 1 1 1) 0
+    (fun _ ↦ 1) (-1) := by
+  refine FK.ReflectionBound.split (x := -2) (y := 0)
+    (l := fun _ ↦ 2 * 1) (r := fun _ ↦ 2 * 0) (by intro; decide) (by norm_num)
+    (.leaf (fun _ ↦ 1) ?_) (.leaf (fun _ ↦ 0) ?_)
+  · norm_num [FK.bankCharges, Fin.sum_univ_succ]
+  · simp

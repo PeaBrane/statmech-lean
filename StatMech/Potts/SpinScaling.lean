@@ -1,7 +1,7 @@
 module
 
 public import StatMech.Potts.LowPoints
-public import StatMech.Potts.Association
+public import StatMech.Potts.Correlation
 public import StatMech.CFT.Correlations
 
 /-!
@@ -58,20 +58,11 @@ theorem event_nonneg (n : ℕ) (P : Finset M.E → Prop) : 0 ≤ M.event n P := 
   exact mul_nonneg (inv_nonneg.mpr μ.total_pos.le)
     (sum_nonneg fun A _ ↦ mul_nonneg (μ.nonneg A) (by split <;> simp))
 
-private theorem expect_indicator {Ω : Type} [Fintype Ω] (μ : Weight Ω) (P : Ω → Prop) :
-    μ.expect (fun a ↦ if P a then (1 : ℂ) else 0) =
-      ↑(μ.expect (fun a ↦ if P a then (1 : ℝ) else 0)) := by
-  simp only [Weight.expect, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul,
-    Complex.ofReal_inv, Complex.ofReal_sum]
-  refine congrArg _ (sum_congr rfl ?_)
-  intro a _
-  split <;> simp
-
 theorem moment_eq (s : Fin n → Bool) (x : Fin n → ℂ) :
     M.moment n s x = ↑(M.event n (M.balanced s x)) := by
   unfold moment
   rw [M.net.multipoint M.v M.nonneg (ZMod.isPrimitive_stdAddChar 3)]
-  rw [expect_indicator]
+  rw [Weight.expect_indicator]
   simp only [event, ZMod.card, Nat.cast_ofNat, Complex.real_smul, Complex.ofReal_mul]
   rfl
 
@@ -266,28 +257,10 @@ variable (M : SpinMesh)
 theorem event_product {P Q R : Finset M.E → Prop}
     (hp : Monotone P) (hq : Monotone Q) (hr : ∀ A, P A → Q A → R A) (m n : ℕ) :
     M.event m P * M.event n Q ≤ M.event (m + n) R := by
-  let μ := M.net.fk M.v M.nonneg 3 (by norm_num)
-  let f := fun (S : Finset M.E → Prop) A ↦ if S A then (1 : ℝ) else 0
-  have mono (S : Finset M.E → Prop) (hs : Monotone S) : Monotone (f S) := by
-    intro A B hab
-    by_cases ha : S A
-    · simp [f, ha, show S B from hs hab ha]
-    simp [f, ha]
-    split <;> simp
   unfold event
   rw [mul_mul_mul_comm, pow_add]
   apply mul_le_mul_of_nonneg_left _ (mul_nonneg (pow_nonneg M.pos.le _) (pow_nonneg M.pos.le _))
-  refine (M.net.fk_positive_association M.nonneg (show (1 : ℝ) ≤ 3 by norm_num)
-    (mono P hp) (mono Q hq)).trans ?_
-  unfold Weight.expect
-  simp only [smul_eq_mul]
-  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr μ.total_pos.le)
-  apply sum_le_sum
-  intro A _
-  apply mul_le_mul_of_nonneg_left _ (μ.nonneg A)
-  unfold f
-  split_ifs <;> norm_num
-  exact ‹¬R A› (hr A ‹P A› ‹Q A›)
+  exact M.net.fk_event_product M.nonneg (show (1 : ℝ) ≤ 3 by norm_num) hp hq hr
 
 theorem linked_mono (x y : ℂ) : Monotone (M.linked x y) :=
   fun A _ h ↦ M.net.linked_mono A h

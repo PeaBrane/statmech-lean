@@ -1,5 +1,6 @@
 module
 
+public import StatMech.Finite.Product
 public import StatMech.Potts.Coupling
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
@@ -11,14 +12,6 @@ open Classical Finset
 namespace StatMech
 
 variable {I V E : Type*} [DecidableEq I] (C : Type*) [Fintype C] [Nonempty C]
-
-/-- Exchange a spare independent color with the color assigned to one component. -/
-def spareSwap (b : I) : ((I → C) × C) ≃ ((I → C) × C) :=
-  let f := fun x : (I → C) × C => (Function.update x.1 b x.2, x.1 b)
-  have h : Function.Involutive f := by
-    rintro ⟨σ, c⟩
-    simp [f]
-  ⟨f, f, h, h⟩
 
 variable [Fintype I]
 
