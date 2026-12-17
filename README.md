@@ -32,6 +32,8 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
 | Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
 | Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Selected limits](StatMech/CMR/Transfer.lean) |
+| Spatial averages | [Følner windows and the mean ergodic theorem](StatMech/Analysis/Ergodic.lean) · [Stationary limits](StatMech/CMR/Stationary.lean) |
+| Special functions | [Gauss equation and Wronskian](StatMech/Analysis/Gauss.lean) · [Local uniqueness](StatMech/Analysis/GaussUnique.lean) · [Pfaff transformation](StatMech/Analysis/Pfaff.lean) |
 | Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) · [Signed orders](StatMech/Analysis/Divisor.lean) |
 | Analytic germs | [Polarization](StatMech/Analysis/Polarization.lean) · [Independent right factors](StatMech/Analysis/MinimalTensor.lean) · [Coefficient extraction](StatMech/Analysis/Coefficients.lean) |
 | Two-dimensional conformal field theory | [Three-state degree bounds](StatMech/CFT/ThreeState.lean) · [Unitary charts](StatMech/CFT/Atlas.lean) · [Fusion and uniqueness](StatMech/CFT/Fusion.lean) |
@@ -59,7 +61,11 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 [Lemmas 2 and 3](https://peabrane.github.io/files/papers/24455534.pdf#page=2) of *Blue-Cluster Density Imbalance Characterizes Overlap Order in the Edwards–Anderson Spin Glass* start with a graph split at a proposed cluster. [Closing the cut](StatMech/CMR/Cluster.lean#L114-L132) makes the exterior overlap a negative ratio of sums of squares. For a [singleton](StatMech/CMR/Root.lean#L88-L107), the bound has an explicit coefficient. Both statements allow several edges to meet the same exterior spin.
 
-The [infinite-volume comparison](StatMech/CMR/Transfer.lean) uses convergence of specified local observables and spatial averages. Formalizing Theorem 1 in full still requires constructing those data for the selected periodic law and proving the reverse implication.
+For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean#L164-L170) proves both directions of the order equivalence and a strict moment comparison. It takes a weak limit, finite-model identities, spatial averages and a local expansion with centered errors as inputs. Applying it to Theorem 1 still requires constructing those data together for the periodic two-replica experiment.
+
+### What can a half-turn see?
+
+A full loop around a collision gives the same phase to weights $0$ and $3$. Exchanging the points once distinguishes them. The [four-spin guide](docs/four-spin.md) follows six explicit local functions from a hypergeometric series to their exchange phases. See [the exchange proof](StatMech/CFT/HalfTurn.lean), [Virasoro modes](StatMech/CFT/Virasoro.lean) and [the first two Ward levels](StatMech/CFT/Gram.lean).
 
 ### When do two spin theories agree?
 

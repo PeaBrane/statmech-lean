@@ -25,3 +25,8 @@ public import StatMech.CFT.Correlations
 public import StatMech.Analysis.Coefficients
 public import StatMech.CFT.Fusion
 public import StatMech.CFT.Frame
+public import StatMech.CFT.HalfTurn
+public import StatMech.CMR.Comparison
+public import StatMech.CMR.Stationary
+public import StatMech.CMR.Walsh
+public import StatMech.Ising.Parity

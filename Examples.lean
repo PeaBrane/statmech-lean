@@ -69,4 +69,22 @@ example {n : ℕ} {H : ((Fin n → ℂ) × (Fin n → ℂ)) → ℂ} {y : Fin n 
     ∀ᶠ z in 𝓝 y, H (z, star y) = 0 :=
   (tendsto_id.prodMk_nhds tendsto_const_nhds).eventually (polarize ha hz)
 
+open ThreeState ThreeState.FourSpin
+
+-- The identity and the weight-three channel are distinct under exchange,
+-- but a full turn cannot detect this off-diagonal coefficient.
+example : phase 0 ≠ phase 1 ∧
+    ∀ᶠ ξ in 𝓝[≠] (0 : ℂ), sixPairing (Matrix.single 0 1 1) (deck * ξ) =
+      sixPairing (Matrix.single 0 1 1) ξ := by
+  refine ⟨phase_injective.ne (by decide), (six_loop_invariant_iff _).mpr ?_⟩
+  intro i j h
+  simp [Matrix.single_apply] at h
+  exact Or.inr (Or.inl ⟨h.1.symm, h.2.symm⟩)
+
+-- An impossible blue cluster has zero contribution before conditioning.
+example {I R E Ω : Type} [Fintype I] [DecidableEq I] [Fintype R] [DecidableEq R]
+    [Fintype E] [Fintype Ω] (A : CMR.Region I R E Ω) (y : Ω → Bool)
+    (hi : ∀ σ τ, CMR.inside A.G A.h A.ρ A.o σ τ = 0) : A.overlap y = 0 := by
+  simp [CMR.Region.overlap_eq, CMR.Region.common, hi]
+
 end Examples
