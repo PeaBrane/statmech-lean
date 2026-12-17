@@ -30,9 +30,11 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Correlation inequalities | [FK positive association and stochastic monotonicity](StatMech/Potts/Association.lean) |
 | Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Borel conditional laws](StatMech/Gibbs/Events.lean) · [Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
-| Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) |
+| Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
+| Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Selected limits](StatMech/CMR/Transfer.lean) |
 | Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) · [Signed orders](StatMech/Analysis/Divisor.lean) |
-| Two-dimensional conformal field theory | [Three-state degree bounds](StatMech/CFT/ThreeState.lean) · [Correlation uniqueness](StatMech/CFT/Correlations.lean) |
+| Analytic germs | [Polarization](StatMech/Analysis/Polarization.lean) · [Independent right factors](StatMech/Analysis/MinimalTensor.lean) · [Coefficient extraction](StatMech/Analysis/Coefficients.lean) |
+| Two-dimensional conformal field theory | [Three-state degree bounds](StatMech/CFT/ThreeState.lean) · [Unitary charts](StatMech/CFT/Atlas.lean) · [Fusion and uniqueness](StatMech/CFT/Fusion.lean) |
 
 ### Conventions
 
@@ -51,14 +53,19 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 ### From papers to Lean
 
-[Theorem 2, equations (2) and (3)](https://peabrane.github.io/files/papers/25026035.pdf#page=2) of *Failure of Nishimori domination for cut energies in the fair ±J Ising model* is [`FourCycle.checkerboard_cut`](StatMech/Ising/FourCycle.lean#L134-L159). It derives both exact, strictly positive differences from the Gibbs experiment for every $\beta>0$.
+[Theorem 2, equations (2) and (3)](https://peabrane.github.io/files/papers/25026035.pdf#page=2) of *Failure of Nishimori domination for cut energies in the fair ±J Ising model* is [`FourCycle.checkerboard_cut`](StatMech/Ising/FourCycle.lean#L134-L159). It derives both exact, strictly positive differences from the Gibbs experiment for every $\beta>0$. [Proposition 3](StatMech/Ising/NestedCuts.lean#L137-L164) gives nested cuts for which the comparison holds on every upper orthant and reverses on a union of two of them.
 
 [Theorem 1, equations (1) and (2)](https://peabrane.github.io/files/papers/25042583.pdf#page=2) of *Exponential and extremal Nishimori comparisons for binary Ising disorder* is [`Tilt.nishimori_comparisons`](StatMech/Ising/Nishimori.lean#L46-L93). The [comparison predicate](StatMech/Ising/Tilt.lean#L27-L34) spells out the direction, equality at tilt one and exact strictness criteria. The result concerns simultaneous satisfaction and joint exponential tests. The four-cycle example shows why the choice of test matters.
 
-### An application with open inputs
- For three-state Potts correlations, one criterion gives a ten-spin cutoff under stated growth and weight bounds. A second, [`ThreeState.correlations_unique`](StatMech/CFT/Correlations.lean#L126), compares complex correlation functions at all separated configurations. It constructs a [generic line](StatMech/Analysis/GenericLine.lean), clears the fractional pair powers and rules out a first difference.
+[Lemmas 2 and 3](https://peabrane.github.io/files/papers/24455534.pdf#page=2) of *Blue-Cluster Density Imbalance Characterizes Overlap Order in the Edwards–Anderson Spin Glass* start with a graph split at a proposed cluster. [Closing the cut](StatMech/CMR/Cluster.lean#L114-L132) makes the exterior overlap a negative ratio of sums of squares. For a [singleton](StatMech/CMR/Root.lean#L88-L107), the bound has an explicit coefficient. Both statements allow several edges to meet the same exterior spin.
 
-The latter result needs matching data through two spins and an implication from agreement at lower orders to local holomorphic factorization, pair estimates and growth at infinity. Deriving these inputs for the lattice scaling limit and identifying the full CFT are still open formalization tasks.
+The [infinite-volume comparison](StatMech/CMR/Transfer.lean) uses convergence of specified local observables and spatial averages. Formalizing Theorem 1 in full still requires constructing those data for the selected periodic law and proving the reverse implication.
+
+### When do two spin theories agree?
+
+Three-state Potts theory gives a useful test case. Suppose two hierarchies agree through two spins and have the same normalized three-point coupling. With [unitary local charts](StatMech/CFT/Atlas.lean), the dilation law and the specified convergent [pair expansions](StatMech/CFT/Fusion.lean#L39-L68), [`correlations_unique_of_fusion`](StatMech/CFT/Fusion.lean#L84-L97) proves agreement at every order on separated configurations.
+
+The proof cancels a whole family of [descendants](StatMech/CFT/Descendants.lean) and uses [polarization](StatMech/Analysis/Coefficients.lean) to separate the remaining factors. On a [generic complex line](StatMech/Analysis/GenericLine.lean), the resulting collision bounds force a first difference to vanish. Constructing the charts and Ward expansions for the lattice scaling limit remains open in Lean.
 
 ## Get started
 

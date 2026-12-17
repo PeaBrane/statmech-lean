@@ -51,4 +51,22 @@ example {K d : ℝ} (hg : ∀ᶠ z in cocompact ℂ, puncturedOne z ≤ K * ‖z
     unfold puncturedOne
     split <;> norm_num
 
+-- A pair of parallel cut edges has two distinct odd terms even when both
+-- exterior marks read the same spin.
+example (t : ℝ) :
+    CMR.oddSum (fun _ : Bool => t) (fun _ : Unit => 1)
+      (fun _ _ => -1) (fun _ => -1) = 2 * t := by
+  have he : (Finset.univ : Finset (Finset Bool)) = {∅, {true}, {false}, {true, false}} := by
+    decide
+  rw [CMR.oddSum, he, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_singleton]
+  norm_num [CMR.moment, CMR.coeff, Nat.odd_iff]
+  ring
+
+-- Polarization permits freezing the right variable while the left one moves.
+example {n : ℕ} {H : ((Fin n → ℂ) × (Fin n → ℂ)) → ℂ} {y : Fin n → ℂ}
+    (ha : AnalyticAt ℂ H (y, star y)) (hz : ∀ᶠ z in 𝓝 y, H (z, star z) = 0) :
+    ∀ᶠ z in 𝓝 y, H (z, star y) = 0 :=
+  (tendsto_id.prodMk_nhds tendsto_const_nhds).eventually (polarize ha hz)
+
 end Examples
