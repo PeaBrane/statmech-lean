@@ -98,4 +98,9 @@ example : SpinShift (Kac.label (Kac.emb 0)) (Kac.weight (Kac.emb 2)) ∧
   refine ⟨(Kac.step_iff _ _).mp (by decide), fun h ↦ ?_⟩
   exact (show ¬ Generation.SpinEdge 0 2 by decide) h.edge
 
+-- A common three-point functional cannot realize even the reversed extra edge.
+example {m : ℂ} (h : Kac.PrimaryCoefficient (Kac.emb 2) (Kac.emb 0) m) : m = 0 := by
+  by_contra hn
+  exact (show ¬ Generation.SpinEdge 2 0 by decide) (h.tests hn).edge
+
 end Examples

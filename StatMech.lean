@@ -32,4 +32,5 @@ public import StatMech.CMR.Walsh
 public import StatMech.Ising.Parity
 public import StatMech.CFT.SpinReconstruction
 public import StatMech.CFT.NeutralCharge
-public import StatMech.CFT.SpinGraph
+public import StatMech.CFT.MatrixTransfer
+public import StatMech.CFT.RadialSeries

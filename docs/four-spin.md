@@ -84,7 +84,23 @@ All the shifts are even. Starting at the vacuum $x=1$ therefore leaves six of th
 
 There is a trap here. The shift $1\mapsto 7$ would allow the vacuum to couple to the energy field. But translation kills the vacuum. This and two more [endpoint relations](../StatMech/CFT/Endpoint.lean) remove the unordered pairs $(0,2/5)$, $(2/5,7/5)$ and $(7/5,3)$. The surviving [graph](../StatMech/CFT/SpinGraph.lean) agrees exactly with the minimal-model triangle and parity tests.
 
-These are necessary conditions. The argument takes the ten-label decomposition as input. It also needs a dense set of spin words and a way to detect each nonzero transition by primary matrix elements satisfying the local Ward tests. It does not construct a nonzero coupling on every surviving edge.
+This is a necessary condition. The proof takes the ten-label decomposition and dense generation by spin words as inputs. Whether an allowed coupling is nonzero requires a separate argument.
+
+## Why can we test only primary states?
+
+[EndpointTransfer.lean](../StatMech/CFT/EndpointTransfer.lean) starts with one trilinear coefficient at zero, one and infinity in each chirality. The Ward equation for mode zero fixes the derivative term. Positive and negative modes then give the two endpoint recursions. The constant contour gives translation, which together with dilation removes the derivative from the middle recursion. All three tests now concern the same coefficient.
+
+What if a spin connects two descendants but misses every primary pair? Moving a negative mode across the insertion gives a positive mode at the other end and a term with that negative mode removed. Both terms have lower total level. [MatrixTransfer.lean](../StatMech/CFT/MatrixTransfer.lean) uses induction on that level, then continuity of the insertion on the two closed spans. In fact, two bounded insertions satisfying the same Ward law and agreeing on primary pairs agree on the incoming sector when both take values in the outgoing sector.
+
+There is a normalization step before transferring a mode. The Ward equation concerns physical coefficients. The bounded map between two disks uses the coordinates of those disks. If the inner radius is $r$ and the reciprocal outer radius is $p$, the two mode terms at position one carry factors $p^{-k}$ and $r^k$. [The coordinate change](../StatMech/CFT/MatrixTransfer.lean#L115-L166) handles any nonzero insertion point, with separate factors for the incoming and outgoing states. It only reverses dilation on individual eigenvectors.
+
+[WardData.fusion](../StatMech/CFT/MatrixTransfer.lean#L297-L304) combines this argument with the null-vector calculation. It needs homogeneous towers of states, the signed Ward commutator and a realization of each primary matrix element by three-point functionals satisfying the contour identities. Establishing these identities for the actual reflection spaces is a separate analytic step.
+
+## How does the radial sum converge?
+
+Once the joint energy and rotation eigenspaces are orthogonal and span a dense subspace, it suffices to know how dilation and rotation act on each of them. For $0 < r \le \rho < 1$ the contribution of levels $m,n$ to the operator norm is bounded by $\rho^m\rho^n$. There are finitely many primary sectors. If several sectors yield the same energy and rotation, we count that joint projection just once.
+
+[RadialSeries.lean](../StatMech/CFT/RadialSeries.lean#L118-L170) turns this geometric bound into absolute and uniform convergence in operator norm for every angle. Applying the sum to a vector and then a bounded linear map gives the vector and exterior pairing formulas.
 
 ## Where the lattice enters
 
