@@ -146,3 +146,10 @@ open StatMech
 #print axioms Tilt.spinChar_xor
 #print axioms Tilt.spinSum_nonneg
 #print axioms Tilt.likelihood_expansion
+#print axioms generic_line
+#print axioms SupportedAt.pow
+#print axioms ThreeState.sum_order
+#print axioms ThreeState.origin_regular
+#print axioms ThreeState.local_clearing
+#print axioms ThreeState.vanish_on_line
+#print axioms ThreeState.correlations_unique

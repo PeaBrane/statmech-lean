@@ -32,7 +32,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
 | Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) |
 | Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) · [Signed orders](StatMech/Analysis/Divisor.lean) |
-| Two-dimensional conformal field theory | [An affine-line criterion for three-state Potts correlations](StatMech/CFT/ThreeState.lean) |
+| Two-dimensional conformal field theory | [Three-state degree bounds](StatMech/CFT/ThreeState.lean) · [Correlation uniqueness](StatMech/CFT/Correlations.lean) |
 
 ### Conventions
 
@@ -56,7 +56,9 @@ The interesting part is showing the coloring procedure gives the right spin dist
 [Theorem 1, equations (1) and (2)](https://peabrane.github.io/files/papers/25042583.pdf#page=2) of *Exponential and extremal Nishimori comparisons for binary Ising disorder* is [`Tilt.nishimori_comparisons`](StatMech/Ising/Nishimori.lean#L46-L93). The [comparison predicate](StatMech/Ising/Tilt.lean#L27-L34) spells out the direction, equality at tilt one and exact strictness criteria. The result concerns simultaneous satisfaction and joint exponential tests. The four-cycle example shows why the choice of test matters.
 
 ### An application with open inputs
- The three-state criterion proves a ten-spin cutoff under stated growth and weight bounds. Its uniqueness theorem assumes agreement through degree two and a way to obtain a witness from agreement at the preceding degree and a current discrepancy. Constructing those witnesses for the physical correlations and identifying the full CFT remain open formalization tasks.
+ For three-state Potts correlations, one criterion gives a ten-spin cutoff under stated growth and weight bounds. A second, [`ThreeState.correlations_unique`](StatMech/CFT/Correlations.lean#L126), compares complex correlation functions at all separated configurations. It constructs a [generic line](StatMech/Analysis/GenericLine.lean), clears the fractional pair powers and rules out a first difference.
+
+The latter result needs matching data through two spins and an implication from agreement at lower orders to local holomorphic factorization, pair estimates and growth at infinity. Deriving these inputs for the lattice scaling limit and identifying the full CFT are still open formalization tasks.
 
 ## Get started
 

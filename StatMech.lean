@@ -17,3 +17,5 @@ public import StatMech.Analysis.NormGrowth
 public import StatMech.Analysis.Punctured
 public import StatMech.Analysis.Divisor
 public import StatMech.CFT.ThreeState
+public import StatMech.Analysis.GenericLine
+public import StatMech.CFT.Correlations
