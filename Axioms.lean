@@ -1,0 +1,41 @@
+import StatMech
+
+open StatMech
+#print axioms Weight.total_pos
+#print axioms Weight.expect_const
+#print axioms Weight.expect_add
+#print axioms Weight.expect_smul
+#print axioms Weight.marginal_transfer
+#print axioms Network.edge_linked
+#print axioms Network.eq_of_compatible
+#print axioms Network.linked_mono
+#print axioms Network.count_compatible
+#print axioms Network.count_anti
+#print axioms Network.sum_bonds
+#print axioms Network.fkMass_nonneg
+#print axioms Network.sum_compatible
+#print axioms Network.sum_spins
+#print axioms Network.partition
+#print axioms Network.edwards_sokal
+#print axioms uniform_pair_count
+#print axioms Network.pair_colorMean
+#print axioms Network.spin_pair
+#print axioms character_sum
+#print axioms word_by_fibers
+#print axioms sum_spinWord
+#print axioms Network.conditional_word
+#print axioms Network.multipoint
+#print axioms Network.nonneutral_vanishes
+#print axioms kleinSign_primitive
+#print axioms Network.neutral_three
+#print axioms Network.neutral_four_three_state
+#print axioms Network.potts3_four
+#print axioms Network.potts4_xyz
+#print axioms NormCharts.constant_near_peak
+#print axioms NormCharts.exponent_nonneg
+#print axioms CircleMeans.exponent_nonneg
+#print axioms ThreeState.cost_identity
+#print axioms ThreeState.weight_bound
+#print axioms ThreeState.first_appearance
+#print axioms ThreeState.no_vacuum_difference
+#print axioms ThreeState.hierarchy_unique

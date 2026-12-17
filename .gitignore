@@ -1,0 +1,7 @@
+.lake/
+.probe/
+.leanpath
+*.check
+*.log
+Inspect.lean
+.DS_Store
