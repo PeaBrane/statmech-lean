@@ -87,4 +87,9 @@ example {I R E Ω : Type} [Fintype I] [DecidableEq I] [Fintype R] [DecidableEq R
     (hi : ∀ σ τ, CMR.inside A.G A.h A.ρ A.o σ τ = 0) : A.overlap y = 0 := by
   simp [CMR.Region.overlap_eq, CMR.Region.common, hi]
 
+-- Vanishing three-point amplitude contradicts the two vacuum limits and crossing.
+example (N : Normalization) (u : Values) : IsEmpty (FourData N u 0) := by
+  refine ⟨fun D ↦ ?_⟩
+  exact N.amplitude_pos.ne (N.identify D le_rfl).1
+
 end Examples

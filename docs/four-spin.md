@@ -41,8 +41,41 @@ For the charged functions the key step is [Pfaff's transformation](../StatMech/A
 
 The [36 products](../StatMech/CFT/SixPairing.lean) $\overline{F_i} F_j$ are linearly independent as germs on the conjugate slice. This lets us read symmetry from the coefficient matrix of a scalar pairing. A full loop allows two neutral two-by-two blocks and two charged diagonal entries. Under the normalized first exchange, an even pairing is diagonal. An odd one can only connect the two members of either neutral pair.
 
-## What remains to identify a physical theory?
+## Move between the two collisions
 
-- [FourSpin.match_levels](../StatMech/CFT/Six.lean#L125-L156) compares the first two Ward levels at the four unshifted weights given unitary Virasoro modes at $c=4/5$ and normalized highest-weight vectors. Matching two coefficients leaves higher descendants to check.
-- [Orbit.lean](../StatMech/CFT/Orbit.lean) derives the projectors and the neutral doublet entries from a second generator, braid and twist laws, intertwining equations and a normalized spin seed. Constructing the second generator by continuation between collision charts is a separate problem.
-- [All-order uniqueness](../StatMech/CFT/Fusion.lean) requires unitary charts, growth and convergent pair expansions with common lower data. Applying it to lattice correlations requires proving those inputs for the scaling limit.
+The variable $z$ now uses the ordered frame $(0,z,1,\infty)$. In this frame the [ratio](../StatMech/CFT/SpinIdentification.lean#L56-L67) is $w_{12}w_{34}/(w_{13}w_{24})$. We permute the source labels as described above. The three equal-charge pairings in our order are $12|34$, $13|24$ and $14|23$. Exchange at zero fixes the first and swaps the other two. Reflection $z\mapsto1-z$ fixes the middle one.
+
+The intersection $|z|<1$, $|1-z|<1$ of the two series disks is an open lens. Two independent solutions of the same second-order equation on this lens determine a basis. [ODEBasis.lean](../StatMech/Analysis/ODEBasis.lean) proves this using the Wronskian. [Connection.lean](../StatMech/CFT/Connection.lean) applies the argument twice, first to the regular and reflected charged channels, then to the alternating channels and their reflections. This proves that constant connection matrices exist. It leaves their entries to determine.
+
+There is a geometric obstacle to multiplying three chart changes. For $g(z)=1-1/z$, the identity $z g(z)g^2(z)=-1$ prevents all three arguments from lying inside the unit disk. The key is to [continue the charged functions](../StatMech/CFT/SlitPair.lean) with the [quadratic transformation](../StatMech/Analysis/Quadratic.lean). The new series variable is
+
+$$
+t^2=\left(\frac{1-\sqrt{1-z}}{1+\sqrt{1-z}}\right)^2 .
+$$
+
+It has modulus less than one off the cut $[1,\infty)$. We can now [continue the reflection identity](../StatMech/CFT/Continue.lean) to the upper half-plane. Evaluating it at the reciprocal of a point just below zero brings both charged arguments back inside the original disk. This produces the [cube identity](../StatMech/CFT/Cube.lean). The signs of the two [branch phases](../StatMech/CFT/BranchPhase.lean) matter here.
+
+[Rigidity](../StatMech/CFT/BraidRigidity.lean) forces a simultaneous diagonal normalization of the six modes. In charge coordinates the crossing acts by exchanging the outer pairs and applying the same reflection to each doublet,
+
+$$
+F=\begin{pmatrix}c&\sqrt c\\ \sqrt c&-c\end{pmatrix},
+\qquad c=\frac{\sqrt 5-1}{2}.
+$$
+
+[UnitaryCrossing.lean](../StatMech/CFT/UnitaryCrossing.lean#L58-L110) proves that this normalization works on the whole lens. The first exchange acts by the six phases above. The second is its conjugate by the crossing. The [unitary matrices](../StatMech/CFT/ConcreteBraid.lean) obey the braid relation and the central twist law. [ExchangePath.lean](../StatMech/CFT/ExchangePath.lean) checks the local midpoint rotation, its lift, and local analytic branches for small starting separations.
+
+## Recover the three scalar functions
+
+A real-slice pairing of the six functions determines all its matrix entries by [polarization](../StatMech/CFT/LensPairing.lean). The scalar exchange and reflection laws therefore constrain three matrices simultaneously. [PairingRigidity.lean](../StatMech/CFT/PairingRigidity.lean) proves that two vacuum entries suffice to determine the triple.
+
+[FourData](../StatMech/CFT/FourPointUnique.lean#L96-L110) specifies an expansion, the two symmetries, the vacuum limits and the equal-charge spin limit. [FourPointModel.lean](../StatMech/CFT/FourPointModel.lean) constructs a solution from the charge projectors. With channel scales $d_i$, the positive three-point amplitude is $\sqrt{2}|d_4|/|d_0|$. [Changing normalization](../StatMech/CFT/SpinReconstruction.lean#L24-L46) leaves this amplitude and all three scalar functions on the lens unchanged.
+
+## Where the lattice enters
+
+[SpinScaling.lean](../StatMech/Potts/SpinScaling.lean) starts with expectations of clock spins on finite networks. FK positivity fixes the sign of the amplitude. [Exhaustion.lean](../StatMech/Potts/Exhaustion.lean) converts iterated limits in volume and mesh into a common sequence using finite windows. [Permuting the marked points and using continuity](../StatMech/CFT/SpinIdentification.lean) extends the comparison to every separated quadruple, including ties at the edge of the lens.
+
+The [reconstruction theorem](../StatMech/CFT/SpinReconstruction.lean#L91-L107) compares all separated spin moments. Its physical inputs include existence and normalization of the limits, three-point primary forms, the six-mode expansions with their scalar laws and collision limits, and higher fusion data. The higher data are unitary comparison charts, dilation and local expansions with common descendant operators for neutral words from order five.
+
+The [spectrum argument](../StatMech/CFT/Multiplicity.lean#L286-L323) uses a separate set of inputs. Given the candidate labels, [two-spin generation](../StatMech/CFT/Generation.lean#L241-L263), the reflected pair dictionary and compatible projections, it gives eight single and two double multiplicities. [Color rotation](../StatMech/CFT/NeutralCharge.lean) splits the twelve lines into dimensions $8,2,2$ under the stated equivariance assumptions.
+
+It remains to construct these inputs for the critical square lattice and the reference algebra. Agreement of the first two [Ward levels](../StatMech/CFT/Six.lean#L125-L156) is a consistency check. The full field products between finite-energy states require a further argument.

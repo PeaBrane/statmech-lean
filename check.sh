@@ -20,10 +20,15 @@ fi
 report=$(mktemp)
 trap 'rm -f "$report"' EXIT
 lake env lean Axioms.lean > "$report"
-awk '
-  /^.*depends on axioms: / {
-    name = $1
-    if (seen[name]++) exit 1
+checked=$(awk '
+  /^.*depends on axioms: \[/ {
+    if (seen[$1]++) exit 1
+    # Lean wraps the dependency list after a comma for long declaration names.
+    while ($0 ~ /,$/) {
+      if ((getline part) != 1 || part !~ /^ /) exit 1
+      $0 = $0 part
+    }
+    if ($0 !~ /\]$/) exit 1
     sub(/^.*depends on axioms: \[/, "")
     sub(/\]$/, "")
     n = split($0, axioms, ", ")
@@ -31,12 +36,15 @@ awk '
       if (axioms[i] !~ /^(propext|Classical\.choice|Quot\.sound)$/) exit 1
     next
   }
-  /does not depend on any axioms/ { next }
-  { print; exit 1 }
-' "$report" || { cat "$report" >&2; exit 1; }
+  /does not depend on any axioms$/ {
+    if (seen[$1]++) exit 1
+    next
+  }
+  { exit 1 }
+  END { for (name in seen) nchecked++; print nchecked + 0 }
+' "$report") || { cat "$report" >&2; exit 1; }
 
 declared=$(rg --no-filename '^(theorem|lemma|@\[simp\] theorem) ' StatMech -g '*.lean' | wc -l)
-checked=$(wc -l < "$report")
 if [[ $declared -ne $checked ]]; then
   printf '%s\n' 'Check Axioms.lean for missing or duplicate targets.' >&2
   exit 1
