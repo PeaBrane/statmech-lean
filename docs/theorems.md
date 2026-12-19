@@ -112,18 +112,24 @@ is available independently.
 
 [`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) is an
 exact finite-graph identity for two oppositely charged spectators.
-[`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) deduces a simple,
+Given the [point-spin inputs](../StatMech/Potts/ArmNormalization.lean),
+[`ArmInput.reflectedSpace`](../StatMech/CFT/Reflection/Hilbert.lean#L27)
+constructs the Hilbert space of spin words. On the centered pair sector,
+[`ArmInput.thermal_field`](../StatMech/CFT/Reflection.lean#L50) deduces a simple,
 spin-zero thermal field on the centered pair space from point-spin convergence,
 finite FK estimates, a spectral representation and a compatible disk action.
 The [proof guide](potts-sphere.md#a-finite-identity-for-the-reflected-lower-bound)
 lists the geometric and analytic inputs and describes the two-orientation argument.
 
 ```lean
-import StatMech.CFT.Thermal
+import StatMech.CFT.Reflection
 
 open StatMech.ThreeState
 #check SpinMesh.centeredFK_add_eq
 #check SquareBox.ArmInput.sum_lower_of_boost
+#check SquareBox.ArmInput.reflectedSpace
+#check OS.diskVec_inner
+#check SquareBox.ArmInput.thermal_field
 #check ThermalPair.Model.thermal_field
 #check ThermalPair.ThermalField.two_pair_limit
 #check ThermalPair.ThermalField.reflected_three

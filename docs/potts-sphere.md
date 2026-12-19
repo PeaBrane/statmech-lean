@@ -2,7 +2,7 @@
 
 This guide follows Yan Ru Pei, [*The spin-generated conformal field theory of the critical three-state Potts model*](https://peabrane.github.io/post/potts-three-state-cft/), revised December 16, 2026. The target is Theorem 1.1. For the extension $W=L(4/5,0)\oplus L(4/5,3)$ the reference is the charge-conjugation sum $\bigoplus_M M\otimes M'$. The paper takes the mesh limit before extracting coefficients in disjoint disks.
 
-**Lean proves a conditional comparison.** It does not yet construct the reflected Hilbert space, the continuum path expansions or the reference full field algebra for this lattice. The named hypotheses below separate those tasks from the algebraic comparison. All code links are relative to the library.
+**Lean constructs the reflected Hilbert space from the point-spin input.** The comparison with the reference theory remains conditional. The continuum path expansions and reference full field algebra still enter as hypotheses.
 
 ## Start with the comparison
 
@@ -40,13 +40,21 @@ This is an identity on a finite mesh. The extra connections in $A'\setminus A$ c
 
 For the quantitative lower bound, [stopped exploration](../StatMech/Potts/StoppedCovariance.lean) retains the covariance contributed by successful histories. A [boosting coupling](../StatMech/Potts/Boosting.lean) gives a gain on histories where the two marked sites attach separately. [`centeredFK_add_lower`](../StatMech/Potts/PairLower.lean#L65) retains the full gain. The single-orientation estimate [`centeredFK_lower`](../StatMech/Potts/PairLower.lean#L36) deducts an error for disjoint attachments.
 
-The reflected witness uses the inner pair at $\pm r/2$ and the spectators at $\pm 2$. The [mesh argument](../StatMech/CFT/PairLower.lean) first fixes the separation ratio $r$ and then takes $r\downarrow0$. Comparing a single bare pair at two scales gives the [one-arm ratio](../StatMech/CFT/PairLower/ArmRatio.lean#L87) $r^{-2/15}$ from `ArmInput`. For the summed estimate, positivity of the reflected form on the difference of orientations and charge reversal [bound the cross term by the diagonal](../StatMech/CFT/ThermalPair.lean#L276). This yields the reflected lower estimate without a separate four-arm error bound.
+The reflected witness uses the inner pair at $\pm r/2$ and the spectators at $\pm 2$. The [mesh argument](../StatMech/CFT/PairLower.lean) first fixes the separation ratio $r$ and then takes $r\downarrow0$. Comparing a single bare pair at two scales gives the [one-arm ratio](../StatMech/CFT/PairLower/ArmRatio.lean#L87) $r^{-2/15}$ from `ArmInput`. For the summed estimate, positivity of the reflected form on the difference of orientations and charge reversal [bound the cross term by the diagonal](../StatMech/CFT/ThermalPair.lean#L287). This yields the reflected lower estimate without a separate four-arm error bound.
 
 The [finite hypotheses](../StatMech/CFT/PairLower/Transfer.lean#L86-L117) still require a quantitative lower bound for fixed-ratio mixing and successful exploration trees with conditional attachment and coupling estimates in sufficiently large boxes. The construction of the planar explorations and their geometric probability bounds remain inputs.
 
+### §3. Reflection and radial dilation
+
+[Row reflection](../StatMech/Potts/RowReflection.lean) holds in every free square for any finite nonempty set of colors and constant nonnegative bond activity. Fixing the spins on the middle row makes the sum over the two halves a squared modulus. For the three-state spin words, [finite Gram positivity](../StatMech/CFT/Reflection/Finite.lean) includes coincident lattice marks. Snap each upper site first and then reflect it exactly. The [two limits](../StatMech/CFT/Reflection/Plane.lean) take the box radius to infinity before the mesh goes to zero.
+
+[`ArmInput.reflectedSpace`](../StatMech/CFT/Reflection/Hilbert.lean#L22-L28) takes the [separated completion](../StatMech/Analysis/GramSpace.lean) of that positive form. The vacuum is a unit vector. The [three charge sectors](../StatMech/CFT/Reflection/Charge.lean) are mutually orthogonal and their projections sum to the identity. [Disk words](../StatMech/CFT/Reflection/Disk.lean) vary continuously at distinct sites, including the origin, and [span a dense subspace](../StatMech/CFT/Reflection/DiskTotal.lean). For reflected sites away from zero, [`diskVec_inner`](../StatMech/CFT/Reflection/DiskGram.lean) gives the circle-reflection formula with one factor $|x|^{-4/15}$ per reflected site. The Cayley chart covers the case where reflection would send a site to infinity.
+
+[Vacuum subtraction](../StatMech/CFT/Reflection/Pairs.lean) gives the complete centered pair space inside charge zero. With the upper mixing estimate, [radial dilations](../StatMech/CFT/Reflection/Dilation.lean) on this space form a semigroup of positive self-adjoint contractions. [Strong continuity](../StatMech/CFT/Reflection/Strong.lean) includes the limit to the identity as $r\uparrow 1$. Each operator has trivial kernel and dense range. The [extension](../StatMech/CFT/Reflection/Extension.lean) fixes the vacuum and vanishes on the remaining orthogonal complement. A geometric dilation acting on every higher word is still to be constructed.
+
 ### §§3–7. Thermal and stress sectors
 
-[`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) combines the two finite estimates with [reflection](../StatMech/CFT/ThermalPair/Reflection.lean), [spectral cutoff laws](../StatMech/CFT/RadialGap.lean) and a [disk action](../StatMech/CFT/ThermalAction.lean). It excludes energy below $4/5$ on the centered pair span and proves that the projection at $4/5$ has rank one. The positive choice of amplitude fixes a unique unit vector $\varepsilon$. For every disk center $p$ and every distinct $x,y$,
+[`ArmInput.thermal_field`](../StatMech/CFT/Reflection.lean#L50) applies [`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) to this concrete pair space. It requires the two finite estimates, [spectral cutoffs](../StatMech/CFT/RadialGap.lean) for the constructed dilations and a compatible [disk action](../StatMech/CFT/ThermalAction.lean). It excludes energy below $4/5$ on the centered pair span and proves that the projection at $4/5$ has rank one. The positive choice of amplitude fixes a unique unit vector $\varepsilon$. For every disk center $p$ and every distinct $x,y$,
 
 $$
 t^{-8/15} W(p+tx,p+ty) \longrightarrow

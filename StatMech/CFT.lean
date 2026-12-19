@@ -8,8 +8,8 @@ public import StatMech.CFT.PairMixing
 public import StatMech.CFT.PlaneLimit
 public import StatMech.CFT.RadialGap
 public import StatMech.CFT.RadialSeries
+public import StatMech.CFT.Reflection
 public import StatMech.CFT.SphereWard
 public import StatMech.CFT.SpinReconstruction
 public import StatMech.CFT.StressRigidity
-public import StatMech.CFT.Thermal
 public import StatMech.Potts.Dilation

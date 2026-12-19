@@ -115,7 +115,7 @@ theorem Interior.scaled (h : Interior x y) (hr : 0 < r) (hr' : r < 1) :
   exact ⟨scaled_lt_one h.left hr hr', scaled_lt_one h.right hr hr',
     fun e ↦ h.ne (mul_left_cancel₀ hz e), mul_ne_zero hz h.fst, mul_ne_zero hz h.snd⟩
 
-private theorem matrix_injective {u v : ℂ} (hx : Interior x y) (hu : Interior u v) :
+theorem matrix_injective {u v : ℂ} (hx : Interior x y) (hu : Interior u v) :
     Function.Injective ![reflect y, reflect x, u, v] := by
   have h₀ := one_lt_reflect hx.right hx.snd
   have h₁ := one_lt_reflect hx.left hx.fst
@@ -196,6 +196,34 @@ theorem Interior.upper (hx : Interior x y) (hu : NeutralPairUpper F) :
   unfold f
   exact le_of_eq (by ring)
 
+/-- A correlation identity valid before constructing the radial representation. -/
+theorem centered_matrix {u v : ℂ} (hb : SpinBase F) (hx : Interior x y) (hu : Interior u v)
+    (hr : 0 < r) :
+    ↑(r ^ ((4 : ℝ) / 15)) *
+      (↑(metric x y) * F 4 (fourWord 1) ![reflect y, reflect x, ↑r * u, ↑r * v] -
+        ↑(vacuum x y * vacuum (r * u) (r * v))) = ↑(metric x y * vacuum u v) *
+      centered F ![reflect y, reflect x, ↑r * u, ↑r * v] := by
+  have hinj : Function.Injective ![reflect y, reflect x] := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [hx.reflect_ne, hx.reflect_ne.symm]
+  have htwo : F 2 ![true, false] ![reflect y, reflect x] = ↑(vacuum (reflect y) (reflect x)) := by
+    rw [hb.two _ _ hinj]
+    rfl
+  rw [centered, normalized]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, htwo]
+  change _ = ↑(metric x y * vacuum u v) *
+    (↑(‖(r : ℂ) * u - r * v‖ ^ ((4 : ℝ) / 15)) * F 4 (fourWord 1) _ -
+      ↑(vacuum (reflect y) (reflect x)))
+  have h₁ := congrArg Complex.ofReal (vacuum_scaled u v hr)
+  have h₂ := congrArg Complex.ofReal (cancel_normalization hu.ne hr)
+  have h₃ := congrArg Complex.ofReal hx.vacuum_reflect
+  rw [Complex.ofReal_mul] at h₁ h₂ h₃
+  rw [Complex.ofReal_mul, Complex.ofReal_mul]
+  linear_combination
+    -(↑(vacuum x y) : ℂ) * h₁ -
+    ↑(metric x y) * F 4 (fourWord 1) ![reflect y, reflect x, ↑r * u, ↑r * v] * h₂ +
+    ↑(vacuum u v) * h₃
+
 namespace Model
 
 variable (h : Model S F W)
@@ -215,27 +243,9 @@ theorem matrix_element {u v : ℂ} (hx : Interior x y) (hu : Interior u v)
     (hr : 0 < r) (hr' : r < 1) :
     ⟪W x y, S.D r (W u v)⟫_ℂ = ↑(metric x y * vacuum u v) *
       centered F ![reflect y, reflect x, ↑r * u, ↑r * v] := by
-  have hinj : Function.Injective ![reflect y, reflect x] := by
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [hx.reflect_ne, hx.reflect_ne.symm]
-  have htwo : F 2 ![true, false] ![reflect y, reflect x] = ↑(vacuum (reflect y) (reflect x)) := by
-    rw [h.base.two _ _ hinj]
-    rfl
   rw [h.dilate u v hu.left hu.right hu.ne r hr hr', inner_smul_right,
-    h.gram _ _ _ _ hx (hu.scaled hr hr'), centered, normalized]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, htwo]
-  change _ = ↑(metric x y * vacuum u v) *
-    (↑(‖(r : ℂ) * u - r * v‖ ^ ((4 : ℝ) / 15)) * F 4 (fourWord 1) _ -
-      ↑(vacuum (reflect y) (reflect x)))
-  have h₁ := congrArg Complex.ofReal (vacuum_scaled u v hr)
-  have h₂ := congrArg Complex.ofReal (cancel_normalization hu.ne hr)
-  have h₃ := congrArg Complex.ofReal hx.vacuum_reflect
-  rw [Complex.ofReal_mul] at h₁ h₂ h₃
-  rw [Complex.ofReal_mul, Complex.ofReal_mul]
-  linear_combination
-    -(↑(vacuum x y) : ℂ) * h₁ -
-    ↑(metric x y) * F 4 (fourWord 1) ![reflect y, reflect x, ↑r * u, ↑r * v] * h₂ +
-    ↑(vacuum u v) * h₃
+    h.gram _ _ _ _ hx (hu.scaled hr hr')]
+  exact centered_matrix h.base hx hu hr
 
 theorem inner_dilate (hx : Interior x y) (hr : 0 < r) (hr' : r < 1) :
     (⟪W x y, S.D r (W x y)⟫_ℂ).re =
