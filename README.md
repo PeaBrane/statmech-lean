@@ -4,7 +4,7 @@
 
 **A mathematical physics library for Lean 4.**
 
-[Get started](#get-started) · [Explore the library](#explore-the-library) · [Checked results](#checked-results) · [Contribute](#contribute)
+[Get started](#get-started) · [Explore the library](#explore-the-library) · [Checked results](#checked-results) · [Theorem index](docs/theorems.md) · [Contribute](#contribute)
 
 How does a probability about random bonds become a spin correlation? What changes when you draw the disorder first and the spins second? Which steps of a continuum argument survive if you weaken the regularity assumptions?
 
