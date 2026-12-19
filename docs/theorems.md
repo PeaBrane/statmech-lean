@@ -55,6 +55,57 @@ import StatMech.Percolation.Boolean.Failure
 
 [Pei, Boolean percolation, §§3 and 8](https://zenodo.org/records/24263990)
 
+## Blue clusters on the integer lattice
+
+Sample independent fair signs on the edges of a periodic torus. At fixed signs,
+draw two independent zero-field replicas. An edge satisfied in both replicas turns
+blue with probability $1-e^{-4\beta}$, independently conditional on the replicas
+and signs. The [finite law](../StatMech/CMR/Annealed.lean) normalizes the replicas
+separately for each disorder realization. The [limit](../StatMech/CMR/TwoClusters.lean#L24-L31)
+retains the overlap signs and blue graph, with the period tending to infinity.
+
+* **Existence.** [The one-attempt coupling](../StatMech/Percolation/OneAttempt.lean)
+  uses a conditional lower bound only off the star of a fresh target. The
+  [CMR bound](../StatMech/CMR/BlueExploration.lean) permits exterior observations
+  and prescribing the root sign. [Walk collisions](../StatMech/Percolation/WalkCollision.lean)
+  and a [second moment estimate](../StatMech/Percolation/PathMoment.lean#L310)
+  give a finite path with probability at least $1/2$. For any observation window,
+  a fixed forward orthant avoids it. The [escape estimate](../StatMech/CMR/Existence.lean)
+  in that orthant passes to the limit and gives almost-sure percolation of each sign.
+* **Uniqueness.** [Filling a box](../StatMech/CMR/BoxFilling.lean) joins the exterior
+  arms of the chosen sign. [Counting disjoint encounters](../StatMech/Percolation/Encounter.lean)
+  and [stationarity](../StatMech/CMR/TorusStationary.lean) rule out three arms
+  that remain separated after removing a filled box. The
+  [label-class argument](../StatMech/CMR/Coalescence/Lattice.lean) also rules
+  out two infinite components of one label, without assuming ergodicity.
+
+This proves a fair-sign case of the high-dimensional existence result in
+[Theorem 1.1(i)](https://arxiv.org/abs/2609.22301) and the blue component
+count in [Theorem 1.9(b)](https://arxiv.org/abs/2605.17338).
+The explicit choice $d\ge768$, $\beta=6/d$ comes from a sufficient walk
+estimate. The sharp asymptotic threshold and the grey and red conclusions
+are outside these declarations.
+
+```lean
+import StatMech.CMR.TwoClusters
+
+open StatMech.CMR.Torus
+#check exists_periodicLimit
+#check PeriodicLimit.unique
+#check PeriodicLimit.percolation
+#check PeriodicLimit.exactly_two
+#check exists_exactly_two
+```
+
+### Mass transport
+
+[`StatMech.MassTransport.balance`](../StatMech/Percolation/MassTransport.lean#L46)
+equates expected outgoing and incoming mass for a stationary action of a
+countable additive group. It allows infinite expectations. The same module
+rules out a finite, nonempty equivariant set of marks in an infinite class.
+The CMR uniqueness proof uses the encounter count directly, so this tool
+is available independently.
+
 ## Three-state Potts sphere comparison
 
 [`sphere_identification`](../StatMech/CFT/SphereIdentification.lean#L97) identifies

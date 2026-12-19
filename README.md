@@ -38,7 +38,8 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Ising phase transition | [3D critical magnetization](StatMech/RandomCurrent/Critical.lean) · [Switching](StatMech/RandomCurrent/Switching.lean) · [Periodic infrared bound](StatMech/RandomCurrent/TorusBound.lean) |
 | Boolean percolation | [Poisson failure comparison](StatMech/Percolation/Boolean/Failure.lean) · [Shared-bit counterexample](StatMech/Percolation/Boolean/SharedBits.lean) |
 | Periodic negative-Riesz gases | [Palm law](StatMech/Riesz/Statement.lean) · [Log-concave tails](StatMech/Probability/LogConcaveTails.lean) · [Fourier intensity](StatMech/Probability/Fourier.lean) |
-| Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Selected limits](StatMech/CMR/Transfer.lean) |
+| Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Exactly two infinite clusters](StatMech/CMR/TwoClusters.lean) |
+| Dependent percolation | [One-attempt coupling](StatMech/Percolation/OneAttempt.lean) · [Encounter counting](StatMech/Percolation/Encounter.lean) · [Mass transport](StatMech/Percolation/MassTransport.lean) |
 | Spatial averages | [Følner windows and the mean ergodic theorem](StatMech/Analysis/Ergodic.lean) · [Stationary limits](StatMech/CMR/Stationary.lean) |
 | Special functions | [Gauss equation and Wronskian](StatMech/Analysis/Gauss.lean) · [Local uniqueness](StatMech/Analysis/GaussUnique.lean) · [Pfaff transformation](StatMech/Analysis/Pfaff.lean) · [Quadratic transformation](StatMech/Analysis/Quadratic.lean) · [ODE bases](StatMech/Analysis/ODEBasis.lean) |
 | Complex analysis | [Growth and the maximum principle](StatMech/Analysis/NormGrowth.lean) · [Bounded singularities](StatMech/Analysis/Punctured.lean) · [Signed orders](StatMech/Analysis/Divisor.lean) |
@@ -81,6 +82,12 @@ The interesting part is showing the coloring procedure gives the right spin dist
 [Lemmas 2 and 3](https://peabrane.github.io/files/papers/24455534.pdf#page=2) of *Blue-Cluster Density Imbalance Characterizes Overlap Order in the Edwards–Anderson Spin Glass* start with a graph split at a proposed cluster. [Closing the cut](StatMech/CMR/Cluster.lean#L114-L132) makes the exterior overlap a negative ratio of sums of squares. For a [singleton](StatMech/CMR/Root.lean#L88-L107), the bound has an explicit coefficient. Both statements allow several edges to meet the same exterior spin.
 
 For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean#L164-L170) proves both directions of the order equivalence and a strict moment comparison. It takes a weak limit, finite-model identities, spatial averages and a local expansion with centered errors as inputs. Applying it to Theorem 1 still requires constructing those data together for the periodic two-replica experiment.
+
+### When are there exactly two infinite blue clusters?
+
+For independent fair $\pm1$ couplings, [`Torus.PeriodicLimit.exactly_two`](StatMech/CMR/TwoClusters.lean#L70-L74) gives exactly one infinite blue cluster of each overlap sign almost surely at $\beta=6/d$ for $d\ge768$. This is a sufficient regime. Lean constructs a periodic limit and proves the result for every such limit of the joint overlap and blue graph. At every positive inverse temperature, [uniqueness within a sign](StatMech/CMR/TwoClusters.lean#L48-L50) holds in every dimension.
+
+The [proof guide](docs/theorems.md#blue-clusters-on-the-integer-lattice) separates the finite comparison, the passage to infinite volume and the counting argument. These results concern percolation. The density imbalance and overlap-order comparison above has separate hypotheses.
 
 ### Which FK estimates are conditional?
 
