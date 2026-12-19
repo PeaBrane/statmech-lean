@@ -102,6 +102,10 @@ These arguments do not establish the paper's interface convergence theorem or re
 
 A full loop around a collision gives the same phase to weights $0$ and $3$. Exchanging the points once distinguishes them. The [four-spin guide](docs/four-spin.md) follows six explicit functions from their leading powers through [both exchanges](StatMech/CFT/UnitaryCrossing.lean). One normalization makes the crossing matrix a unitary reflection involving the golden ratio. The [three scalar pairings](StatMech/CFT/FourPointModel.lean) are then fixed by symmetry and their collision behavior.
 
+### How does a thermal field emerge from spins?
+
+In the three-state Potts model, [summing both charge orientations](StatMech/Potts/PairLower/Symmetric.lean#L143) expresses a centered four-spin observable exactly as a gain in FK connectivity after wiring the spectators. The [reflected lower estimate](StatMech/CFT/PairLower.lean#L55) uses that gain without subtracting a four-arm error. Given the [finite estimates and radial inputs](docs/potts-sphere.md#a-finite-identity-for-the-reflected-lower-bound), [`Model.thermal_field`](StatMech/CFT/Thermal.lean#L64) proves that the centered pair space has a unique thermal line at dimension $4/5$. It also gives the positive amplitude, spin zero and norm convergence for separated pair shapes.
+
 ### When do two spin theories agree?
 
 The [three-state Potts guide](docs/potts-sphere.md) follows [Pei's sphere theorem](https://peabrane.github.io/post/potts-three-state-cft/) from the point-spin inputs of §2 through the comparison in §12. Lean proves the free square-box limit at fixed mesh. Given the continuum point limits, neutral-pair estimate, common path frames and separate scalar expansions, [the comparison](StatMech/CFT/SphereIdentification.lean) matches both reference triples and every separated spin moment. With normalized probes, generated Virasoro modules and Ward identities, [the product theorem](StatMech/CFT/SphereWard.lean) extends the match to every finite-energy grade. The construction of these inputs for the critical model remains incomplete.

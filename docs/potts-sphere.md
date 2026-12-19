@@ -25,11 +25,39 @@ Import `StatMech.CFT.SphereWard` and open `StatMech.ThreeState`.
 
 [ArmInput](../StatMech/Potts/ArmNormalization.lean) represents the point-spin input cited in §2. It takes a positive arm scale $\pi$, raw convergence along moving lattice approximations, Möbius covariance and positive unit pair and triple amplitudes. It derives continuity, the equivalence of the two normalizations and $K=C_3/C_2^{3/2}$. The input does not derive $\pi$ from an infinite FK law or prove the cited loop and point convergence theorems.
 
-[NeutralPair](../StatMech/Potts/NeutralPair.lean) proves the finite FK covariance decomposition, the nonnegative sign and the two spectator connections forced by the remainder. [PairMixing](../StatMech/CFT/PairMixing.lean) passes bounds on the separate increments and remainder to the upper estimate of Proposition 2.1. The [dyadic sum](../StatMech/Analysis/DyadicMixing.lean) is uniform in the number of scales. The separated and overlapping arm estimates and the normalization bound remain inputs. [VacuumPair](../StatMech/CFT/VacuumPair.lean) turns the real upper estimate into the vacuum coefficient. The positive lower estimate needed for the thermal state is a separate problem.
+[NeutralPair](../StatMech/Potts/NeutralPair.lean) proves the finite FK covariance decomposition, the nonnegative sign and the two spectator connections forced by the remainder. [PairMixing](../StatMech/CFT/PairMixing.lean) passes bounds on the separate increments and remainder to the upper estimate of Proposition 2.1. The [dyadic sum](../StatMech/Analysis/DyadicMixing.lean) is uniform in the number of scales. The separated and overlapping arm estimates and the normalization bound remain inputs. [VacuumPair](../StatMech/CFT/VacuumPair.lean) turns the real upper estimate into the vacuum coefficient.
+
+#### A finite identity for the reflected lower bound
+
+Let $A$ be connection of the inner pair, $J$ connection of the two spectators and $A'$ connection of the pair after wiring the spectators together. For opposite spectator charges, write $C_+,C_-$ for the two orientations of the centered FK observable. With spin normalization $m$, [`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) gives
+
+$$
+C_+ + C_- = m^4 (1 + 2\,\mathbb P(J))
+  \bigl(\mathbb P_{\rm wired}(A') - \mathbb P(A)\bigr).
+$$
+
+This is an identity on a finite mesh. The extra connections in $A'\setminus A$ contribute to exactly one of the two remainders. The factor $1+2\mathbb P(J)$ comes from the [change of FK weights](../StatMech/Potts/WiringTilt.lean) when the two vertices are identified.
+
+For the quantitative lower bound, [stopped exploration](../StatMech/Potts/StoppedCovariance.lean) retains the covariance contributed by successful histories. A [boosting coupling](../StatMech/Potts/Boosting.lean) gives a gain on histories where the two marked sites attach separately. [`centeredFK_add_lower`](../StatMech/Potts/PairLower.lean#L65) retains the full gain. The single-orientation estimate [`centeredFK_lower`](../StatMech/Potts/PairLower.lean#L36) deducts an error for disjoint attachments.
+
+The reflected witness uses the inner pair at $\pm r/2$ and the spectators at $\pm 2$. The [mesh argument](../StatMech/CFT/PairLower.lean) first fixes the separation ratio $r$ and then takes $r\downarrow0$. Comparing a single bare pair at two scales gives the [one-arm ratio](../StatMech/CFT/PairLower/ArmRatio.lean#L87) $r^{-2/15}$ from `ArmInput`. For the summed estimate, positivity of the reflected form on the difference of orientations and charge reversal [bound the cross term by the diagonal](../StatMech/CFT/ThermalPair.lean#L276). This yields the reflected lower estimate without a separate four-arm error bound.
+
+The [finite hypotheses](../StatMech/CFT/PairLower/Transfer.lean#L86-L117) still require a quantitative lower bound for fixed-ratio mixing and successful exploration trees with conditional attachment and coupling estimates in sufficiently large boxes. The construction of the planar explorations and their geometric probability bounds remain inputs.
 
 ### §§3–7. Thermal and stress sectors
 
-[RadialGap](../StatMech/CFT/RadialGap.lean) derives the rank-one charged estimate and nonzero thermal projection from spectral cutoff laws and correlation bounds. [StressRigidity](../StatMech/CFT/StressRigidity.lean) gives the single-sector conclusion $c=4/5$, $T=6U$, $\|T\|^2=2/5$ and the thermal null relation from calibrated Ward data, the radial hypotheses and unitarity. The contour core turns a scalar two-contour identity and graph approximation into a Virasoro representation.
+[`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) combines the two finite estimates with [reflection](../StatMech/CFT/ThermalPair/Reflection.lean), [spectral cutoff laws](../StatMech/CFT/RadialGap.lean) and a [disk action](../StatMech/CFT/ThermalAction.lean). It excludes energy below $4/5$ on the centered pair span and proves that the projection at $4/5$ has rank one. The positive choice of amplitude fixes a unique unit vector $\varepsilon$. For every disk center $p$ and every distinct $x,y$,
+
+$$
+t^{-8/15} W(p+tx,p+ty) \longrightarrow
+C |x-y|^{8/15}\varepsilon(p),\qquad C>0.
+$$
+
+The limit is in norm. Continuity of the centered pair and contractivity of the affine maps give uniform convergence on compact sets of centers and separated shapes. The proof of spin zero uses [Gram positivity at three points](../StatMech/CFT/ThermalHarmonic.lean#L114-L155) and [Fourier completeness](../StatMech/CFT/ThermalHarmonic/Circle.lean). [Independent contraction rates](../StatMech/CFT/Thermal.lean#L99) are allowed for two pairs. Reflection gives the plane two-point function $|p-q|^{-8/5}$ across the unit circle. The mixed three-point formula additionally uses the transformation of a centered pair under maps fixing zero.
+
+The [primary transformation law](../StatMech/CFT/ThermalAction/Primary.lean#L71) follows by shrinking a pair through a map with nonzero derivative at its center. Under the same continuity and contraction conditions, a map acting on pairs by the spin distance ratio acts on the scalar by $|f'(p)|^{4/5}$. The proof includes affine maps and, given the corresponding pair law, maps fixing zero.
+
+[StressRigidity](../StatMech/CFT/StressRigidity.lean) gives the single-sector conclusion $c=4/5$, $T=6U$, $\|T\|^2=2/5$ and the thermal null relation from calibrated Ward data, the radial hypotheses and unitarity. The contour core turns a scalar two-contour identity and graph approximation into a Virasoro representation.
 
 These results do not yet supply both commuting actions on one spin space. The missing construction includes the angular mode, the joint loop and field limit of Lemma 5.2, disintegration under loop counting in Proposition 5.3, detector calibration and the contour identities on a common domain.
 

@@ -106,6 +106,27 @@ rules out a finite, nonempty equivariant set of marks in an infinite class.
 The CMR uniqueness proof uses the encounter count directly, so this tool
 is available independently.
 
+## Three-state Potts thermal fusion
+
+[`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) is an
+exact finite-graph identity for two oppositely charged spectators.
+[`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) deduces a simple,
+spin-zero thermal field on the centered pair space from point-spin convergence,
+finite FK estimates, a spectral representation and a compatible disk action.
+The [proof guide](potts-sphere.md#a-finite-identity-for-the-reflected-lower-bound)
+lists the geometric and analytic inputs and describes the two-orientation argument.
+
+```lean
+import StatMech.CFT.Thermal
+
+open StatMech.ThreeState
+#check SpinMesh.centeredFK_add_eq
+#check SquareBox.ArmInput.sum_lower_of_boost
+#check ThermalPair.Model.thermal_field
+#check ThermalPair.ThermalField.two_pair_limit
+#check ThermalPair.ThermalField.reflected_three
+```
+
 ## Three-state Potts sphere comparison
 
 [`sphere_identification`](../StatMech/CFT/SphereIdentification.lean#L97) identifies
