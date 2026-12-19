@@ -1,0 +1,56 @@
+# Three-state Potts from spins to sphere products
+
+This guide follows Yan Ru Pei, [*The spin-generated conformal field theory of the critical three-state Potts model*](https://peabrane.github.io/post/potts-three-state-cft/), revised December 16, 2026. The target is Theorem 1.1. For the extension $W=L(4/5,0)\oplus L(4/5,3)$ the reference is the charge-conjugation sum $\bigoplus_M M\otimes M'$. The paper takes the mesh limit before extracting coefficients in disjoint disks.
+
+**Lean proves a conditional comparison.** It does not yet construct the reflected Hilbert space, the continuum path expansions or the reference full field algebra for this lattice. The named hypotheses below separate those tasks from the algebraic comparison. All code links are relative to the library.
+
+## Start with the comparison
+
+Import `StatMech.CFT.SphereWard` and open `StatMech.ThreeState`.
+
+| Result | What Lean derives |
+| --- | --- |
+| [`SquareBox.ArmInput.spin_identification`](../StatMech/CFT/SphereIdentification.lean) | The reference triple product is $b_+b_-=K^2$. A single reciprocal rescaling matches all ordered, separated spin moments. |
+| [`SquareBox.ArmInput.square_to_reference`](../StatMech/CFT/SphereIdentification.lean) | One lower bound on the box radius as a function of mesh suffices for **all** orders, words and separated points. All three choices of cube root give the same moments. |
+| [`SquareBox.ArmInput.sphere_identification`](../StatMech/CFT/SphereIdentification.lean) | The same spin probes recover equal norms and primary tensors of every arity. The signed primary coefficients agree. |
+| [`GradeTransfer.sphere_products`](../StatMech/CFT/SphereWard.lean) | Three-point forms agree between all finite-energy vectors under the intertwining map. The grade-wise product tests are equivalent. |
+| [`GradeTransfer.product_of_reference`](../StatMech/CFT/SphereWard.lean) | A reference output satisfying the tests gives a unique output on the spin side in the same grade. |
+| [`SquareBox.ArmInput.product_support`](../StatMech/CFT/SphereIdentification.lean) | Given the Ward, symmetry and sewing data, the signed coefficients have the charge-resolved support of §13. |
+
+## Proof and remaining hypotheses
+
+### §2. Point spins and the neutral pair
+
+[SquareBox](../StatMech/Potts/SquareBox.lean) uses a free square of integer radius $r$, mesh $1/(k+1)$ and FK activity $\sqrt{3}$. Each nearest-neighbor edge occurs once. The code fixes this parameter without proving criticality. [VolumeLimit](../StatMech/Potts/VolumeLimit.lean) proves convergence at fixed mesh by monotonicity under network extension. [UnitPair](../StatMech/Potts/UnitPair.lean) fixes the positive normalization making the unit-distance pair exactly one at every mesh.
+
+[ArmInput](../StatMech/Potts/ArmNormalization.lean) represents the point-spin input cited in §2. It takes a positive arm scale $\pi$, raw convergence along moving lattice approximations, Möbius covariance and positive unit pair and triple amplitudes. It derives continuity, the equivalence of the two normalizations and $K=C_3/C_2^{3/2}$. The input does not derive $\pi$ from an infinite FK law or prove the cited loop and point convergence theorems.
+
+[NeutralPair](../StatMech/Potts/NeutralPair.lean) proves the finite FK covariance decomposition, the nonnegative sign and the two spectator connections forced by the remainder. [PairMixing](../StatMech/CFT/PairMixing.lean) passes bounds on the separate increments and remainder to the upper estimate of Proposition 2.1. The [dyadic sum](../StatMech/Analysis/DyadicMixing.lean) is uniform in the number of scales. The separated and overlapping arm estimates and the normalization bound remain inputs. [VacuumPair](../StatMech/CFT/VacuumPair.lean) turns the real upper estimate into the vacuum coefficient. The positive lower estimate needed for the thermal state is a separate problem.
+
+### §§3–7. Thermal and stress sectors
+
+[RadialGap](../StatMech/CFT/RadialGap.lean) derives the rank-one charged estimate and nonzero thermal projection from spectral cutoff laws and correlation bounds. [StressRigidity](../StatMech/CFT/StressRigidity.lean) gives the single-sector conclusion $c=4/5$, $T=6U$, $\|T\|^2=2/5$ and the thermal null relation from calibrated Ward data, the radial hypotheses and unitarity. The contour core turns a scalar two-contour identity and graph approximation into a Virasoro representation.
+
+These results do not yet supply both commuting actions on one spin space. The missing construction includes the angular mode, the joint loop and field limit of Lemma 5.2, disintegration under loop counting in Proposition 5.3, detector calibration and the contour identities on a common domain.
+
+### §§8–12. Matching the fields
+
+[SphereComparison](../StatMech/CFT/SphereIdentification.lean) takes the reference vacuum, low-point forms and selection laws. Each side supplies **its own** regular factorization and convergent collision expansions in common right frames. The frames include analytic independence and unitary changes of coordinates. The scalar expansions use the same Ward operators. There is no input equality of correlations.
+
+For $++--$, [FourComparison](../StatMech/CFT/FourComparison.lean) forms $K^2 H-b_+b_- F$. The [normalization lemma](../StatMech/CFT/ReferenceGauge.lean) cancels the whole spin channel at both equal pairs. The degree bound forces the difference to vanish. Testing an opposite pair fixes $b_+b_-$. [RephaseFusion](../StatMech/CFT/RephaseFusion.lean) transports the original reference expansion at every descendant level. [FusionComparison](../StatMech/CFT/FusionComparison.lean) and the uniqueness induction then match all higher neutral words. Charge selection handles the rest.
+
+The [spectrum argument](../StatMech/CFT/Multiplicity.lean) uses two-spin generation, cuts and the braid dictionary. [GradeTransfer](../StatMech/CFT/GradeTransfer.lean) starts with two generated, reduced, commuting Virasoro modules with these twelve tops and dual tests. It constructs the unique linear equivalence and proves that three successive proper-descendant corrections vanish. Instantiating these modules from the actual spin and reference theories remains necessary.
+
+[ProbeSewing](../StatMech/CFT/ProbeSewing.lean) uses independent joint blocks and common probe charts. A forbidden channel has no slot. Four-spin cuts give nonzero norms, and six spins suffice for a three-leg coefficient. [IncomingDual](../StatMech/CFT/IncomingDual.lean) proves the incoming sign $(-1)^{b-\tilde b}$, negative exactly on the two weight-three currents and the two off-diagonal thermal fields. Interpreting these numbers as coordinates uses the reflected metric. [SphereWard](../StatMech/CFT/SphereWard.lean) requires the two three-point forms to obey the same contour relations in the same local coordinates. It moves negative modes off one insertion at a time and tests products only in the matching joint grade.
+
+### §13. Channel support
+
+[ProbeProducts](../StatMech/CFT/ProbeProducts.lean) takes compatible cuts, transport of the coefficient vector under recutting, three-leg Ward tests, color and permutation laws, vacuum insertion and spin-probe reduction. [ProductSupport](../StatMech/CFT/ProductSupport.lean) deduces 46 unordered triples, 210 ordered triples and 102 ordered pairs with just one possible output. For example, the thermal primary times itself can produce only the vacuum and the $(7/5,7/5)$ primary. This determines support. Numerical couplings still require evaluation of the probe coefficients.
+
+## Other ways to reuse the results
+
+* [PlaneLimit](../StatMech/CFT/PlaneLimit.lean) gives a separate convergence criterion. Pointwise bounds and small limiting oscillation give a common subsequence. Translation invariance and vanishing inversion error give Möbius covariance. A local four-spin ODE kernel, analyticity, two ray limits and higher scalar realizations give uniqueness. This route does not enter the §12 comparison.
+* [PartitionLimit](../StatMech/Potts/PartitionLimit.lean) recovers exact FK partitions from increasing connectivity tests and passes their limits to spin moments. Recovering arbitrary geometric FK observables from spin moments is outside the comparison.
+* [Dilation](../StatMech/Potts/Dilation.lean) derives a common power law for a continuous normalized limit. A single doubling ratio fixes the exponent.
+
+Run `./check.sh --fresh` to build the library, check examples, audit every imported declaration and replay the kernel proofs.

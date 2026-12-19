@@ -4,6 +4,7 @@ public import StatMech.FK
 public import StatMech.Finite
 public import StatMech.Gibbs
 public import StatMech.Ising
+public import StatMech.RandomCurrent
 public import StatMech.Potts
 public import StatMech.CMR
 public import StatMech.Analysis

@@ -35,6 +35,8 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
 | Long-range percolation | [Kernel and critical point](StatMech/Percolation/LongRange/Model.lean) · [Finite network bridge](StatMech/Percolation/Network.lean) · [Critical clusters](StatMech/Percolation/LongRange/Clusters.lean) |
 | Disordered XY | [One-edge interpolation and independent disorder](StatMech/XY/Comparison.lean) · [Bond dilution](StatMech/XY/Dilution.lean) |
+| Ising phase transition | [3D critical magnetization](StatMech/RandomCurrent/Critical.lean) · [Switching](StatMech/RandomCurrent/Switching.lean) · [Periodic infrared bound](StatMech/RandomCurrent/TorusBound.lean) |
+| Boolean percolation | [Poisson failure comparison](StatMech/Percolation/Boolean/Failure.lean) · [Shared-bit counterexample](StatMech/Percolation/Boolean/SharedBits.lean) |
 | Periodic negative-Riesz gases | [Palm law](StatMech/Riesz/Statement.lean) · [Log-concave tails](StatMech/Probability/LogConcaveTails.lean) · [Fourier intensity](StatMech/Probability/Fourier.lean) |
 | Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Selected limits](StatMech/CMR/Transfer.lean) |
 | Spatial averages | [Følner windows and the mean ergodic theorem](StatMech/Analysis/Ergodic.lean) · [Stationary limits](StatMech/CMR/Stationary.lean) |
@@ -51,6 +53,8 @@ The interesting part is showing the coloring procedure gives the right spin dist
 - Gibbs weights use $\exp(\beta\,\mathrm{score})$, with the score equal to minus the Hamiltonian.
 
 ## Checked results
+
+**Critical Ising magnetization.** For the nearest-neighbor model on $\mathbb Z^3$, the [critical theorem](StatMech/RandomCurrent/Critical.lean) proves $m^+(\beta_c)=0$ and continuity at $\beta_c$. The [proof guide](docs/ising-continuity.md) connects the finite-box two-arm argument to Gaussian domination and describes the additional inputs for polynomial decay.
 
 **Finite models.** Both Edwards–Sokal marginals, partition equality and expectation transfer are proved. Clusterwise charge neutrality determines multipoint character averages, even with repeated marks. In the three-state four-point example the all-connected event contributes once.
 
@@ -93,6 +97,8 @@ A full loop around a collision gives the same phase to weights $0$ and $3$. Exch
 
 ### When do two spin theories agree?
 
+The [three-state Potts guide](docs/potts-sphere.md) follows [Pei's sphere theorem](https://peabrane.github.io/post/potts-three-state-cft/) from the point-spin inputs of §2 through the comparison in §12. Lean proves the free square-box limit at fixed mesh. Given the continuum point limits, neutral-pair estimate, common path frames and separate scalar expansions, [the comparison](StatMech/CFT/SphereIdentification.lean) matches both reference triples and every separated spin moment. With normalized probes, generated Virasoro modules and Ward identities, [the product theorem](StatMech/CFT/SphereWard.lean) extends the match to every finite-energy grade. The construction of these inputs for the critical model remains incomplete.
+
 Three-state Potts theory gives a useful test case. Suppose two hierarchies agree through two spins and have the same normalized three-point coupling. With [unitary local charts](StatMech/CFT/Atlas.lean), the dilation law and the specified convergent [pair expansions](StatMech/CFT/Fusion.lean#L39-L68), [`correlations_unique_of_fusion`](StatMech/CFT/Fusion.lean#L84-L97) proves agreement at every order on separated configurations.
 
 The proof cancels a whole family of [descendants](StatMech/CFT/Descendants.lean) and uses [polarization](StatMech/Analysis/Coefficients.lean) to separate the remaining factors. On a [generic complex line](StatMech/Analysis/GenericLine.lean), the resulting collision bounds force a first difference to vanish. [Spin reconstruction](StatMech/CFT/SpinReconstruction.lean#L84-L107) starts with limits of finite clock-spin expectations. Given the analytic forms at three and four points and fusion data for higher neutral words, it proves agreement of all separated moments. Constructing those inputs for the critical lattice remains open in Lean.
@@ -114,7 +120,7 @@ lake exe cache get
 
 For a focused build, use the same module name in Lean and Lake. For example,
 `import StatMech.XY` corresponds to `lake build StatMech.XY`. The subject roots are
-`Finite`, `Gibbs`, `Ising`, `Potts`, `FK`, `CMR`, `Analysis`, `CFT`, `Percolation`, `Riesz` and `XY`.
+`Finite`, `Gibbs`, `Ising`, `RandomCurrent`, `Potts`, `FK`, `CMR`, `Analysis`, `CFT`, `Percolation`, `Riesz` and `XY`.
 `StatMech.Potts` covers finite models. The scaling interface is available through
 `StatMech.Potts.Exhaustion` and `StatMech.CFT`. Import individual
 [probability modules](StatMech/Probability) for model-independent estimates.

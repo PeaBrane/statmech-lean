@@ -105,6 +105,23 @@ example {m : ℂ} (h : Kac.PrimaryCoefficient (Kac.emb 2) (Kac.emb 0) m) : m = 0
   by_contra hn
   exact (show ¬ Generation.SpinEdge 2 0 by decide) (h.tests hn).edge
 
+-- At the right level-one thermal power both a descendant and an independent
+-- top contribute. Their incoming duals have opposite signs.
+open ProductSupport in
+example : GradeTransfer.proper 4 5 ∧ parity 5 = -1 ∧ parity 4 = 1 := by
+  refine ⟨by decide, (parity_negative _).mpr (by decide), ?_⟩
+  rw [parity_rule, show jointSpin 4 = 0 by decide]
+  simp
+
+-- A collision series with a missing reference triple cannot represent the
+-- normalized lattice moments, even when the other coefficient is complex.
+example (A : SquareBox.ArmInput) {G : Correlations} {b : Bool → ℂ}
+    (upper : NeutralPairUpper A.F) (h : SphereComparison A.F G A.K b) :
+    b true ≠ 0 ∧ b false ≠ 0 := by
+  apply mul_ne_zero_iff.mp
+  rw [(A.spin_identification upper h).1]
+  exact pow_ne_zero _ (Complex.ofReal_ne_zero.mpr A.K_pos.ne')
+
 end Examples
 
 namespace Examples.LongRange
@@ -254,3 +271,25 @@ example : FK.ReflectionBound (fun _ ↦ 0) (FK.bankCharges (-1) 1 1 1) 0
     (.leaf (fun _ ↦ 1) ?_) (.leaf (fun _ ↦ 0) ?_)
   · norm_num [FK.bankCharges, Fin.sum_univ_succ]
   · simp
+
+namespace Examples.Critical
+
+open StatMech.RandomCurrent.Box Filter Topology
+
+-- The observation point moves away from all six faces, but is never the center.
+example :
+    Tendsto (fun n : ℕ => magnetization criticalBeta
+      (fun _ => ⟨n, by omega⟩ : Vertex (3*n + 2))) atTop (𝓝 0) := by
+  rw [← critical_magnetization]
+  refine tendsto_interior criticalBeta_pos.le (n := fun n => 3*n + 2)
+    (fun n _ => ⟨n, by omega⟩) ?_
+  intro m
+  filter_upwards [eventually_ge_atTop m] with n hn
+  intro i
+  exact ⟨hn, by omega⟩
+
+-- A single-site cube has six exterior neighbors, including both signs of each axis.
+example (β : ℝ) : field 1 β (center 0) = 6 * β := by
+  norm_num [field, missing, center, Fin.sum_univ_succ, mul_comm]
+
+end Examples.Critical
