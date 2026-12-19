@@ -38,7 +38,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Ising phase transition | [3D critical magnetization](StatMech/RandomCurrent/Critical.lean) · [Switching](StatMech/RandomCurrent/Switching.lean) · [Periodic infrared bound](StatMech/RandomCurrent/TorusBound.lean) |
 | Boolean percolation | [Poisson failure comparison](StatMech/Percolation/Boolean/Failure.lean) · [Shared-bit counterexample](StatMech/Percolation/Boolean/SharedBits.lean) |
 | Periodic negative-Riesz gases | [Palm law](StatMech/Riesz/Statement.lean) · [Log-concave tails](StatMech/Probability/LogConcaveTails.lean) · [Fourier intensity](StatMech/Probability/Fourier.lean) |
-| Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Exactly two infinite clusters](StatMech/CMR/TwoClusters.lean) |
+| Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Exactly two infinite clusters](StatMech/CMR/BlueInterval.lean) |
 | Dependent percolation | [One-attempt coupling](StatMech/Percolation/OneAttempt.lean) · [Encounter counting](StatMech/Percolation/Encounter.lean) · [Mass transport](StatMech/Percolation/MassTransport.lean) |
 | Spatial averages | [Følner windows and the mean ergodic theorem](StatMech/Analysis/Ergodic.lean) · [Stationary limits](StatMech/CMR/Stationary.lean) |
 | Special functions | [Gauss equation and Wronskian](StatMech/Analysis/Gauss.lean) · [Local uniqueness](StatMech/Analysis/GaussUnique.lean) · [Pfaff transformation](StatMech/Analysis/Pfaff.lean) · [Quadratic transformation](StatMech/Analysis/Quadratic.lean) · [ODE bases](StatMech/Analysis/ODEBasis.lean) |
@@ -85,7 +85,7 @@ For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean
 
 ### When are there exactly two infinite blue clusters?
 
-For independent fair $\pm1$ couplings, [`Torus.PeriodicLimit.exactly_two`](StatMech/CMR/TwoClusters.lean#L70-L74) gives exactly one infinite blue cluster of each overlap sign almost surely at $\beta=6/d$ for $d\ge768$. This is a sufficient regime. Lean constructs a periodic limit and proves the result for every such limit of the joint overlap and blue graph. At every positive inverse temperature, [uniqueness within a sign](StatMech/CMR/TwoClusters.lean#L48-L50) holds in every dimension.
+For independent fair $\pm1$ couplings and $d\ge768$, [`Torus.PeriodicLimit.exactly_two_interval`](StatMech/CMR/BlueInterval.lean#L101-L106) gives exactly one infinite blue cluster of each overlap sign almost surely whenever $6/d\le\beta\le1/\sqrt{21d}$. Each vertex has [probability at least $1/6$](StatMech/CMR/BlueInterval.lean#L93-L97) of belonging to the infinite cluster of a specified sign. Lean constructs a periodic limit and proves the result for every such limit of the joint overlap and blue graph. At every positive inverse temperature, [uniqueness within a sign](StatMech/CMR/TwoClusters.lean#L48-L50) holds in every dimension.
 
 The [proof guide](docs/theorems.md#blue-clusters-on-the-integer-lattice) separates the finite comparison, the passage to infinite volume and the counting argument. These results concern percolation. The density imbalance and overlap-order comparison above has separate hypotheses.
 

@@ -82,19 +82,21 @@ retains the overlap signs and blue graph, with the period tending to infinity.
 This proves a fair-sign case of the high-dimensional existence result in
 [Theorem 1.1(i)](https://arxiv.org/abs/2609.22301) and the blue component
 count in [Theorem 1.9(b)](https://arxiv.org/abs/2605.17338).
-The explicit choice $d\ge768$, $\beta=6/d$ comes from a sufficient walk
-estimate. The sharp asymptotic threshold and the grey and red conclusions
-are outside these declarations.
+For $d\ge768$, the [sufficient inverse-temperature interval](../StatMech/CMR/BlueInterval.lean#L93-L116)
+$[6/d,1/\sqrt{21d}]$ has positive length. At every point of the interval the
+probability for a given vertex and a prescribed sign is at least $1/6$.
+The sharp asymptotic threshold and the grey and red conclusions are outside
+these declarations.
 
 ```lean
-import StatMech.CMR.TwoClusters
+import StatMech.CMR.BlueInterval
 
 open StatMech.CMR.Torus
 #check exists_periodicLimit
 #check PeriodicLimit.unique
-#check PeriodicLimit.percolation
-#check PeriodicLimit.exactly_two
-#check exists_exactly_two
+#check PeriodicLimit.percolation_interval
+#check PeriodicLimit.exactly_two_interval
+#check exists_exactly_two_interval
 ```
 
 ### Mass transport
