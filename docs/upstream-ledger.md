@@ -1,10 +1,21 @@
-# Lean upstream ledger
+# Lean upstream and derivation ledger
 
 Scouted 19 December 2026. This is a map of sources to check before building
 new statistical-mechanics infrastructure. Links pin the versions inspected
 where possible. Coverage comes from public declarations, scope notes, and
 manifests. A use proposed here is a candidate until a focused build checks it
 on the StatMech toolchain.
+
+## Code already used in StatMech
+
+| Source | How StatMech uses it | Local record |
+| --- | --- | --- |
+| Mathlib | Lake dependency pinned to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. | [Lake configuration](../lakefile.toml) |
+| OpenAI Math | Selected critical-percolation and KLS modules adapted from `4eaee875` to Lean 4.36. | [Port provenance and scope](../OAI/README.md) |
+| Long-range percolation companion proof | Integrated from `lr-continuity-lean` at `89e3984`, retaining the `Peapods.LongRange` namespace. | [Main theorem](../StatMech/Percolation/LongRange/Main.lean) |
+| Negative-Riesz companion proof | Integrated from `negative-riesz-lean` at `360b826`, retaining the `Peapods.NegativeRiesz` namespace. | [Main theorem](../StatMech/Riesz/Main.lean) |
+
+When a scouted theorem is used, add its upstream revision, declaration, and local proof link here.
 
 ## Ising, random currents, and percolation
 

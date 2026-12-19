@@ -148,6 +148,8 @@ Try [Examples.lean](Examples.lean) next. It includes a disconnected configuratio
 
 **Contributions are welcome.** You can start with a small example, a clearer statement of a convention, or a proof about a model you care about. New areas of mathematical physics are welcome too.
 
+The [upstream and derivation ledger](docs/upstream-ledger.md) tracks external Lean repos to consult and records where StatMech has incorporated their work.
+
 1. Open an issue for a larger proposal. Include the mathematical statement, a reference when available, and a small case where the definitions matter.
 2. Keep model-independent lemmas in a reusable module. State physical inputs explicitly and give new public declarations a short mathematical description.
 3. Import the module through its subject root and add an example that would catch a mistake. [Axioms.lean](Axioms.lean) checks imported declarations and flags missing source modules automatically.
