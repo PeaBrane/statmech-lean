@@ -11,5 +11,6 @@ public import StatMech.CFT.RadialSeries
 public import StatMech.CFT.Reflection
 public import StatMech.CFT.SphereWard
 public import StatMech.CFT.SpinReconstruction
+public import StatMech.CFT.SpinStress
 public import StatMech.CFT.StressRigidity
 public import StatMech.Potts.Dilation

@@ -5,6 +5,7 @@ public import StatMech.Analysis.AsymptoticCompactness
 public import StatMech.Analysis.Coefficients
 public import StatMech.Analysis.DistinctOrders
 public import StatMech.Analysis.DyadicMixing
+public import StatMech.Analysis.EnergyBounds
 public import StatMech.Analysis.Ergodic
 public import StatMech.Analysis.GenericLine
 public import StatMech.Analysis.ODEBasis

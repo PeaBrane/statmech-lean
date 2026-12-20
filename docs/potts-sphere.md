@@ -2,7 +2,7 @@
 
 This guide follows Yan Ru Pei, [*The spin-generated conformal field theory of the critical three-state Potts model*](https://peabrane.github.io/post/potts-three-state-cft/), revised December 16, 2026. The target is Theorem 1.1. For the extension $W=L(4/5,0)\oplus L(4/5,3)$ the reference is the charge-conjugation sum $\bigoplus_M M\otimes M'$. The paper takes the mesh limit before extracting coefficients in disjoint disks.
 
-**Lean constructs the reflected Hilbert space from the point-spin input.** The comparison with the reference theory remains conditional. The continuum path expansions and reference full field algebra still enter as hypotheses.
+**Lean constructs the reflected Hilbert space and its radial spectrum from the point-spin input.** The comparison with the reference theory remains conditional. The continuum path expansions and reference full field algebra still enter as hypotheses.
 
 ## Start with the comparison
 
@@ -50,11 +50,15 @@ The [finite hypotheses](../StatMech/CFT/PairLower/Transfer.lean#L86-L117) still 
 
 [`ArmInput.reflectedSpace`](../StatMech/CFT/Reflection/Hilbert.lean#L22-L28) takes the [separated completion](../StatMech/Analysis/GramSpace.lean) of that positive form. The vacuum is a unit vector. The [three charge sectors](../StatMech/CFT/Reflection/Charge.lean) are mutually orthogonal and their projections sum to the identity. [Disk words](../StatMech/CFT/Reflection/Disk.lean) vary continuously at distinct sites, including the origin, and [span a dense subspace](../StatMech/CFT/Reflection/DiskTotal.lean). For reflected sites away from zero, [`diskVec_inner`](../StatMech/CFT/Reflection/DiskGram.lean) gives the circle-reflection formula with one factor $|x|^{-4/15}$ per reflected site. The Cayley chart covers the case where reflection would send a site to infinity.
 
-[Vacuum subtraction](../StatMech/CFT/Reflection/Pairs.lean) gives the complete centered pair space inside charge zero. With the upper mixing estimate, [radial dilations](../StatMech/CFT/Reflection/Dilation.lean) on this space form a semigroup of positive self-adjoint contractions. [Strong continuity](../StatMech/CFT/Reflection/Strong.lean) includes the limit to the identity as $r\uparrow 1$. Each operator has trivial kernel and dense range. The [extension](../StatMech/CFT/Reflection/Extension.lean) fixes the vacuum and vanishes on the remaining orthogonal complement. A geometric dilation acting on every higher word is still to be constructed.
+[`ArmInput.radial`](../StatMech/CFT/SpinRadial.lean) acts on every spin word. The key estimate comes before the mesh limit. [Translation by whole lattice rows](../StatMech/CFT/Reflection/ShiftMesh.lean) and the reflection midpoint inequality bound each vertical translate by the original norm. In the half-plane, [inversion and scaling](../StatMech/CFT/Reflection/UpperIsometry.lean) preserve the form. Their [factorization with vertical translations](../StatMech/CFT/Reflection/WordFactor.lean) gives positive self-adjoint radial contractions on the disk. [Continuous functional calculus](../StatMech/CFT/RadialCalculus.lean) constructs the energy cutoffs, including the projections at atoms.
+
+The vacuum is fixed. Each [origin spin](../StatMech/CFT/Reflection/Origin.lean) has norm one and dimension $2/15$. The [overlap with an equal-charge pair](../StatMech/CFT/Reflection/SpinOverlap.lean) is $K|x-y|^{-2/15}$. A power bound on the reflected diagonal error for each charged word (`ChargedCross`) gives [a uniform estimate on the whole charge sector](../StatMech/CFT/Reflection/ChargedGap.lean) and norm fusion to the opposite spin. The power bound remains an input.
+
+[Vacuum subtraction](../StatMech/CFT/Reflection/Pairs.lean) gives the complete centered pair space inside charge zero. With the upper mixing estimate, [radial dilations](../StatMech/CFT/Reflection/Dilation.lean) on this space form a semigroup of positive self-adjoint contractions. [Strong continuity](../StatMech/CFT/Reflection/Strong.lean) includes the limit to the identity as $r\uparrow 1$. Each operator has trivial kernel and dense range. The [restriction theorem](../StatMech/CFT/Reflection/Restriction.lean) identifies this action with the restriction of the full radial semigroup.
 
 ### §§3–7. Thermal and stress sectors
 
-[`ArmInput.thermal_field`](../StatMech/CFT/Reflection.lean#L50) applies [`Model.thermal_field`](../StatMech/CFT/Thermal.lean#L64) to this concrete pair space. It requires the two finite estimates, [spectral cutoffs](../StatMech/CFT/RadialGap.lean) for the constructed dilations and a compatible [disk action](../StatMech/CFT/ThermalAction.lean). It excludes energy below $4/5$ on the centered pair span and proves that the projection at $4/5$ has rank one. The positive choice of amplitude fixes a unique unit vector $\varepsilon$. For every disk center $p$ and every distinct $x,y$,
+[`ArmInput.thermal_line`](../StatMech/CFT/Reflection/Thermal.lean) takes the point data, upper estimate `MixingData`, pair scale and lower estimate `SumData`. The [pair kernel](../StatMech/CFT/Reflection/PairKernel.lean) and [disk automorphisms](../StatMech/CFT/Reflection/Automorphisms.lean) yield a compatible action with contractive affine maps and the adjoint law. The proof supplies both this action and the spectral cutoffs to [`ArmInput.thermal_field`](../StatMech/CFT/Reflection.lean#L50). It excludes energy below $4/5$ on the centered pair span and proves that the projection at $4/5$ has rank one. The positive choice of amplitude fixes a unique unit vector $\varepsilon$. For every disk center $p$ and every distinct $x,y$,
 
 $$
 t^{-8/15} W(p+tx,p+ty) \longrightarrow
@@ -67,7 +71,9 @@ The [primary transformation law](../StatMech/CFT/ThermalAction/Primary.lean#L71)
 
 [StressRigidity](../StatMech/CFT/StressRigidity.lean) gives the single-sector conclusion $c=4/5$, $T=6U$, $\|T\|^2=2/5$ and the thermal null relation from calibrated Ward data, the radial hypotheses and unitarity. The contour core turns a scalar two-contour identity and graph approximation into a Virasoro representation.
 
-These results do not yet supply both commuting actions on one spin space. The missing construction includes the angular mode, the joint loop and field limit of Lemma 5.2, disintegration under loop counting in Proposition 5.3, detector calibration and the contour identities on a common domain.
+[`ArmInput.stress_charge`](../StatMech/CFT/SpinStress.lean) uses the actual thermal limit and the vacuum. Assume both lie in the image of the contour domain. The scalar zero-mode derivative and covariance of positive modes at radius $1/2$ [give highest weights](../StatMech/CFT/ContourDilation.lean) $2/5$ and $0$. The calibrated vacuum Ward test then forces $c=4/5$, $\|T\|^2=2/5$ and the thermal null relation even before identifying the angular pair limit. With two cores, [a simultaneous approximation and vanishing mixed residue](../StatMech/CFT/ContourPair.lean) imply commutation. Orthonormal generating primary lines then give the spin frame for grade transfer.
+
+The remaining construction includes the angular mode, the joint loop and field limit of Lemma 5.2, disintegration under loop counting in Proposition 5.3, detector calibration and the contour identities on a common domain.
 
 ### §§8–12. Matching the fields
 

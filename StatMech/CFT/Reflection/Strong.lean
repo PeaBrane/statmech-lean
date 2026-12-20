@@ -19,9 +19,10 @@ namespace StatMech.ThreeState.ThermalPair.PairSpace
 
 variable {H K : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-private theorem tendsto_of_total {l : Filter ℝ} {S : Set H}
+/-- Strong convergence of eventual contractions can be tested on a total family. -/
+theorem tendsto_of_total {ι : Type*} {l : Filter ι} {S : Set H}
     (hd : Dense (Submodule.span ℂ S : Set H))
-    (D : ℝ → H →L[ℂ] H) (hD : ∀ r, ‖D r‖ ≤ 1) (T : H →L[ℂ] H) (hT : ‖T‖ ≤ 1)
+    (D : ι → H →L[ℂ] H) (hD : ∀ᶠ r in l, ‖D r‖ ≤ 1) (T : H →L[ℂ] H) (hT : ‖T‖ ≤ 1)
     (h : ∀ x ∈ S, Tendsto (fun r ↦ D r x) l (𝓝 (T x))) (x : H) :
     Tendsto (fun r ↦ D r x) l (𝓝 (T x)) := by
   have lim (y : H) (hy : y ∈ Submodule.span ℂ S) :
@@ -37,10 +38,10 @@ private theorem tendsto_of_total {l : Filter ℝ} {S : Set H}
   have near (U : H →L[ℂ] H) (hu : ‖U‖ ≤ 1) : dist (U x) (U y) < ε / 3 := by
     rw [dist_eq_norm, ← map_sub]
     exact (U.le_of_opNorm_le hu _).trans_lt (by simpa [dist_eq_norm] using hxy)
-  filter_upwards [Metric.tendsto_nhds.mp (lim y hy) _ hp] with r hr
+  filter_upwards [Metric.tendsto_nhds.mp (lim y hy) _ hp, hD] with r hr hb
   apply (dist_triangle4 _ (D r y) (T y) _).trans_lt
   rw [dist_comm (T y)]
-  linarith [near (D r) (hD r), near T hT]
+  linarith [near (D r) hb, near T hT]
 
 variable [CompleteSpace H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {W : ℂ → ℂ → H} (A : SquareBox.ArmInput) (R : PairSpace A.F W K)
@@ -52,7 +53,7 @@ private theorem strong_limit {l : Filter ℝ} {s : ℝ}
     (T : H →L[ℂ] H) (hT : ‖T‖ ≤ 1)
     (ht : ∀ x y, Interior x y → T (W x y) = (↑(s ^ ((4 : ℝ) / 15)) : ℂ) • W (s * x) (s * y))
     (w : H) : Tendsto (fun r ↦ R.dilation A hu r w) l (𝓝 (T w)) := by
-  refine tendsto_of_total R.dense_interior _ (R.dilation_norm A hu) T hT ?_ w
+  refine tendsto_of_total R.dense_interior _ (.of_forall (R.dilation_norm A hu)) T hT ?_ w
   rintro _ ⟨x, y, h, rfl⟩
   have hq : Interior (s * x) (s * y) := by
     rcases hs'.eq_or_lt with he | hlt

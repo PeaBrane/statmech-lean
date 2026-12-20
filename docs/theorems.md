@@ -114,22 +114,28 @@ is available independently.
 exact finite-graph identity for two oppositely charged spectators.
 Given the [point-spin inputs](../StatMech/Potts/ArmNormalization.lean),
 [`ArmInput.reflectedSpace`](../StatMech/CFT/Reflection/Hilbert.lean#L27)
-constructs the Hilbert space of spin words. On the centered pair sector,
-[`ArmInput.thermal_field`](../StatMech/CFT/Reflection.lean#L50) deduces a simple,
-spin-zero thermal field on the centered pair space from point-spin convergence,
-finite FK estimates, a spectral representation and a compatible disk action.
+constructs the Hilbert space of spin words. [`ArmInput.radial`](../StatMech/CFT/SpinRadial.lean)
+constructs radial contractions and spectral projections on that space.
+With finite FK estimates, [`ArmInput.thermal_line`](../StatMech/CFT/Reflection/Thermal.lean)
+constructs the disk action on centered pairs and deduces a simple spin-zero
+thermal field. [`ArmInput.stress_charge`](../StatMech/CFT/SpinStress.lean)
+uses its scaling law and compatible contour and Ward data to fix the central charge.
 The [proof guide](potts-sphere.md#a-finite-identity-for-the-reflected-lower-bound)
 lists the geometric and analytic inputs and describes the two-orientation argument.
 
 ```lean
-import StatMech.CFT.Reflection
+import StatMech.CFT.SpinStress
 
 open StatMech.ThreeState
 #check SpinMesh.centeredFK_add_eq
 #check SquareBox.ArmInput.sum_lower_of_boost
 #check SquareBox.ArmInput.reflectedSpace
 #check OS.diskVec_inner
-#check SquareBox.ArmInput.thermal_field
+#check SquareBox.ArmInput.radial
+#check SquareBox.ArmInput.origin
+#check SquareBox.ArmInput.charged_fusion
+#check SquareBox.ArmInput.thermal_line
+#check SquareBox.ArmInput.stress_charge
 #check ThermalPair.Model.thermal_field
 #check ThermalPair.ThermalField.two_pair_limit
 #check ThermalPair.ThermalField.reflected_three
