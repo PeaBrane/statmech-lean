@@ -116,6 +116,8 @@ Given the [point-spin inputs](../StatMech/Potts/ArmNormalization.lean),
 [`ArmInput.reflectedSpace`](../StatMech/CFT/Reflection/Hilbert.lean#L27)
 constructs the Hilbert space of spin words. [`ArmInput.radial`](../StatMech/CFT/SpinRadial.lean)
 constructs radial contractions and spectral projections on that space.
+[Charged fusion](../StatMech/CFT/SpinCharged.lean) uses finite path and one-arm
+estimates for one sign to isolate both origin spins and prove a power gap.
 With finite FK estimates, [`ArmInput.thermal_line`](../StatMech/CFT/Reflection/Thermal.lean)
 constructs the disk action on centered pairs and deduces a simple spin-zero
 thermal field. [`ArmInput.stress_charge`](../StatMech/CFT/SpinStress.lean)
@@ -124,6 +126,7 @@ The [proof guide](potts-sphere.md#a-finite-identity-for-the-reflected-lower-boun
 lists the geometric and analytic inputs and describes the two-orientation argument.
 
 ```lean
+import StatMech.CFT.SpinCharged
 import StatMech.CFT.SpinStress
 
 open StatMech.ThreeState
@@ -133,7 +136,10 @@ open StatMech.ThreeState
 #check OS.diskVec_inner
 #check SquareBox.ArmInput.radial
 #check SquareBox.ArmInput.origin
-#check SquareBox.ArmInput.charged_fusion
+#check SquareBox.ChargedData
+#check SquareBox.ArmInput.charged_cross_both
+#check SquareBox.ArmInput.charged_floor
+#check SquareBox.ArmInput.charged_pair_limit
 #check SquareBox.ArmInput.thermal_line
 #check SquareBox.ArmInput.stress_charge
 #check ThermalPair.Model.thermal_field
