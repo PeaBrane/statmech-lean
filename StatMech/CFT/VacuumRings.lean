@@ -39,7 +39,8 @@ theorem matching_of_balanced (M : SpinMesh) {x y z w : ℂ} {A : Finset M.E}
 
 open SquareBox SpinExhaustion Increasing Reveal
 
-private theorem cell_norm (k : ℕ) (z : ℂ) :
+/-- Lattice distance from the origin in terms of the rescaled position. -/
+theorem cell_norm (k : ℕ) (z : ℂ) :
     ‖squarePoint 0 (cell k z)‖ = (k + 1 : ℝ) * ‖squareSnap k z‖ := by
   have hk : 0 < (k + 1 : ℝ) := by positivity
   have h : squarePoint 0 (cell k z) = (k + 1 : ℝ) • squareSnap k z := by
@@ -50,7 +51,7 @@ private theorem cell_norm (k : ℕ) (z : ℂ) :
         mul_div_cancel₀ _ hk.ne']
   rw [h, norm_smul, Real.norm_of_nonneg hk.le]
 
-private theorem site_disc {k r : ℕ} {z : ℂ} (h : cell k z ∈ box r) (u : ℝ) :
+theorem site_disc {k r : ℕ} {z : ℂ} (h : cell k z ∈ box r) (u : ℝ) :
     site k r z ∈ disc u r ↔ (k + 1 : ℝ) * ‖squareSnap k z‖ < u := by
   change ‖squarePoint 0 (site k r z).val‖ < u ↔ _
   rw [site_val h, cell_norm]

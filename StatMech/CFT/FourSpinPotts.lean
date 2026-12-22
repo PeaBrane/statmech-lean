@@ -2,6 +2,7 @@ module
 
 public import StatMech.CFT.PlaneLimit
 public import StatMech.CFT.ReferenceGauge
+public import StatMech.CFT.SpinRay
 public import StatMech.CFT.VacuumRings
 public import StatMech.Potts.ArmNormalization
 public import StatMech.Potts.RingsOfCrossings
@@ -65,6 +66,17 @@ theorem ArmInput.four_spin_of_crossings (A : ArmInput) (h : FreeCrossings)
     (N : FourSpin.Normalization) :
     A.K = N.amplitude ∧ ∃ f : SpinForms A.F A.K, ∀ i z, z ∈ lens → f.u i z = N.solution i z :=
   A.four_spin_of_vacuum (A.unitVacuum_of_rings (uniformRings_of_crossings h)) charged kernel spin N
+
+/-- **The four-spin functions from crossings, analyticity and the second-order equation.** The
+published box-crossing theorem `FreeCrossings` gives both the vacuum coefficient and the
+equal-charge collision. The point-spin limits (`A`), real analyticity (`charged`) and the
+second-order equation (`kernel`) remain assumptions. Nothing is claimed about five or more
+spins. -/
+theorem ArmInput.four_spin (A : ArmInput) (h : FreeCrossings)
+    (charged : AnalyticOnNhd ℝ (A.F 4 (fourWord 0)) {x | Function.Injective x})
+    (kernel : Nonempty (FourKernel A.F)) (N : FourSpin.Normalization) :
+    A.K = N.amplitude ∧ ∃ f : SpinForms A.F A.K, ∀ i z, z ∈ lens → f.u i z = N.solution i z :=
+  A.four_spin_of_crossings h charged kernel (A.spinRay_of_rings (uniformRings_of_crossings h)) N
 
 end SquareBox
 end StatMech.ThreeState

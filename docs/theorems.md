@@ -167,15 +167,15 @@ open StatMech.ThreeState
 
 ## Three-state Potts four-spin functions
 
-[`four_spin_of_crossings`](../StatMech/CFT/FourSpinPotts.lean#L60) identifies the three-spin
-constant and the four-spin functions on the lens with the explicit ones at central charge 4/5.
-It assumes the point-spin limits, the published crossing theorem for free boxes, analyticity
-and a second-order equation for the $++--$ function, and the collision of two equal spins. It
-says nothing about five or more spins.
+[`four_spin`](../StatMech/CFT/FourSpinPotts.lean#L75) identifies the three-spin constant and the four-spin
+functions on the lens with the explicit ones at central charge 4/5. It assumes the point-spin
+limits, the published crossing theorem for free boxes, and analyticity and a second-order
+equation for the $++--$ function. It says nothing about five or more spins.
 
-Two inputs of earlier versions are now theorems. Crossings give
-[open circuits in every shell](../StatMech/Potts/RingsOfCrossings.lean#L130), and circuits give
-[vacuum coefficient one](../StatMech/CFT/VacuumRings.lean#L240), so distant neutral pairs decouple.
+Three inputs of earlier versions are now theorems. Crossings give
+[open circuits in every shell](../StatMech/Potts/RingsOfCrossings.lean#L130). Circuits give
+[vacuum coefficient one](../StatMech/CFT/VacuumRings.lean#L241), so distant neutral pairs decouple, and
+[the fusion of two equal spins](../StatMech/CFT/SpinRay.lean#L347) to the opposite spin.
 
 ```lean
 import StatMech.CFT.FourSpinPotts
@@ -184,7 +184,8 @@ open StatMech.ThreeState SquareBox
 
 #check uniformRings_of_crossings
 #check ArmInput.unitVacuum_of_rings
-#check ArmInput.four_spin_of_crossings
+#check ArmInput.spinRay_of_rings
+#check ArmInput.four_spin
 ```
 
 ## Three-state Potts sphere comparison

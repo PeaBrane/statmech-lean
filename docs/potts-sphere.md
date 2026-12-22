@@ -103,7 +103,9 @@ The [published crossing bound](../StatMech/Potts/FreeCrossings.lean) for free bo
 
 Given such circuits, [two nested ones](../StatMech/Potts/PairDecoupling.lean) separate a close pair from distant sites. The outer circuit makes the remote connection a condition on the exterior, and the inner one compares the two interiors. The [limit](../StatMech/CFT/VacuumRings.lean) is `UnitVacuum`, which the comparison above used to take from an upper mixing estimate. The versions ending in `_of_vacuum` need only this coefficient.
 
-[FourSpinPotts](../StatMech/CFT/FourSpinPotts.lean) combines it with the hypergeometric solution. The remaining hypotheses are the point-spin limits, analyticity, the second-order equation and the equal-spin collision.
+The same circuits fuse two equal spins to the opposite one. Changing the distant sites changes the [response of the close pair](../StatMech/Potts/PairFusion/Response.lean) by a factor that tends to one with the number of dyadic shells between them. [Exchanging the distant sites](../StatMech/Potts/PairFusion.lean) then factors the correlation, and the [limit](../StatMech/CFT/SpinRay.lean) has coefficient $K^2$.
+
+[FourSpinPotts](../StatMech/CFT/FourSpinPotts.lean) combines both with the hypergeometric solution. The remaining hypotheses are the point-spin limits, analyticity and the second-order equation.
 
 ## Other ways to reuse the results
 

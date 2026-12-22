@@ -16,6 +16,7 @@ public import StatMech.CFT.SphereWard
 public import StatMech.CFT.SpinAnchor
 public import StatMech.CFT.SpinCharged
 public import StatMech.CFT.SpinDescendants
+public import StatMech.CFT.SpinRay
 public import StatMech.CFT.SpinReconstruction
 public import StatMech.CFT.SpinReciprocal
 public import StatMech.CFT.SpinStress
