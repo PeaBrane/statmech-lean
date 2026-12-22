@@ -1,14 +1,16 @@
-# Discontinuity of the Potts transition in high dimensions
+# Discontinuity of the Potts transition
 
 [Main.lean](../StatMech/Potts/Cubic/Main.lean) proves that the zero-field nearest-neighbor
 $q$-state Potts model on $\mathbb Z^d$ has a discontinuous transition for all integers
-$d\ge100$ and $q\ge3$.
+$d\ge100$ and $q\ge3$. [Sparse.lean](../StatMech/Potts/Cubic/Sparse.lean) proves it for all $d\ge3$ and $q\ge10^{20}$.
 
 ```lean
 import StatMech.Potts.Cubic
 open StatMech.Cubic
 
 #check discontinuous                       -- 100 ≤ d → 3 ≤ q → Discontinuous d q
+#check discontinuous_of_four_le            -- 4 ≤ d → 10 ^ 20 ≤ q → Discontinuous d q
+#check stretchedDiscontinuous              -- 3 ≤ d → 10 ^ 20 ≤ q → StretchedDiscontinuous d q (1 / 4)
 #print Discontinuous
 #check Discontinuous.not_continuousAt
 #check Discontinuous.not_differentiableAt
@@ -62,12 +64,31 @@ The proof replaces three infinite-volume steps by finite ones. Word counts repla
 integrals for the lattice Green function. Potentials truncated after finitely many steps replace its limit on
 large tori. Bond counts in overlapping windows replace edge densities of infinite-volume measures.
 
+## Many colors in low dimension
+
+[`StretchedDiscontinuous d q s`](../StatMech/Potts/Cubic/Sparse/Defs.lean#L18) replaces $e^{-cr}$ by $e^{-cr^s}$ in the second conclusion and keeps the others.
+For $q\ge10^{20}$ it holds with $s=1/4$ in dimension three and with $s=1$, the full statement, from dimension four on.
+
+| Step | Lean |
+| --- | --- |
+| Return probabilities in dimensions 3 to 99 | [Heat](../StatMech/Potts/Cubic/Sparse/Heat.lean), [Returns](../StatMech/Potts/Cubic/Sparse/Returns.lean) |
+| Uniform colors inserted on a sparse set | [Insert](../StatMech/Potts/Cubic/Sparse/Insert.lean) |
+| Probability that a sparse set has one prescribed color, at any coupling | [Pin](../StatMech/Potts/Cubic/Sparse/Pin.lean) |
+| Separated short pieces with general gaps, and their Green energy | [Family](../StatMech/Potts/Cubic/Sparse/Family.lean), [Row](../StatMech/Potts/Cubic/Sparse/Row.lean) |
+| From sparse families to the jump | [Limit](../StatMech/Potts/Cubic/Sparse/Limit.lean) |
+| Numbers | [Three](../StatMech/Potts/Cubic/Sparse/Three.lean), [Four](../StatMech/Potts/Cubic/Sparse/Four.lean) |
+
+Two exponential moments bound the probability of a prescribed color. One is good at strong coupling and the
+other at weak coupling, so no bound on the threshold is needed. In dimension three the gaps grow like the
+fourth power of the number of pieces, which is where the exponent $1/4$ comes from.
+
 ## Sources
 
 The argument is the high-dimensional one of Pei, [*Discontinuity of the Potts transition and decay
 of critical connectivities*](https://peabrane.github.io/files/potts-discontinuity.html)
 ([Zenodo](https://doi.org/10.5281/zenodo.25513787)). That paper covers $d\ge25$ or $q\ge393$, and further
-pairs. Only $d\ge100$ is formalized here, by the argument of its [first version](https://doi.org/10.5281/zenodo.25507505).
+pairs. Formalized here are $d\ge100$ with $q\ge3$, by the argument of its [first version](https://doi.org/10.5281/zenodo.25507505),
+and $d\ge3$ with $q\ge10^{20}$, by an argument for many colors.
 
 - The tilt of one color, the crossing tree and the pressure comparison come from
   [Graham](https://hexagonmath.org/2612.03145v1), who treats $d\ge10^9$. The finite-volume comparison

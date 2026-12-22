@@ -25,10 +25,17 @@ integers $d\ge100$ and $q\ge3$. At the threshold the order parameter is at least
 connections decay exponentially, and the pressure has distinct one-sided derivatives.
 The statement uses finite cubes throughout.
 
+For $q\ge10^{20}$ the transition is discontinuous in
+[every dimension $d\ge3$](../StatMech/Potts/Cubic/Sparse.lean#L32). From
+[dimension four on](../StatMech/Potts/Cubic/Sparse.lean#L22) all the conclusions above hold. In dimension three
+the bound on free connections is $Ce^{-cr^{1/4}}$.
+
 ```lean
 import StatMech.Potts.Cubic
 
 #check StatMech.Cubic.discontinuous
+#check StatMech.Cubic.discontinuous_of_four_le
+#check StatMech.Cubic.stretchedDiscontinuous
 #check StatMech.Cubic.Discontinuous.susceptibility
 ```
 
