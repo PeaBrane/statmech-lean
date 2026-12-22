@@ -151,6 +151,29 @@ import StatMech.Percolation.Excess
 These are Lemmas 2.1 and 3.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
 
+## Inverse-square percolation on the line
+
+Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to B\in(0,\infty)$, and open each pair of integers $x,y$ with
+probability $1-\exp(-\beta J_{|x-y|})$. Let $\theta(\beta)$ be the probability that the cluster of $0$ is
+infinite and $\beta_c$ the critical point. Finitely many $J_d$ may vanish.
+
+[`exists_theta_pos`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L132) proves that
+$\theta(\beta)>0$ for some $\beta$. This is a result of Newman and Schulman (1986). Both statements in this section
+follow from a [renormalization](../StatMech/Percolation/CriticalDensity/ThresholdRenorm.lean#L268): an infinite
+cluster exists as soon as a long block has, with probability close to $1$, one internal cluster of density $t$ in all
+of its cells, where $\beta Bt^2>1$.
+
+[`critical_mul_theta_sq_le_of_dense_cluster`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L173)
+derives $\beta_cB\,\theta(\beta_c)^2\le1$ from the assumption that above this value such blocks exist with $t$ close
+to $\theta$. The assumption is a hypothesis of the theorem and is not proved in the library.
+
+```lean
+import StatMech.Percolation.CriticalDensity.Threshold
+
+#check StatMech.Excess.exists_theta_pos
+#check StatMech.Excess.critical_mul_theta_sq_le_of_dense_cluster
+```
+
 ## Arboreal gas and effective conductance
 
 The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
