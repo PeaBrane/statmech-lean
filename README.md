@@ -32,7 +32,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Critical FK estimates | [Fixed-ratio annuli](StatMech/Analysis/Annuli.lean) · [One-arm transfer](StatMech/FK/OneArm.lean) · [Reflection estimates](StatMech/FK/Reflection.lean) |
 | Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Borel conditional laws](StatMech/Gibbs/Events.lean) · [Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
 | Spin correlations | [Two points](StatMech/Potts/TwoPoint.lean) · [Character averages](StatMech/Potts/Charges.lean) · [Three- and four-state examples](StatMech/Potts/LowPoints.lean) |
-| Disordered systems | [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
+| Disordered systems | [One sample of the Edwards–Anderson model](StatMech/SpinGlass/Main.lean) · [Exact four-cycle Ising calculation](StatMech/Ising/FourCycle.lean) · [Nishimori comparisons](StatMech/Ising/Nishimori.lean) · [Bond interpolation](StatMech/Ising/Interpolation.lean) |
 | Long-range percolation | [Kernel and critical point](StatMech/Percolation/LongRange/Model.lean) · [Finite network bridge](StatMech/Percolation/Network.lean) · [Critical clusters](StatMech/Percolation/LongRange/Clusters.lean) |
 | Disordered XY | [One-edge interpolation and independent disorder](StatMech/XY/Comparison.lean) · [Bond dilution](StatMech/XY/Dilution.lean) |
 | Ising phase transition | [3D critical magnetization](StatMech/RandomCurrent/Critical.lean) · [Switching](StatMech/RandomCurrent/Switching.lean) · [Periodic infrared bound](StatMech/RandomCurrent/TorusBound.lean) |
@@ -91,6 +91,10 @@ For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean
 For independent fair $\pm1$ couplings and $d\ge768$, [`Torus.PeriodicLimit.exactly_two_interval`](StatMech/CMR/BlueInterval.lean#L101-L106) gives exactly one infinite blue cluster of each overlap sign almost surely whenever $6/d\le\beta\le1/\sqrt{21d}$. Each vertex has [probability at least $1/6$](StatMech/CMR/BlueInterval.lean#L93-L97) of belonging to the infinite cluster of a specified sign. Lean constructs a periodic limit and proves the result for every such limit of the joint overlap and blue graph. At every positive inverse temperature, [uniqueness within a sign](StatMech/CMR/TwoClusters.lean#L48-L50) holds in every dimension.
 
 The [proof guide](docs/theorems.md#blue-clusters-on-the-integer-lattice) separates the finite comparison, the passage to infinite volume and the counting argument. These results concern percolation. The density imbalance and overlap-order comparison above has separate hypotheses.
+
+### What does one spin-glass sample determine?
+
+[*A unique stationary law for the couplings and one spin sample in the Edwards–Anderson model*](https://doi.org/10.5281/zenodo.25126003) proves uniqueness and spatial concentration for a single sample. Both are checked here at every finite temperature. With Gaussian couplings on $\mathbb Z^d$, [`existsUnique_stationary`](StatMech/SpinGlass/Main.lean#L158) gives exactly one translation-invariant joint law of the couplings and one spin configuration. [`spatial_concentration`](StatMech/SpinGlass/Main.lean#L174) bounds the error of a spatial average by $C/\sqrt L$ for the worst boundary condition. Neither decides whether the Gibbs measure at fixed couplings is unique, or whether two replicas show spin-glass order. The paper's zero-temperature, spin-flip and almost-sure statements are not formalized.
 
 ### Which FK estimates are conditional?
 

@@ -155,6 +155,35 @@ rules out a finite, nonempty equivariant set of marks in an infinite class.
 The CMR uniqueness proof uses the encounter count directly, so this tool
 is available independently.
 
+## One spin sample of the Edwards–Anderson model
+
+Draw independent standard Gaussian couplings $J$ on the bonds of $\mathbb Z^d$, $d\ge1$, then one
+spin configuration from an infinite-volume Gibbs measure that may depend on all of $J$. There is no
+external field. At every inverse temperature
+[exactly one translation-invariant joint law](../StatMech/SpinGlass/Main.lean#L158) arises this way.
+For a bounded local function that is Lipschitz in $J$, the average over a cube of side $L$ is
+[within $C/\sqrt L$ of its mean](../StatMech/SpinGlass/Main.lean#L174) in expected absolute value, even for the
+worst boundary chosen after seeing $J$, and $C$ does not depend on the temperature.
+[Uniqueness](../StatMech/SpinGlass/Main.lean#L100) and
+[concentration at rate $L^{-1/4}$](../StatMech/SpinGlass/Main.lean#L130) hold for every even
+coupling law with a log-concave density.
+
+These are statements about one sample. They do not say that the Gibbs measure at fixed $J$ is
+unique, and they say nothing about two replicas or spin-glass order. Two rules that choose a Gibbs
+measure for each $J$ and commute with translations [agree at almost every $J$](../StatMech/SpinGlass/Quenched.lean#L216),
+but each may average over several Gibbs measures. Zero temperature is not covered.
+
+```lean
+import StatMech.SpinGlass
+
+open StatMech.SpinGlass
+#check existsUnique_stationary
+#check spatial_concentration
+#check pinned_tail
+#check isGibbs_iff_condKernel
+#check covariant_gibbs_unique
+```
+
 ## Three-state Potts thermal fusion
 
 [`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) is an
