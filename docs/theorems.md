@@ -264,6 +264,30 @@ import StatMech.Finite.Forest.Cactus
 #check StatMech.Network.forest_domination_eq_of_isCactus
 ```
 
+## Glauber dynamics in a field
+
+Random-scan heat-bath dynamics chooses a vertex uniformly and redraws its spin given the others. Its
+[spectral gap](../StatMech/Ising/GlauberGap/Basic.lean#L55) is one minus the second largest eigenvalue. Take the
+path $1-0-2$ with field $\tfrac12\log10$ at every vertex and coupling $J_{01}=\tfrac12\log10$.
+[`gap_path_lt`](../StatMech/Ising/GlauberGap.lean#L182) proves that the gap is below $97/500$ at
+$J_{02}=\tfrac12\log2$ and above $97/500$ at $J_{02}=\tfrac12\log3$. So in a field the gap is
+[not a decreasing function](../StatMech/Ising/GlauberGap.lean#L200) of nonnegative couplings. The question
+without a field is not addressed.
+
+The lower bound on the eigenvalue is an explicit test function, and the upper bound is an exact sum of squares. As a
+check on the definitions, the gap without couplings on $n$ vertices is
+[$1/n$ for any field](../StatMech/Ising/GlauberGap/ZeroCoupling.lean#L182).
+
+```lean
+import StatMech.Ising.GlauberGap
+
+#check StatMech.Glauber.gap_path_lt
+#check StatMech.Glauber.not_gap_antitone
+#check StatMech.Glauber.gap_zero_coupling
+```
+
+[Pei, Coupling monotonicity of the Glauber spectral gap fails in a uniform field](https://doi.org/10.5281/zenodo.24993928)
+
 ## Three-state Potts thermal fusion
 
 [`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) is an
