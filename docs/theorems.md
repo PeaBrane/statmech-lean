@@ -80,6 +80,36 @@ import StatMech.Percolation.Boolean.Failure
 
 [Pei, Boolean percolation, §§3 and 8](https://zenodo.org/records/24263990)
 
+## One-dimensional site-bond percolation
+
+Sites of $\mathbb Z$ are present and pairs of sites are open, all independently. Let $a>1$ and
+$\varepsilon>0$. [`exists_infinite_cluster`](../StatMech/Percolation/SiteBond.lean#L27) gives $p_*<1$ and
+$D$ such that every site lies in an infinite cluster with probability at least $1-\varepsilon$ whenever
+
+- each site is present with probability at least $p_*$,
+- each pair of neighbors is open with probability at least $1-e^{-D}$, and
+- each pair at distance $d\ge2$ is open with probability at least $1-\exp(-a/(d+1)^2)$.
+
+The probabilities may vary from site to site and from pair to pair. In the
+[random-environment form](../StatMech/Percolation/SiteBond.lean#L81) the pair probabilities may also depend on
+everything that decides which sites are present, and the lower bounds are needed only between present sites.
+
+The proof is the renormalization of [Duminil-Copin, Garban and Tassion](https://arxiv.org/abs/2011.04642)
+(Lemma 2) with absent sites. The [one-step bound](../StatMech/Percolation/SiteBond/Step.lean#L151) holds for all
+blocks at once, so it needs no translation invariance.
+
+```lean
+import StatMech.Percolation.SiteBond
+
+#check StatMech.SiteBond.exists_infinite_cluster
+#check StatMech.SiteBond.exists_infinite_cluster_of_environment
+#check StatMech.SiteBond.infinite_cluster_mono
+```
+
+This is Proposition 6.1 of
+[Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532),
+with a stronger conclusion. The paper's theorem on the critical density is not formalized.
+
 ## Arboreal gas and effective conductance
 
 The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
