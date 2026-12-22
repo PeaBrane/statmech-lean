@@ -80,6 +80,38 @@ import StatMech.Percolation.Boolean.Failure
 
 [Pei, Boolean percolation, §§3 and 8](https://zenodo.org/records/24263990)
 
+## Arboreal gas and effective conductance
+
+The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
+to $\prod_{e\in F}y_e$. For any weights $y_e\ge0$ and distinct vertices $u$ and $v$,
+[`forestLinkProb_le`](../StatMech/Finite/ArborealGas.lean#L315) proves
+
+$$
+\Pr(u\text{ and }v\text{ lie in the same tree})\le\frac{1}{1+R_y(u,v)},
+$$
+
+where $R_y$ is the [effective resistance](../StatMech/Finite/Conductance.lean#L37) of the same edges with
+conductances $y$. Loops and parallel edges are allowed.
+[Equality](../StatMech/Finite/ArborealGas.lean#L360) holds exactly when every path of positive weight from $u$ to $v$ is
+a single edge.
+
+The bound follows from an [exact identity](../StatMech/Finite/ArborealGas.lean#L270): the odds are the
+conditional mean, given that $u$ and $v$ lie in different trees, of the effective conductance inside the
+union of those two trees. It also holds at each fixed number of edges. The proof moves one edge of the
+path from $u$ to $v$ out of the forest, so it needs no matrix-tree theorem.
+
+```lean
+import StatMech.Finite.ArborealGas
+
+open StatMech.Network
+#check forestLinkProb_le
+#check forestLinkProb_eq_iff
+#check sum_linked_eq
+#check sum_linked_card_eq
+```
+
+[Pei, An effective-conductance bound for the arboreal gas](https://doi.org/10.5281/zenodo.24047743)
+
 ## Blue clusters on the integer lattice
 
 Sample independent fair signs on the edges of a periodic torus. At fixed signs,

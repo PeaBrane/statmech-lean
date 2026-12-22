@@ -28,6 +28,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Finite probability and observables | [Weights and marginal transfer](StatMech/Finite/Weight.lean) · [Gibbs laws, quenched averages and gauge symmetry](StatMech/Finite/Gibbs.lean) |
 | Independent random variables | [Finite product laws and coordinate comparison](StatMech/Finite/Product.lean) · [Indicator count bounds](StatMech/Probability/Trials.lean) · [Bond activation](StatMech/Probability/Activation.lean) |
 | Graphs and random clusters | [Bond configurations and connected components](StatMech/Finite/Bonds.lean) · [Edwards–Sokal coupling](StatMech/Potts/Coupling.lean) |
+| Random forests | [Forests of a multigraph](StatMech/Finite/Forest/Basic.lean) · [Effective conductance](StatMech/Finite/Conductance.lean) · [Arboreal gas bound](StatMech/Finite/ArborealGas.lean) |
 | Correlation inequalities | [FK positive association and stochastic monotonicity](StatMech/Potts/Association.lean) · [Character correlations at all orders](StatMech/Potts/Correlation.lean) |
 | Critical FK estimates | [Fixed-ratio annuli](StatMech/Analysis/Annuli.lean) · [One-arm transfer](StatMech/FK/OneArm.lean) · [Reflection estimates](StatMech/FK/Reflection.lean) |
 | Infinite-volume states | [Resampling and DLR existence](StatMech/Gibbs/Existence.lean) · [Borel conditional laws](StatMech/Gibbs/Events.lean) · [Ising and Potts interactions](StatMech/Gibbs/Lattice.lean) |
