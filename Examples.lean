@@ -293,3 +293,33 @@ example (β : ℝ) : field 1 β (center 0) = 6 * β := by
   norm_num [field, missing, center, Fin.sum_univ_succ, mul_comm]
 
 end Examples.Critical
+
+namespace Examples.Interfaces
+
+open MeasureTheory PerturbedPartition CrossingRank
+
+-- The two coupling signs on a single edge give the same information at every temperature.
+example (β a : ℝ) :
+    Tilt.mutualInformation twoSites β (fun _ ↦ a) (fun _ ↦ true) {false} =
+    Tilt.mutualInformation twoSites β (fun _ ↦ a) (fun _ ↦ false) {false} := by
+  exact Tilt.mutualInformation_gauge twoSites β (fun _ ↦ a) (fun _ ↦ false) id {false}
+
+-- Forbid the all-plus string. The surviving strings can have unrelated offsets.
+example (u : (Fin 2 → Bool) → ℝ) (μ : Fin 2 → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] (h : ∀ i, μ i ≤ volume) :
+    let S := Finset.univ.erase (fun _ : Fin 2 ↦ true)
+    ∀ hS : S.Nonempty, (∫ J, partition 2 hS u J ∂Measure.pi μ) ≤ 9 / 4 := by
+  intro S hS
+  have hμ : ∀ i, μ i ≤ ENNReal.ofReal 1 • volume := by simpa using h
+  convert integral_partition_le_of_le_volume (by norm_num : (0 : ℝ) < 2) hS u μ
+    (by norm_num : (0 : ℝ) ≤ 1) hμ using 1
+  norm_num
+
+-- At unit error the zero tensor is admissible, even for a normalized point mass.
+example : width (fun _ _ : Unit ↦ (1 : ℂ)) 1 = 0 := by
+  apply Nat.eq_zero_of_le_zero
+  apply Nat.sInf_le
+  refine ⟨0, 0, ?_, by simp, by simp⟩
+  simp [crossingError]
+
+end Examples.Interfaces
