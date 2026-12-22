@@ -158,19 +158,30 @@ probability $1-\exp(-\beta J_{|x-y|})$. Let $\theta(\beta)$ be the probability t
 infinite and $\beta_c$ the critical point. Finitely many $J_d$ may vanish.
 
 [`exists_theta_pos`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L132) proves that
-$\theta(\beta)>0$ for some $\beta$. This is a result of Newman and Schulman (1986). Both statements in this section
-follow from a [renormalization](../StatMech/Percolation/CriticalDensity/ThresholdRenorm.lean#L268): an infinite
+$\theta(\beta)>0$ for some $\beta$. This is a result of Newman and Schulman (1986). It
+follows from a [renormalization](../StatMech/Percolation/CriticalDensity/ThresholdRenorm.lean#L268): an infinite
 cluster exists as soon as a long block has, with probability close to $1$, one internal cluster of density $t$ in all
 of its cells, where $\beta Bt^2>1$.
 
-[`critical_mul_theta_sq_le_of_dense_cluster`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L173)
+The density cannot be small and positive. If $K$ is summable, $\limsup d^2K_d\le\beta$ and $\theta_K>0$, then
+[$\beta\theta_K^2\ge1$](../StatMech/Percolation/CriticalDensity/Lower.lean#L132). This is a result of Aizenman and
+Newman (1986), and the proof follows [Duminil-Copin, Garban and Tassion](https://arxiv.org/abs/2011.04642). Since
+$\theta$ is [continuous from the right](../StatMech/Percolation/CriticalDensity/RightContinuity.lean#L48), the bound
+holds [at the critical point](../StatMech/Percolation/CriticalDensity/Lower.lean#L155),
+$\beta_cB\,\theta(\beta_c)^2\ge1$. So $\beta_c>0$ and the density
+[jumps](../StatMech/Percolation/CriticalDensity/Lower.lean#L185) there.
+
+For the opposite inequality, [`critical_mul_theta_sq_le_of_dense_cluster`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L173)
 derives $\beta_cB\,\theta(\beta_c)^2\le1$ from the assumption that above this value such blocks exist with $t$ close
 to $\theta$. The assumption is a hypothesis of the theorem and is not proved in the library.
 
 ```lean
-import StatMech.Percolation.CriticalDensity.Threshold
+import StatMech.Percolation.CriticalDensity.Lower
 
 #check StatMech.Excess.exists_theta_pos
+#check StatMech.Excess.one_le_mul_theta_sq
+#check StatMech.Excess.one_le_critical_mul_theta_sq
+#check StatMech.Excess.critical_pos_and_theta_pos
 #check StatMech.Excess.critical_mul_theta_sq_le_of_dense_cluster
 ```
 
