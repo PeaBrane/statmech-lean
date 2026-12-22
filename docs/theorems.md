@@ -340,6 +340,41 @@ import StatMech.Finite.Forest.Equality
 #check StatMech.Network.forest_domination_eq_iff
 ```
 
+## Spin glasses on strips with stiff columns
+
+Take an Ising model on $N$ columns with $m$ sites each, where every column is a path or every column is a cycle.
+The horizontal couplings are independent and sub-Gaussian with parameter $A$. The vectors of vertical couplings
+are independent from column to column with a common law, which is otherwise arbitrary. A column is stiff if at most
+$\rho m$ of its vertical couplings have modulus below $s$, and $\pi_m$ is the probability of this event.
+
+[`integral_abs_corr_le`](../StatMech/Ising/StiffColumns.lean#L27) proves that for sites $a,b$ in columns at
+distance $n$ and all large $m$
+
+$$
+\mathbb E\,|\langle\sigma_a\sigma_b\rangle|\le2\exp\Bigl(-\tfrac1{64}\,\pi_m^2\,e^{-(\omega+o(1))m}\,n\Bigr),
+$$
+
+where $\omega$ is explicit and tends to $0$ as $s\to\infty$ and $\rho\to0$, and $(6A+1/\beta)/s<1/2$ is assumed.
+The $o(1)$ does not depend on the law of the vertical couplings.
+
+Now let the vertical couplings be $S_x\zeta_{x,y}$ with a fixed law, where $\zeta\ne0$ and the scale $S_x$ of a
+column is unbounded. Then correlations decay
+[at a length $\ell_m=e^{o(m)}$](../StatMech/Ising/StiffColumns.lean#L176), at every temperature, and the
+mean squared overlap of two replicas is at most $4(1+\ell_m)/N$. Couplings that are independent within a column with
+one fixed law are not covered.
+
+The proof flips all columns to the right of a pair of neighboring stiff columns. Each such pair contributes
+[a factor $|\tanh u|$](../StatMech/Ising/StiffColumns/Contraction.lean#L160), where $u$ is a random sum over the
+bonds between the two columns.
+
+```lean
+import StatMech.Ising.StiffColumns
+
+#check StatMech.StiffColumns.corr_two_sites
+#check StatMech.StiffColumns.integral_abs_corr_le
+#check StatMech.StiffColumns.exists_subexponential_length
+```
+
 ## Glauber dynamics in a field
 
 Random-scan heat-bath dynamics chooses a vertex uniformly and redraws its spin given the others. Its
