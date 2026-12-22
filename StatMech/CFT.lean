@@ -1,6 +1,7 @@
 module
 
 public import StatMech.CFT.ConnectionCovariance
+public import StatMech.CFT.FourSpinPotts
 public import StatMech.CFT.Frame
 public import StatMech.CFT.MatrixTransfer
 public import StatMech.CFT.NeutralCharge

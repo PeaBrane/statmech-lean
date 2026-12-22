@@ -97,6 +97,14 @@ The [spectrum argument](../StatMech/CFT/Multiplicity.lean) uses two-spin generat
 
 [ProbeProducts](../StatMech/CFT/ProbeProducts.lean) takes compatible cuts, transport of the coefficient vector under recutting, three-leg Ward tests, color and permutation laws, vacuum insertion and spin-probe reduction. [ProductSupport](../StatMech/CFT/ProductSupport.lean) deduces 46 unordered triples, 210 ordered triples and 102 ordered pairs with just one possible output. For example, the thermal primary times itself can produce only the vacuum and the $(7/5,7/5)$ primary. This determines support. Numerical couplings still require evaluation of the probe coefficients.
 
+### Circuits, the vacuum and four spins
+
+The [published crossing bound](../StatMech/Potts/FreeCrossings.lean) for free boxes at $q=3$ is stated as `FreeCrossings` and assumed. Four crossed strips [surround the inner box](../StatMech/Potts/RingsOfCrossings/Barrier.lean): each open crossing gives the faces a parity that closed dual bonds cannot change. This proves `UniformRings` with aspect ratio 46 and threshold 400.
+
+Given such circuits, [two nested ones](../StatMech/Potts/PairDecoupling.lean) separate a close pair from distant sites. The outer circuit makes the remote connection a condition on the exterior, and the inner one compares the two interiors. The [limit](../StatMech/CFT/VacuumRings.lean) is `UnitVacuum`, which the comparison above used to take from an upper mixing estimate. The versions ending in `_of_vacuum` need only this coefficient.
+
+[FourSpinPotts](../StatMech/CFT/FourSpinPotts.lean) combines it with the hypergeometric solution. The remaining hypotheses are the point-spin limits, analyticity, the second-order equation and the equal-spin collision.
+
 ## Other ways to reuse the results
 
 * [PlaneLimit](../StatMech/CFT/PlaneLimit.lean) gives a separate convergence criterion. Pointwise bounds and small limiting oscillation give a common subsequence. Translation invariance and vanishing inversion error give Möbius covariance. A local four-spin ODE kernel, analyticity, two ray limits and higher scalar realizations give uniqueness. This route does not enter the §12 comparison.

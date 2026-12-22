@@ -407,11 +407,10 @@ theorem products_of_four_six {P : Probes Label} {F G : Correlations}
 
 open SquareBox
 
-/-- Conditional comparison of actual grade maps, with the point-spin, frame
-and Ward inputs of §12. A nonzero reflected entry per label suffices here.
-The eight-spin crossing condition on cuts is unnecessary for identification. -/
-theorem square_products {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
-    (S : ArmInput) (upper : NeutralPairUpper S.F) (h : SphereComparison S.F G S.K b)
+/-- With a unit vacuum coefficient and a nonzero reflected entry per label, the grade-wise
+product maps of the two sides exist and are intertwined. -/
+theorem square_products_of_vacuum {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
+    (S : ArmInput) (hv : ReferenceGauge.UnitVacuum S.F) (h : SphereComparison S.F G S.K b)
     {L : Realization P S.F} {R : Realization P (matchedSpins G S.K b)}
     (metric : ∀ i, ∃ a : ℂ, a ≠ 0 ∧ (P.metric i).Reads S.F a)
     (left : SphereTensor L A c T) (right : SphereTensor R B c U) (e : Bool → ℂ) :
@@ -423,13 +422,28 @@ theorem square_products {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
     have he := hm.eq (L.reflected i) (fun _ _ _ ↦ rfl)
     intro hz
     exact ha (by simpa [hz] using he)
-  have hag := (S.spin_identification upper h).2
+  have hag := (S.spin_identification_of_vacuum hv h).2
   obtain ⟨p, hp, _⟩ := left.ward.existsUnique_product e
   obtain ⟨q, hq, _⟩ := right.ward.existsUnique_product e
   refine ⟨p, q, hp, hq, ?_⟩
   intro x y
-  obtain ⟨v, ⟨hv, hw⟩, _⟩ := products_of_four_six left right hn (hag 4) (hag 6) e x y
-  rw [(hp x y).unique hv]
+  obtain ⟨v, ⟨ho, hw⟩, _⟩ := products_of_four_six left right hn (hag 4) (hag 6) e x y
+  rw [(hp x y).unique ho]
   exact hw.unique (hq _ _)
+
+/-- Conditional comparison of actual grade maps, with the point-spin, frame
+and Ward inputs of §12. A nonzero reflected entry per label suffices here.
+The eight-spin crossing condition on cuts is unnecessary for identification. -/
+theorem square_products {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
+    (S : ArmInput) (upper : NeutralPairUpper S.F) (h : SphereComparison S.F G S.K b)
+    {L : Realization P S.F} {R : Realization P (matchedSpins G S.K b)}
+    (metric : ∀ i, ∃ a : ℂ, a ≠ 0 ∧ (P.metric i).Reads S.F a)
+    (left : SphereTensor L A c T) (right : SphereTensor R B c U) (e : Bool → ℂ) :
+    ∃ p : H →ₗ[ℂ] H →ₗ[ℂ] A.jointGrade e, ∃ q : K →ₗ[ℂ] K →ₗ[ℂ] B.jointGrade e,
+      (∀ x y, Output A T e x y (p x y)) ∧ (∀ x y, Output B U e x y (q x y)) ∧
+      ∀ x y, A.identify B (p x y) = q (A.identify B x) (A.identify B y) := by
+  obtain ⟨_, hs⟩ := S.finite
+  exact square_products_of_vacuum S (upper.unitVacuum hs (hs.pairScaling S.base)) h metric
+    left right e
 
 end StatMech.ThreeState.GradeTransfer

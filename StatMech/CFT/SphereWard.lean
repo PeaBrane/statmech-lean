@@ -265,6 +265,21 @@ structure SphereTensor {P : Probes Label} {F : Correlations} (L : Realization P 
 
 open SquareBox
 
+/-- With a unit vacuum coefficient, the two three-point forms and their grade-wise product tests
+agree on all finite-energy states. -/
+theorem sphere_products_of_vacuum {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
+    (S : ArmInput) (hv : ReferenceGauge.UnitVacuum S.F) (h : SphereComparison S.F G S.K b)
+    (L : Realization P S.F) (cuts : FourCuts P S.F)
+    (R : Realization P (matchedSpins G S.K b)) {c : Fin 3 → Residues}
+    (left : SphereTensor L A c T) (right : SphereTensor R B c U) :
+    (∀ x y z, T x y z = U (A.identify B x) (A.identify B y) (A.identify B z)) ∧
+      ∀ e x y v, Output A T e x y v ↔
+        Output B U e (A.identify B x) (A.identify B y) (A.identify B v) := by
+  have htop := ((S.sphere_identification_of_vacuum hv h L cuts).2 R).2.1
+  have he := left.ward.extend right.ward (fun i j k ↦ by
+    rw [left.primary, right.primary, htop])
+  exact ⟨he, fun _ _ _ _ ↦ output_iff he⟩
+
 /-- Conditional finite-energy comparison in the conventions of §12. Matching
 the two scalar spin theories suffices for the identification on descendants.
 The fields and their sphere Ward actions must be supplied on each side. -/
@@ -276,10 +291,23 @@ theorem sphere_products {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
     (∀ x y z, T x y z = U (A.identify B x) (A.identify B y) (A.identify B z)) ∧
       ∀ e x y v, Output A T e x y v ↔
         Output B U e (A.identify B x) (A.identify B y) (A.identify B v) := by
-  have htop := ((S.sphere_identification upper h L cuts).2 R).2.1
-  have he := left.ward.extend right.ward (fun i j k ↦ by
-    rw [left.primary, right.primary, htop])
-  exact ⟨he, fun _ _ _ _ ↦ output_iff he⟩
+  obtain ⟨_, hs⟩ := S.finite
+  exact sphere_products_of_vacuum S (upper.unitVacuum hs (hs.pairScaling S.base)) h L cuts R
+    left right
+
+/-- With a unit vacuum coefficient, a reference output in a given grade gives the unique product
+of the spin-generated states in that grade. -/
+theorem product_of_reference_of_vacuum {P : Probes Label} {G : Correlations} {b : Bool → ℂ}
+    (S : ArmInput) (hv : ReferenceGauge.UnitVacuum S.F) (h : SphereComparison S.F G S.K b)
+    (L : Realization P S.F) (cuts : FourCuts P S.F)
+    (R : Realization P (matchedSpins G S.K b)) {c : Fin 3 → Residues}
+    (left : SphereTensor L A c T) (right : SphereTensor R B c U)
+    {e : Bool → ℂ} {x y : H} {w : K}
+    (hw : Output B U e (A.identify B x) (A.identify B y) w) :
+    (∃! v, Output A T e x y v) ∧ ∀ v, Output A T e x y v → A.identify B v = w := by
+  have he := (sphere_products_of_vacuum S hv h L cuts R left right).2 e x y
+  have ho := (he ((A.identify B).symm w)).mpr (by simpa using hw)
+  exact ⟨⟨_, ho, fun _ h' ↦ h'.unique ho⟩, fun v h' ↦ ((he v).mp h').unique hw⟩
 
 /-- A reference output in a given grade constructs the unique product of the
 spin-generated states in that grade. Only the reference needs an existence result. -/
@@ -291,8 +319,8 @@ theorem product_of_reference {P : Probes Label} {G : Correlations} {b : Bool →
     {e : Bool → ℂ} {x y : H} {w : K}
     (hw : Output B U e (A.identify B x) (A.identify B y) w) :
     (∃! v, Output A T e x y v) ∧ ∀ v, Output A T e x y v → A.identify B v = w := by
-  have he := (sphere_products S upper h L cuts R left right).2 e x y
-  have hv := (he ((A.identify B).symm w)).mpr (by simpa using hw)
-  exact ⟨⟨_, hv, fun _ h' ↦ h'.unique hv⟩, fun v h' ↦ ((he v).mp h').unique hw⟩
+  obtain ⟨_, hs⟩ := S.finite
+  exact product_of_reference_of_vacuum S (upper.unitVacuum hs (hs.pairScaling S.base)) h L cuts
+    R left right hw
 
 end StatMech.ThreeState.GradeTransfer

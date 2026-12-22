@@ -165,9 +165,31 @@ open StatMech.ThreeState
 #check ThermalPair.ThermalField.reflected_three
 ```
 
+## Three-state Potts four-spin functions
+
+[`four_spin_of_crossings`](../StatMech/CFT/FourSpinPotts.lean#L60) identifies the three-spin
+constant and the four-spin functions on the lens with the explicit ones at central charge 4/5.
+It assumes the point-spin limits, the published crossing theorem for free boxes, analyticity
+and a second-order equation for the $++--$ function, and the collision of two equal spins. It
+says nothing about five or more spins.
+
+Two inputs of earlier versions are now theorems. Crossings give
+[open circuits in every shell](../StatMech/Potts/RingsOfCrossings.lean#L130), and circuits give
+[vacuum coefficient one](../StatMech/CFT/VacuumRings.lean#L240), so distant neutral pairs decouple.
+
+```lean
+import StatMech.CFT.FourSpinPotts
+
+open StatMech.ThreeState SquareBox
+
+#check uniformRings_of_crossings
+#check ArmInput.unitVacuum_of_rings
+#check ArmInput.four_spin_of_crossings
+```
+
 ## Three-state Potts sphere comparison
 
-[`sphere_identification`](../StatMech/CFT/SphereIdentification.lean#L97) identifies
+[`sphere_identification`](../StatMech/CFT/SphereIdentification.lean#L127) identifies
 norms and primary tensors of every arity. It assumes continuum point-spin
 data, a neutral-pair bound, scalar expansions on both sides in common coordinates, a
 probe realization, and nondegenerate four-point cuts.
@@ -178,7 +200,7 @@ import StatMech.CFT.SphereIdentification
 #check StatMech.ThreeState.SquareBox.ArmInput.sphere_identification
 ```
 
-[`sphere_products`](../StatMech/CFT/SphereWard.lean#L271) identifies the
+[`sphere_products`](../StatMech/CFT/SphereWard.lean#L286) identifies the
 three-point forms and the grade-by-grade product relation when both sides
 supply the generated modules and compatible Ward actions.
 

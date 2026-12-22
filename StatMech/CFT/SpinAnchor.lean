@@ -419,6 +419,26 @@ private theorem wrong_charge (words : ∀ t, ∃ e : Equiv.Perm (Fin 6),
   rw [Equiv.sum_comp e (fun i ↦ clock (probeWord z i)), probeWord_charge]
   cases q <;> decide
 
+/-- With a unit vacuum coefficient and calibrated charts, two same-charge spins multiply in the
+spin grade to the positive triple constant times the opposite spin, on both sides. -/
+theorem Calibration.comparison_of_vacuum {K : Type*} [AddCommGroup K] [Module ℂ K] {B : Frame K}
+    {U : Tensor K} (hc : Calibration P q) (hv : ReferenceGauge.UnitVacuum S.F)
+    (cmp : SphereComparison S.F G S.K b) (cuts : FourCuts P S.F)
+    (words : ∀ t, ∃ e : Equiv.Perm (Fin 6), (P.tree 3 t).spin = probeWord t ∘ e)
+    {R : Realization P (matchedSpins G S.K b)}
+    (lattice : SphereTensor L A c T) (reference : SphereTensor R B c U) :
+    (∀ v, Output A T (fun _ ↦ 1 / 15) (A.top (spin q)) (A.top (spin q)) v ↔
+      v = (S.K : ℂ) • A.top (spin (!q))) ∧
+    (∀ v, Output B U (fun _ ↦ 1 / 15) (B.top (spin q)) (B.top (spin q)) v ↔
+      v = (S.K : ℂ) • B.top (spin (!q))) := by
+  have hl := hc.output (.ofComparison cmp) lattice (L.norm_ne_of_cuts cuts _)
+    (wrong_charge words q)
+  have he := (sphere_products_of_vacuum S hv cmp L cuts R lattice reference).1
+  have hr := hl.transfer he
+  rw [A.identify_top, map_smul, A.identify_top] at hr
+  exact ⟨fun v ↦ ⟨fun h ↦ h.unique hl, fun h ↦ h ▸ hl⟩,
+    fun v ↦ ⟨fun h ↦ h.unique hr, fun h ↦ h ▸ hr⟩⟩
+
 /-- With the chart order and comparison data of §12, the product of two
 same-charge spins in the spin grade is exactly the positive triple constant
 times the opposite spin, on both sides. The only extra condition on the
@@ -433,13 +453,9 @@ theorem Calibration.comparison {K : Type*} [AddCommGroup K] [Module ℂ K] {B : 
       v = (S.K : ℂ) • A.top (spin (!q))) ∧
     (∀ v, Output B U (fun _ ↦ 1 / 15) (B.top (spin q)) (B.top (spin q)) v ↔
       v = (S.K : ℂ) • B.top (spin (!q))) := by
-  have hl := hc.output (.ofComparison cmp) lattice (L.norm_ne_of_cuts cuts _)
-    (wrong_charge words q)
-  have he := (sphere_products S upper cmp L cuts R lattice reference).1
-  have hr := hl.transfer he
-  rw [A.identify_top, map_smul, A.identify_top] at hr
-  exact ⟨fun v ↦ ⟨fun h ↦ h.unique hl, fun h ↦ h ▸ hl⟩,
-    fun v ↦ ⟨fun h ↦ h.unique hr, fun h ↦ h ▸ hr⟩⟩
+  obtain ⟨_, hs⟩ := S.finite
+  exact hc.comparison_of_vacuum (upper.unitVacuum hs (hs.pairScaling S.base)) cmp cuts words
+    lattice reference
 
 end SpinAnchor
 end StatMech.ThreeState
