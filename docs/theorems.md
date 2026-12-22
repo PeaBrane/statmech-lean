@@ -184,6 +184,24 @@ open StatMech.SpinGlass
 #check covariant_gibbs_unique
 ```
 
+## Random-sign Ising models and weighted forests
+
+On a finite multigraph with real couplings $K_e$, multiply each coupling by an independent fair
+sign. [`forest_domination`](../StatMech/Finite/Forest.lean#L137) bounds the average log partition function, normalized
+by $2^{-|V|}$, below by half the log of the forest polynomial with edge weights $\sinh^2 K_e$.
+The [edge step](../StatMech/Finite/Forest.lean#L47) is an exact identity with a nonnegative Jensen defect.
+[Equality holds](../StatMech/Finite/Forest/Cactus.lean#L331) when no two cycles share an edge. The converse is not proved here.
+
+[Forests of multigraphs](../StatMech/Finite/Forest/Basic.lean) include deletion and contraction for any edge weights, and a
+[comparison](../StatMech/Finite/Forest/Basic.lean#L308) with acyclic simple graphs.
+
+```lean
+import StatMech.Finite.Forest.Cactus
+
+#check StatMech.Network.forest_domination
+#check StatMech.Network.forest_domination_eq_of_isCactus
+```
+
 ## Three-state Potts thermal fusion
 
 [`centeredFK_add_eq`](../StatMech/Potts/PairLower/Symmetric.lean#L143) is an
