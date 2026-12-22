@@ -108,7 +108,8 @@ import StatMech.Percolation.SiteBond
 
 This is Proposition 6.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532),
-with a stronger conclusion. The paper's theorem on the critical density is not formalized.
+with a stronger conclusion. It is one step in the proof of the
+[critical density](#critical-density-of-inverse-square-percolation-on-the-line).
 
 ## Excess per vertex in one-dimensional percolation
 
@@ -151,39 +152,48 @@ import StatMech.Percolation.Excess
 These are Lemmas 2.1 and 3.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
 
-## Inverse-square percolation on the line
+## Critical density of inverse-square percolation on the line
 
 Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to B\in(0,\infty)$, and open each pair of integers $x,y$ with
 probability $1-\exp(-\beta J_{|x-y|})$. Let $\theta(\beta)$ be the probability that the cluster of $0$ is
 infinite and $\beta_c$ the critical point. Finitely many $J_d$ may vanish.
+[`critical_mul_theta_sq_eq`](../StatMech/Percolation/CriticalDensity.lean#L39) proves
 
-[`exists_theta_pos`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L132) proves that
-$\theta(\beta)>0$ for some $\beta$. This is a result of Newman and Schulman (1986). It
-follows from a [renormalization](../StatMech/Percolation/CriticalDensity/ThresholdRenorm.lean#L268): an infinite
-cluster exists as soon as a long block has, with probability close to $1$, one internal cluster of density $t$ in all
-of its cells, where $\beta Bt^2>1$.
+$$
+\beta_c\,B\,\theta(\beta_c)^2=1 .
+$$
 
-The density cannot be small and positive. If $K$ is summable, $\limsup d^2K_d\le\beta$ and $\theta_K>0$, then
-[$\beta\theta_K^2\ge1$](../StatMech/Percolation/CriticalDensity/Lower.lean#L132). This is a result of Aizenman and
-Newman (1986), and the proof follows [Duminil-Copin, Garban and Tassion](https://arxiv.org/abs/2011.04642). Since
-$\theta$ is [continuous from the right](../StatMech/Percolation/CriticalDensity/RightContinuity.lean#L48), the bound
-holds [at the critical point](../StatMech/Percolation/CriticalDensity/Lower.lean#L155),
-$\beta_cB\,\theta(\beta_c)^2\ge1$. So $\beta_c>0$ and the density
-[jumps](../StatMech/Percolation/CriticalDensity/Lower.lean#L185) there.
+This is the equality conjectured by Imbrie and Newman (1988). The proof has these parts.
 
-For the opposite inequality, [`critical_mul_theta_sq_le_of_dense_cluster`](../StatMech/Percolation/CriticalDensity/Threshold.lean#L173)
-derives $\beta_cB\,\theta(\beta_c)^2\le1$ from the assumption that above this value such blocks exist with $t$ close
-to $\theta$. The assumption is a hypothesis of the theorem and is not proved in the library.
+- **Percolation occurs** [for some $\beta$](../StatMech/Percolation/CriticalDensity/Threshold.lean#L132), a result of Newman and Schulman (1986).
+- **Lower bound.** If $K$ is summable, $\limsup d^2K_d\le\beta$ and $\theta_K>0$, then
+  [$\beta\theta_K^2\ge1$](../StatMech/Percolation/CriticalDensity/Lower.lean#L132). This is a result of Aizenman and Newman
+  (1986), and the proof follows [Duminil-Copin, Garban and Tassion](https://arxiv.org/abs/2011.04642). Since $\theta$ is
+  [continuous from the right](../StatMech/Percolation/CriticalDensity/RightContinuity.lean#L48), the bound holds at
+  $\beta_c$, and the density [jumps](../StatMech/Percolation/CriticalDensity/Lower.lean#L185) there.
+- **Few interfaces.** Along suitable scales the clusters formed inside a long interval fill it at density close to
+  $\theta$, with a number of [changes from one cluster to the next](../StatMech/Percolation/CriticalDensity/Few.lean#L226) that stays
+  bounded at every resolution. This uses the response to a small deletion from the previous section.
+- **One cluster.** If $\beta B\,\theta(\beta)^2>1$, then [one internal cluster](../StatMech/Percolation/CriticalDensity/Dense.lean#L322)
+  fills the whole interval at density close to $\theta$, with probability tending to $1$ along these scales.
+- **Upper bound.** Blocks with one dense cluster [renormalize](../StatMech/Percolation/CriticalDensity/ThresholdRenorm.lean#L268)
+  to a supercritical site-bond model. If $\beta_cB\,\theta(\beta_c)^2>1$, such blocks would still be likely
+  slightly below $\beta_c$, so [the bound](../StatMech/Percolation/CriticalDensity.lean#L30) $\beta_cB\,\theta(\beta_c)^2\le1$ follows.
 
 ```lean
-import StatMech.Percolation.CriticalDensity.Lower
+import StatMech.Percolation.CriticalDensity
 
-#check StatMech.Excess.exists_theta_pos
+#check StatMech.Excess.critical_mul_theta_sq_eq
+#check StatMech.Excess.critical_mul_theta_sq_le
 #check StatMech.Excess.one_le_mul_theta_sq
-#check StatMech.Excess.one_le_critical_mul_theta_sq
 #check StatMech.Excess.critical_pos_and_theta_pos
-#check StatMech.Excess.critical_mul_theta_sq_le_of_dense_cluster
+#check StatMech.Excess.exists_few_interfaces
+#check StatMech.Excess.exists_dense_cluster
 ```
+
+This is Theorem 1.1 of
+[Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
+The Lean proof of the two statements about clusters stays on finite intervals and takes no limits of cluster profiles.
 
 ## Arboreal gas and effective conductance
 

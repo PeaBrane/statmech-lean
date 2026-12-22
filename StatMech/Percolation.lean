@@ -2,8 +2,7 @@ module
 
 public import StatMech.Percolation.LongRange.Clusters
 public import StatMech.Percolation.Boolean
-public import StatMech.Percolation.CriticalDensity.Lower
-public import StatMech.Percolation.CriticalDensity.Threshold
+public import StatMech.Percolation.CriticalDensity
 public import StatMech.Percolation.Excess
 public import StatMech.Percolation.MassTransport
 public import StatMech.Percolation.Oriented
