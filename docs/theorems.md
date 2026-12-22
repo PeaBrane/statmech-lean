@@ -252,16 +252,17 @@ On a finite multigraph with real couplings $K_e$, multiply each coupling by an i
 sign. [`forest_domination`](../StatMech/Finite/Forest.lean#L137) bounds the average log partition function, normalized
 by $2^{-|V|}$, below by half the log of the forest polynomial with edge weights $\sinh^2 K_e$.
 The [edge step](../StatMech/Finite/Forest.lean#L47) is an exact identity with a nonnegative Jensen defect.
-[Equality holds](../StatMech/Finite/Forest/Cactus.lean#L331) when no two cycles share an edge. The converse is not proved here.
+[Equality holds](../StatMech/Finite/Forest/Equality.lean#L335) exactly when no two cycles of edges with $K_e\ne0$
+share an edge. For the converse, deletion and contraction reduce two such cycles to three parallel edges.
 
 [Forests of multigraphs](../StatMech/Finite/Forest/Basic.lean) include deletion and contraction for any edge weights, and a
 [comparison](../StatMech/Finite/Forest/Basic.lean#L308) with acyclic simple graphs.
 
 ```lean
-import StatMech.Finite.Forest.Cactus
+import StatMech.Finite.Forest.Equality
 
 #check StatMech.Network.forest_domination
-#check StatMech.Network.forest_domination_eq_of_isCactus
+#check StatMech.Network.forest_domination_eq_iff
 ```
 
 ## Glauber dynamics in a field

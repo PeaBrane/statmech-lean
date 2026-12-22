@@ -64,7 +64,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 **Finite models.** Both Edwards–Sokal marginals, partition equality and expectation transfer are proved. Clusterwise charge neutrality determines multipoint character averages, even with repeated marks. In the three-state four-point example the all-connected event contributes once.
 
-**Random signs.** On any finite multigraph, give each coupling $K_e$ an independent fair sign. The average of the log partition function, normalized by $2^{-|V|}$, is at least [half the log of the forest polynomial](StatMech/Finite/Forest.lean#L137) at the edge weights $\sinh^2K_e$. The two sides are [equal when no two cycles share an edge](StatMech/Finite/Forest/Cactus.lean#L331).
+**Random signs.** On any finite multigraph, give each coupling $K_e$ an independent fair sign. The average of the log partition function, normalized by $2^{-|V|}$, is at least [half the log of the forest polynomial](StatMech/Finite/Forest.lean#L137) at the edge weights $\sinh^2K_e$. The two sides are equal [exactly when no two cycles of nonzero couplings share an edge](StatMech/Finite/Forest/Equality.lean#L335).
 
 **Random clusters.** On any finite network, increasing real observables are positively correlated for $q\geq 1$. Raising the edge activities and lowering $q$ within that range increases their expectations. Zero activities are allowed. [Character moments](StatMech/Potts/Correlation.lean) increase with the activities. The moment of a product of two character words is at least the product of the moments, even for overlapping sites. The key observation is that merging neutral clusters preserves neutrality.
 
