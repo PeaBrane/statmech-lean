@@ -84,7 +84,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 
 [Lemmas 2 and 3](https://peabrane.github.io/files/papers/24455534.pdf#page=2) of *Blue-Cluster Density Imbalance Characterizes Overlap Order in the Edwards–Anderson Spin Glass* start with a graph split at a proposed cluster. [Closing the cut](StatMech/CMR/Cluster.lean#L114-L132) makes the exterior overlap a negative ratio of sums of squares. For a [singleton](StatMech/CMR/Root.lean#L88-L107), the bound has an explicit coefficient. Both statements allow several edges to meet the same exterior spin.
 
-For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean#L164-L170) proves both directions of the order equivalence and a strict moment comparison. It takes a weak limit, finite-model identities, spatial averages and a local expansion with centered errors as inputs. Applying it to Theorem 1 still requires constructing those data together for the periodic two-replica experiment.
+For the infinite-volume problem, [`Periodic.order`](StatMech/CMR/Comparison.lean#L164-L170) proves both directions of the order equivalence and a strict moment comparison. It takes a weak limit, finite-model identities, spatial averages and a local expansion with centered errors as inputs. For periodic tori with fair signs, [these data are constructed](StatMech/CMR/OrderImbalance.lean#L27) for the direction from overlap order to density imbalance, which gives [`order_imbalance`](StatMech/CMR/OrderImbalance.lean#L41) in every dimension at every finite positive inverse temperature. The converse still requires the local expansion on the tori.
 
 ### When are there exactly two infinite blue clusters?
 

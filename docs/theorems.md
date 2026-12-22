@@ -117,6 +117,28 @@ open StatMech.CMR.Torus
 #check exists_exactly_two_interval
 ```
 
+### Overlap order and the two densities
+
+Let $Q$ be the spatial average of the overlap and $D$ the density of positive minus the density
+of negative infinite blue clusters. In every periodic limit, for $d\ge1$ and $0<\beta<\infty$,
+[`order_imbalance`](../StatMech/CMR/OrderImbalance.lean#L41) proves
+$\mathbb E[QD]\ge\coth(2d\beta)\,\mathbb E[Q^2]$ and
+$\mathbb E[D^2]\ge\coth^2(2d\beta)\,\mathbb E[Q^2]$. So overlap order
+[forces the two densities to differ](../StatMech/CMR/OrderImbalance.lean#L59) with positive probability.
+Both averages are [mean-square limits over cubes](../StatMech/CMR/OrderImbalance/Averages.lean#L203) and may be random.
+
+This compares two second moments. It does not show overlap order at any temperature. The converse
+direction is proved only from [abstract data](../StatMech/CMR/Comparison.lean).
+
+```lean
+import StatMech.CMR.OrderImbalance
+
+open StatMech.CMR.OrderImbalance
+#check order_imbalance
+#check imbalance_pos
+#check order_imbalance_of_tendsto
+```
+
 ### Mass transport
 
 [`StatMech.MassTransport.balance`](../StatMech/Percolation/MassTransport.lean#L46)
