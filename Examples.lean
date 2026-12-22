@@ -323,3 +323,16 @@ example : width (fun _ _ : Unit ↦ (1 : ℂ)) 1 = 0 := by
   simp [crossingError]
 
 end Examples.Interfaces
+
+namespace Examples.Cubic
+
+open StatMech.Cubic
+
+-- Three colors in dimension one hundred, the corner of the range covered by the theorem.
+example : 1 / 1000 ≤ order 100 3 (threshold 100 3) :=
+  (discontinuous le_rfl le_rfl).jump
+
+example : ¬ContinuousAt (order 100 3) (threshold 100 3) :=
+  (discontinuous le_rfl le_rfl).not_continuousAt
+
+end Examples.Cubic

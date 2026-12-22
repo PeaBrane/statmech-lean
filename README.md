@@ -36,6 +36,7 @@ The interesting part is showing the coloring procedure gives the right spin dist
 | Long-range percolation | [Kernel and critical point](StatMech/Percolation/LongRange/Model.lean) · [Finite network bridge](StatMech/Percolation/Network.lean) · [Critical clusters](StatMech/Percolation/LongRange/Clusters.lean) |
 | Disordered XY | [One-edge interpolation and independent disorder](StatMech/XY/Comparison.lean) · [Bond dilution](StatMech/XY/Dilution.lean) |
 | Ising phase transition | [3D critical magnetization](StatMech/RandomCurrent/Critical.lean) · [Switching](StatMech/RandomCurrent/Switching.lean) · [Periodic infrared bound](StatMech/RandomCurrent/TorusBound.lean) |
+| Potts phase transition | [Discontinuity for d ≥ 100, q ≥ 3](StatMech/Potts/Cubic/Main.lean) · [Gaussian domination for vector spins](StatMech/Potts/Cubic/Domination/Gaussian.lean) · [Pressure and order on cubes](StatMech/Potts/Cubic/Volume.lean) |
 | Boolean percolation | [Poisson failure comparison](StatMech/Percolation/Boolean/Failure.lean) · [Shared-bit counterexample](StatMech/Percolation/Boolean/SharedBits.lean) |
 | Periodic negative-Riesz gases | [Palm law](StatMech/Riesz/Statement.lean) · [Log-concave tails](StatMech/Probability/LogConcaveTails.lean) · [Fourier intensity](StatMech/Probability/Fourier.lean) |
 | Two replicas and blue clusters | [Blue bonds](StatMech/CMR/Blue.lean) · [Cluster conditioning](StatMech/CMR/Cluster.lean) · [Exactly two infinite clusters](StatMech/CMR/BlueInterval.lean) |
@@ -56,6 +57,8 @@ The interesting part is showing the coloring procedure gives the right spin dist
 ## Checked results
 
 **Critical Ising magnetization.** For the nearest-neighbor model on $\mathbb Z^3$, the [critical theorem](StatMech/RandomCurrent/Critical.lean) proves $m^+(\beta_c)=0$ and continuity at $\beta_c$. The [proof guide](docs/ising-continuity.md) connects the finite-box two-arm argument to Gaussian domination and describes the additional inputs for polynomial decay.
+
+**Discontinuous Potts transition.** For the nearest-neighbor $q$-state model on $\mathbb Z^d$ with $d\geq 100$ and $q\geq 3$, the [discontinuity theorem](StatMech/Potts/Cubic/Main.lean) gives order at least $1/1000$ at the threshold, exponential decay of free connections there and a corner of the pressure. The [proof guide](docs/potts-discontinuity.md) explains the finite-cube definitions and the steps.
 
 **Finite models.** Both Edwards–Sokal marginals, partition equality and expectation transfer are proved. Clusterwise charge neutrality determines multipoint character averages, even with repeated marks. In the three-state four-point example the all-connected event contributes once.
 

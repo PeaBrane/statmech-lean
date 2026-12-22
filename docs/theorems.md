@@ -17,6 +17,24 @@ import StatMech.RandomCurrent.Critical
 [Aizenman, Duminil-Copin and Sidoravicius, Corollary 1.4](https://arxiv.org/abs/1311.1937) ·
 [Pei, §§3–8](https://arxiv.org/abs/2612.12311v1) · [Proof guide](ising-continuity.md)
 
+## Discontinuous Potts transition
+
+[`StatMech.Cubic.discontinuous`](../StatMech/Potts/Cubic/Main.lean#L524) proves that the
+nearest-neighbor $q$-state Potts model on $\mathbb Z^d$ has a discontinuous transition for all
+integers $d\ge100$ and $q\ge3$. At the threshold the order parameter is at least $1/1000$, free
+connections decay exponentially, and the pressure has distinct one-sided derivatives.
+The statement uses finite cubes throughout.
+
+```lean
+import StatMech.Potts.Cubic
+
+#check StatMech.Cubic.discontinuous
+#check StatMech.Cubic.Discontinuous.susceptibility
+```
+
+[Pei, high-dimensional argument](https://peabrane.github.io/files/potts-discontinuity.html) ·
+[Graham](https://hexagonmath.org/2612.03145v1) · [Proof guide](potts-discontinuity.md)
+
 ## Random-current switching
 
 [`sector_switch`](../StatMech/RandomCurrent/Switching.lean#L70) toggles a pair
