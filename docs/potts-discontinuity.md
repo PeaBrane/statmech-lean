@@ -66,8 +66,8 @@ large tori. Bond counts in overlapping windows replace edge densities of infinit
 
 The argument is the high-dimensional one of Pei, [*Discontinuity of the Potts transition and decay
 of critical connectivities*](https://peabrane.github.io/files/potts-discontinuity.html)
-([Zenodo](https://doi.org/10.5281/zenodo.25507505)). That paper covers $d\ge25$ or $q\ge638$, and further
-pairs. Only $d\ge100$ is formalized here.
+([Zenodo](https://doi.org/10.5281/zenodo.25513787)). That paper covers $d\ge25$ or $q\ge393$, and further
+pairs. Only $d\ge100$ is formalized here, by the argument of its [first version](https://doi.org/10.5281/zenodo.25507505).
 
 - The tilt of one color, the crossing tree and the pressure comparison come from
   [Graham](https://hexagonmath.org/2612.03145v1), who treats $d\ge10^9$. The finite-volume comparison
