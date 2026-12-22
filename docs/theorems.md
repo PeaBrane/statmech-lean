@@ -110,6 +110,47 @@ This is Proposition 6.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532),
 with a stronger conclusion. The paper's theorem on the critical density is not formalized.
 
+## Excess per vertex in one-dimensional percolation
+
+The excess of a finite multigraph is the number of edges minus the number of vertices plus the number of
+components. Let $K_1,K_2,\dots\ge0$ be summable, and join the integers $x$ and $y$ by a Poisson number of edges
+with mean $K_{|x-y|}$. The mean excess $q_K(N)$ of an interval with $N$ points has
+[increments that increase](../StatMech/Percolation/Excess/Density.lean#L48) to a limit $p_K$, and
+$q_K(N)/N\to p_K$. The deficit $Np_K-q_K(N)$ is
+[at most](../StatMech/Percolation/Excess.lean#L46) $\sum_d\min(d,N)K_d$.
+
+Raising the rates from $H$ to $H+D$ raises the excess per vertex by
+[an integral of connection probabilities](../StatMech/Percolation/Excess.lean#L89),
+
+$$
+p_{H+D}-p_H=\int_0^1\sum_{d\ge1}D_d\,\Pr_{H+sD}(0\leftrightarrow d)\,ds .
+$$
+
+Deleting a small amount of coupling costs at least the square of the density $\theta_K$ of the infinite cluster
+before the deletion. [`deletion_response`](../StatMech/Percolation/Excess.lean#L128) proves that for every
+$\varepsilon>0$ there is $\delta>0$ such that
+
+$$
+p_K-p_{K-D}\ge(\theta_K^2-\varepsilon)\sum_{d\ge1}D_d
+\qquad\text{whenever }D\le K\text{ and }\sum_{d\ge1}D_d\le\delta .
+$$
+
+This holds even if the infinite cluster disappears after every such deletion, as it may at a critical point.
+[At the rates $\beta K$](../StatMech/Percolation/Excess/Defs.lean#L117) the density is that of the library's
+long-range model.
+
+```lean
+import StatMech.Percolation.Excess
+
+#check StatMech.Excess.tendsto_intervalExcess_div
+#check StatMech.Excess.deficit_le
+#check StatMech.Excess.density_add_sub
+#check StatMech.Excess.deletion_response
+```
+
+These are Lemmas 2.1 and 3.1 of
+[Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
+
 ## Arboreal gas and effective conductance
 
 The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
