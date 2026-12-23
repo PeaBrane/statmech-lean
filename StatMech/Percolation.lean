@@ -7,6 +7,7 @@ public import StatMech.Percolation.CutCount
 public import StatMech.Percolation.Excess
 public import StatMech.Percolation.HeavierKernels
 public import StatMech.Percolation.InfiniteCuts
+public import StatMech.Percolation.JumpCriterion
 public import StatMech.Percolation.MassTransport
 public import StatMech.Percolation.Oriented
 public import StatMech.Percolation.SiteBond

@@ -195,10 +195,61 @@ This is Theorem 1.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
 The Lean proof of the two statements about clusters stays on finite intervals and takes no limits of cluster profiles.
 
+## A criterion for a discontinuous transition on the line
+
+Let $J_1,J_2,\dots\ge0$ be summable, and define $\theta(\beta)$ and $\beta_c$ as in the previous section. Nothing else is
+assumed about $J$. Let
+
+$$
+\Phi(N)=\sum_{d\ge1}\min(d,N)\,J_d,\qquad C_-=\liminf_{N\to\infty}\frac{\Phi(N)}{\log N}\in[0,\infty] .
+$$
+
+$\Phi(N)$ is the total rate between an interval of $N$ points and one side of it. If $d^2J_d\to B$, then
+[$C_-=B$](../StatMech/Percolation/JumpCriterion/Growth.lean#L143).
+
+- **Lower bound.** If $\theta(1)>0$, then [$C_-\,\theta(1)^2\ge1$](../StatMech/Percolation/JumpCriterion.lean#L142). So there is no
+  infinite cluster [if $C_-<1$](../StatMech/Percolation/JumpCriterion.lean#L157).
+- **Jump.** If percolation occurs at some $\beta$ and $C_-<\infty$, then
+  [$C_->0$, $\beta_c>0$ and $\theta(\beta_c)\ge(\beta_cC_-)^{-1/2}$](../StatMech/Percolation/JumpCriterion.lean#L198), while $\theta=0$ below $\beta_c$.
+- **Continuous transitions.** If percolation occurs at some $\beta$ and $\theta(\beta_c)=0$, then
+  [$\Phi(N)/\log N\to\infty$](../StatMech/Percolation/JumpCriterion.lean#L228).
+
+The proof compares scales. Let $p(n)$ be the probability that a block of $6n$ points is not crossed by pairs of length at
+most $n$. For $\rho>\theta$, $\varepsilon>0$, $C\ge9$ and large even $n$,
+[the recursion](../StatMech/Percolation/JumpCriterion/Recursion.lean#L183) is
+
+$$
+p(Cn)\ge\frac C{36}\min\{p(n),1/C\}\,
+\exp\Bigl(-(1+\varepsilon)\rho^2\bigl(\Phi(Cn)-\Phi(n)\bigr)-40\bigl(\Phi(n)-\Phi(n/2)\bigr)\Bigr) .
+$$
+
+Its costs are increments of $\Phi$. If $C_-\theta^2<1$, they are small on average along suitable scales, so there are
+[infinitely many scales](../StatMech/Percolation/JumpCriterion/Scales.lean#L142) at which $p(n)$ is bounded below and few long pairs are open near a
+block. At these scales an interval [meets an infinite cluster](../StatMech/Percolation/JumpCriterion.lean#L46) with probability bounded away
+from $1$, which contradicts $\theta>0$.
+
+```lean
+import StatMech.Percolation.JumpCriterion
+
+#check StatMech.Excess.lowerGrowth
+#check StatMech.Excess.one_le_lowerGrowth_mul_theta_sq
+#check StatMech.Excess.one_le_mul_theta_sq_of_frequently
+#check StatMech.Excess.theta_jump
+#check StatMech.Excess.tendsto_of_theta_critical_eq_zero
+#check StatMech.Excess.exists_recursion
+#check StatMech.Excess.exists_good_scales
+```
+
+This is Theorem 1.1, Corollary 1.2 and Proposition 3.1 of
+[Pei, A criterion for discontinuous transitions in one-dimensional percolation, Ising and Potts
+models](https://doi.org/10.5281/zenodo.25583536), for independent percolation. The paper proves them for the random-cluster
+model with any $q\ge1$, with $C/15$ in the recursion. The averaging over scales follows
+[Wang, Li, Chen and Yao](https://arxiv.org/abs/2611.41391).
+
 ## Continuity for one-dimensional kernels heavier than the inverse square
 
-Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to\infty$, and define $\theta(\beta)$ and $\beta_c$ as in the previous
-section. Then [$0<\beta_c<\infty$](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L31). It is conjectured that $\theta(\beta_c)=0$ for all these $J$
+Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to\infty$, and define $\theta(\beta)$ and $\beta_c$ as
+[above](#critical-density-of-inverse-square-percolation-on-the-line). Then [$0<\beta_c<\infty$](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L31). It is conjectured that $\theta(\beta_c)=0$ for all these $J$
 ([Bäumler and Hutchcroft](https://arxiv.org/abs/2512.12124)). This is proved here in the following cases.
 
 - **Regular kernels.** For some $A$ and $s>1$, [$J_v\le A(u/v)^sJ_u$](../StatMech/Percolation/HeavierKernels.lean#L63) for large $u$ and all $v\ge u$.
