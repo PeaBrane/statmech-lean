@@ -418,6 +418,36 @@ rules out a finite, nonempty equivariant set of marks in an infinite class.
 The CMR uniqueness proof uses the encounter count directly, so this tool
 is available independently.
 
+## Zeros of the Ising partition function
+
+Take an Ising model on a finite network with couplings $J_e\ge0$ and complex magnetic fields $h_v$. The partition function
+[has no zero](../StatMech/Ising/LeeYang/Partition.lean#L131) if $\operatorname{Re}h_v>0$ for every site. In a uniform field
+[all zeros are purely imaginary](../StatMech/Ising/LeeYang/Partition.lean#L140). These are the theorems of Lee and Yang (1952).
+
+They follow from a statement about polynomials. Let $A$ be a Hermitian matrix with $|A_{xy}|\le1$. Then
+[$\sum_X\prod_{x\in X}z_x\prod_{x\in X,\,y\notin X}A_{xy}$ has no zero](../StatMech/Ising/LeeYang/Polydisc.lean#L162) with $|z_x|<1$ for all $x$, and with equal arguments
+[all zeros lie on the unit circle](../StatMech/Ising/LeeYang/Circle.lean#L47). The proof adds one pair of variables at a time. The step is
+[an inequality for four complex numbers](../StatMech/Ising/LeeYang/Polydisc.lean#L43): if $p+qu+rv+suv\ne0$ for $|u|,|v|\le1$, then $p+aq+\bar ar+s\ne0$ for $|a|\le1$.
+
+For a network with sites $V$ and couplings $J_e\ge0$ there are [numbers $s_v\in(0,1]$](../StatMech/Ising/LeeYang/Magnetization.lean#L160), independent of the field, such that the
+mean total spin in the real field $h$ is $\sum_v T/(s_v+T^2(1-s_v))$ with $T=\tanh h$. Here $s_v=\sin^2(\theta_v/2)$ for the zeros
+$e^{i\theta_v}$ in the variable $e^{-2h}$.
+
+```lean
+import StatMech.Ising.LeeYang
+
+open StatMech.LeeYang
+#check sum_prod_ne_zero
+#check norm_eq_one_of_sum_eq_zero
+#check partition_ne_zero
+#check re_eq_zero_of_partition_eq_zero
+#check exists_totalSpin_eq
+```
+
+The Lee–Yang theorem was formalized in Lean before, and the proof here was written independently:
+[RealRooted](https://github.com/PerAlexandersson/RealRooted) has the statement for real symmetric matrices and the circle theorem, by Asano contraction, and
+[ising-model](https://github.com/phasetr/ising-model) has the circle theorem for ferromagnetic couplings.
+
 ## One spin sample of the Edwards–Anderson model
 
 Draw independent standard Gaussian couplings $J$ on the bonds of $\mathbb Z^d$, $d\ge1$, then one
