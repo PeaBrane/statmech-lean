@@ -195,6 +195,53 @@ This is Theorem 1.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
 The Lean proof of the two statements about clusters stays on finite intervals and takes no limits of cluster profiles.
 
+## Minimal cuts and spanning trees of the integer lattice
+
+For $d\ge2$ put
+
+$$
+h_d=\int_{[0,1]^d}\log\Bigl(2d-2\sum_{i=1}^d\cos2\pi x_i\Bigr)\,dx,\qquad \kappa_d=\frac{h_d}{d-1} .
+$$
+
+Write $\tau(H)$ for the number of spanning trees of a finite connected graph $H$ and $b(H)=|E|-|V|+1$. A finite minimal
+cut is a finite set $C$ of edges of $\mathbb Z^d$ that consists of all edges between two connected complementary sets of
+vertices.
+
+- **Spanning trees.** Every finite connected subgraph of $\mathbb Z^d$ satisfies
+  [$\tau(H)\ge e^{\kappa_db(H)}$](../StatMech/Percolation/CutCount.lean#L37), and
+  [no larger constant works](../StatMech/Percolation/CutCount.lean#L42).
+- **Cuts.** For every edge $e$ and every finite family of finite minimal cuts $C\ni e$,
+  [$\sum_Ce^{-\kappa_d(|C|-1)}\le1/d$](../StatMech/Percolation/CutCount.lean#L62). So at most
+  [$d^{-1}e^{\kappa_d(m-1)}<(2d)^{m/(d-1)}$](../StatMech/Percolation/CutCount.lean#L69) of them have $m$ edges. This is the number that
+  enters Peierls arguments.
+- **Cubes.** The cube with side $n$ has [$e^{h_dn^d+o(n^d)}$](../StatMech/Percolation/CutCount/TreeEntropy.lean#L70) spanning trees.
+
+```lean
+import StatMech.Percolation.CutCount
+
+#check StatMech.CutCount.treeBound_slope
+#check StatMech.CutCount.TreeBound.le_slope
+#check StatMech.CutCount.sum_cuts_le
+#check StatMech.CutCount.card_cuts_le
+#check StatMech.CutCount.tendsto_log_treeCount_cube
+```
+
+The number of spanning trees is the [squared covolume](../StatMech/Percolation/CutCount/TreeGrid.lean#L344) of the lattice of integral cycles, and the
+squared covolume is [submodular](../StatMech/Percolation/CutCount/LatticeSubmodular.lean#L80). If the inequality failed, a smallest
+space of cycles that violates it, together with its images under translations and permutations of the coordinates,
+would violate it by an amount of the order of the volume. [Bounds for such symmetric
+spaces](../StatMech/Percolation/CutCount/LatticeInvariant.lean#L151) exclude this. The cut count follows
+[from the spanning tree inequality](../StatMech/Percolation/CutCount/CutSum.lean#L192) by removing one side of a cut from each of many
+disjoint cubes.
+
+Two general results are proved on the way: the [Cauchy–Binet formula](../StatMech/Percolation/CutCount/TreeCauchyBinet.lean#L44) and the
+[matrix-tree theorem](../StatMech/Percolation/CutCount/TreeMatrix.lean#L306) for finite simple graphs.
+
+These are Theorems 1.1 and 1.2 of
+[Pei, Counting cuts of the cubic lattice with spanning trees](https://doi.org/10.5281/zenodo.25537665), which proves them
+with torus determinants and Mahler measures. For the vertices and edges on and inside a closed loop in
+$\mathbb Z^2$ the spanning tree inequality is a theorem of [Tapp](https://arxiv.org/abs/2109.05987).
+
 ## Arboreal gas and effective conductance
 
 The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
