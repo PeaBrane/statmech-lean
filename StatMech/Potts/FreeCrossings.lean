@@ -9,6 +9,10 @@ The free law on a finite set of sites, and the probability that an open path cro
 rectangle lengthwise. `FreeCrossings` is the published box-crossing theorem in the only form
 used here: integer aspect ratios, with a margin of one width on every side. It is a statement
 about finite volumes. It is assumed where needed and is not proved in this library.
+
+A public Lean proof exists: Zijie Zhuang, PottsContinuity-lean, commit `f458b19`, Lean 4.35.0-rc3
+(https://github.com/zijie123123/PottsContinuity-lean). We built it at that version and checked in
+Lean that it implies `FreeCrossings`. This library does not depend on it.
 -/
 @[expose] public section
 noncomputable section
