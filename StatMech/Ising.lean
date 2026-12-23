@@ -1,5 +1,6 @@
 module
 
+public import StatMech.Ising.Chain
 public import StatMech.Ising.CutOrthant
 public import StatMech.Ising.GlauberGap
 public import StatMech.Ising.InterfaceInformation

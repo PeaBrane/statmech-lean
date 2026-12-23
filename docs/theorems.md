@@ -448,6 +448,53 @@ The Lee–Yang theorem was formalized in Lean before, and the proof here was wri
 [RealRooted](https://github.com/PerAlexandersson/RealRooted) has the statement for real symmetric matrices and the circle theorem, by Asano contraction, and
 [ising-model](https://github.com/phasetr/ising-model) has the circle theorem for ferromagnetic couplings.
 
+## Ising chains heavier than the inverse square
+
+Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to\infty$. Take the Ising model on $\mathbb Z$ at inverse temperature $\beta$ with the
+coupling $J_{|x-y|}$ between $x$ and $y$. The [spontaneous magnetization](../StatMech/Ising/Chain/Defs.lean#L36) $m^*(\beta)$ is the
+[limit](../StatMech/Ising/Chain/Volume.lean#L230) of the mean of the middle spin of an interval with all spins outside equal to $+1$, and
+$\beta_c=\inf\lbrace\beta\ge0:m^*(\beta)>0\rbrace$. No infinite-volume measure is constructed. Then
+[$0<\beta_c<\infty$](../StatMech/Ising/Chain/JoiningMain.lean#L97), and $m^*(\beta_c)=0$ in the following cases, the same as for independent percolation
+[above](#continuity-for-one-dimensional-kernels-heavier-than-the-inverse-square).
+
+- **Regular majorant.** [$J_d\le f_d$](../StatMech/Ising/Chain.lean#L140) for large $d$, where $f_v\le A(u/v)^sf_u$ for large $u$ and all $v\ge u$, with some
+  $s>1$, and $J_d\ge cf_d$ with $c>0$ on a set of positive lower density.
+- **Slowly varying corrections.** The same with [$f_d=Cg(d)/d^2$](../StatMech/Ising/Chain.lean#L152) and $g$ slowly varying, for example $J_d=d^{-2}\log\log d$
+  for large $d$.
+- **Proportion condition.** With $\Phi$ and $b^\varepsilon_N$ as for percolation, it suffices that
+  [$\inf_{0<\varepsilon<1}\liminf_k\Phi(2^k)/\bigl(\varepsilon\sum_{j\le k}4^jb^\varepsilon_{2^j}\bigr)=0$](../StatMech/Ising/Chain.lean#L119). The other two cases follow from this one.
+
+In all cases $m^*$ is [continuous at $\beta_c$](../StatMech/Ising/Chain/Volume.lean#L237). Continuity at the other temperatures is not formalized.
+
+If $m^*(\beta)>0$, then at arbitrarily large lengths a cluster of the free random-cluster measure on an interval has
+[positive density](../StatMech/Ising/Chain.lean#L50) with probability bounded below. For this, delete the largest couplings, all cut down to $\beta b^\varepsilon_N$. Their total
+$\ell$ is small, and the pressure drops by [at least $(m^*(\beta)^2-o(1))\ell$](../StatMech/Ising/Chain/Response.lean#L144). As $d^2J_d\to\infty$, such clusters in different intervals are
+joined, and there is order [already below $\beta$](../StatMech/Ising/Chain/JoiningMain.lean#L37).
+
+The bound for the pressure needs the magnetization in weak fields after the deletion. By the
+[Lee–Yang theorem](#zeros-of-the-ising-partition-function) it is, up to a small error, a
+[fixed linear combination](../StatMech/Ising/Chain/ResponseApprox.lean#L109) of its values in stronger fields, [uniformly in the couplings](../StatMech/Ising/Chain/Response.lean#L62). In
+stronger fields [monotonicity](../StatMech/Ising/Chain/ResponseComparison.lean#L173) is enough.
+
+```lean
+import StatMech.Ising.Chain
+
+#check StatMech.IsingChain.tendsto_plusMean
+#check StatMech.IsingChain.critical_pos_of_heavy
+#check StatMech.IsingChain.spontaneous_critical_eq_zero_of_level
+#check StatMech.IsingChain.spontaneous_critical_eq_zero_of_majorant
+#check StatMech.IsingChain.spontaneous_critical_eq_zero_of_slowlyVarying
+#check StatMech.IsingChain.continuousAt_spontaneous_critical
+#check StatMech.IsingChain.eventually_response
+#check StatMech.IsingChain.exists_lt_spontaneous_pos
+```
+
+These are Theorems 1.1 and 1.2 of
+[Pei, Continuity of the magnetization in Ising chains heavier than the inverse square](https://doi.org/10.5281/zenodo.25566658).
+The use of the pressure, its response to the deletion of couplings and the comparison of two lengths are due to
+[Bhattacharya](https://arxiv.org/abs/2610.36131), who treats the inverse-square chain. The proof here replaces the analytic
+continuation in the field by the linear combinations above.
+
 ## One spin sample of the Edwards–Anderson model
 
 Draw independent standard Gaussian couplings $J$ on the bonds of $\mathbb Z^d$, $d\ge1$, then one
