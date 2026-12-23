@@ -195,6 +195,50 @@ This is Theorem 1.1 of
 [Pei, The critical density in one-dimensional inverse-square percolation](https://doi.org/10.5281/zenodo.25536532).
 The Lean proof of the two statements about clusters stays on finite intervals and takes no limits of cluster profiles.
 
+## Continuity for one-dimensional kernels heavier than the inverse square
+
+Let $J_1,J_2,\dots\ge0$ be summable with $d^2J_d\to\infty$, and define $\theta(\beta)$ and $\beta_c$ as in the previous
+section. Then [$0<\beta_c<\infty$](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L31). It is conjectured that $\theta(\beta_c)=0$ for all these $J$
+([Bäumler and Hutchcroft](https://arxiv.org/abs/2512.12124)). This is proved here in the following cases.
+
+- **Regular kernels.** For some $A$ and $s>1$, [$J_v\le A(u/v)^sJ_u$](../StatMech/Percolation/HeavierKernels.lean#L63) for large $u$ and all $v\ge u$.
+- **Regular majorant.** [$J_d\le f_d$](../StatMech/Percolation/HeavierKernels.lean#L52) for large $d$, where $f$ decays in this way, and $J_d\ge cf_d$ with
+  $c>0$ on a set of positive lower density.
+- **Slowly varying corrections.** The same with [$f_d=Cg(d)/d^2$](../StatMech/Percolation/HeavierKernels.lean#L72) and $g$ slowly varying. Examples of
+  such $g$ are $\log\log d$ and $(\log d)^a$, $a>0$.
+- **Proportion condition.** Let $\Phi(N)=\sum_d\min(d,N)J_d$ and let $b^\varepsilon_N$ be the
+  [$\lceil\varepsilon N\rceil$-th largest](../StatMech/Percolation/HeavierKernels/Defs.lean#L27) of $J_1,\dots,J_N$. It suffices that
+  [$\inf_{0<\varepsilon<1}\liminf_k\Phi(2^k)/\bigl(\varepsilon\sum_{j\le k}4^jb^\varepsilon_{2^j}\bigr)=0$](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L172).
+  The other cases follow from this one, and so does a condition on the [running minimum](../StatMech/Percolation/HeavierKernels.lean#L40) of $J$.
+
+In all cases $\theta$ is [continuous at $\beta_c$](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L187).
+
+[Slow variation](../StatMech/Percolation/HeavierKernels/Defs.lean#L71) is defined for sequences: $g(\lfloor rn\rfloor)/g(n)\to1$ for every $r>0$. The passage from a slowly
+varying function on the reals to its values at the integers is not formalized.
+
+If $\theta(\beta)>0$, then at arbitrarily large lengths an interval has [an internal cluster of positive
+density](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L126) with probability bounded below. Deleting the largest couplings, all cut down to $b^\varepsilon_N$, lowers
+the mean excess per vertex by a definite amount, and this forces many connected pairs. As $d^2J_d\to\infty$, clusters
+of any fixed density in neighboring blocks are joined by many edges, so percolation occurs
+[already below $\beta$](../StatMech/Percolation/HeavierKernels/LayerBlocks.lean#L79).
+
+```lean
+import StatMech.Percolation.HeavierKernels
+
+#check StatMech.Excess.theta_critical_eq_zero_of_level
+#check StatMech.Excess.theta_critical_eq_zero_of_majorant
+#check StatMech.Excess.theta_critical_eq_zero_of_regular
+#check StatMech.Excess.theta_critical_eq_zero_of_slowlyVarying
+#check StatMech.Excess.theta_critical_eq_zero_of_min
+#check StatMech.Excess.exists_lt_theta_pos
+#check StatMech.Excess.critical_pos_of_heavy
+#check StatMech.Excess.continuousAt_theta_critical
+```
+
+The cases of regular kernels and of the running minimum are Theorems 1.1 and 1.2 of
+[Pei, Continuity at the threshold for one-dimensional percolation heavier than the inverse
+square](https://doi.org/10.5281/zenodo.25537922).
+
 ## Minimal cuts and spanning trees of the integer lattice
 
 For $d\ge2$ put
