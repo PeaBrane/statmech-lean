@@ -286,6 +286,31 @@ These are Theorems 1.1 and 1.2 of
 with torus determinants and Mahler measures. For the vertices and edges on and inside a closed loop in
 $\mathbb Z^2$ the spanning tree inequality is a theorem of [Tapp](https://arxiv.org/abs/2109.05987).
 
+### Infinite cuts
+
+An infinite cut consists of the edges between a set $A\subset\mathbb Z^d$ and its complement, both connected, when there
+are infinitely many of them. Let $c>0$ and let $X$ be a random subset of $\mathbb Z^d$. Suppose that for every finite set $L$
+of oriented edges, on distinct underlying edges, all tails lie in $X$ and all heads outside $X$ with probability at most
+$e^{-(\kappa_d+c)|L|}$. Then [almost surely there is no infinite cut](../StatMech/Percolation/InfiniteCuts.lean#L34) whose edges all lead
+from a point of $X$ in $A$ to a point outside $X$ in $A^c$.
+
+The proof counts the possible parts of $A$ in a cube. Fix the part in the outer layer, with $\ell$ boundary edges there.
+[At most $2^\ell e^{\kappa_dm}$](../StatMech/Percolation/InfiniteCuts/FoldCount.lean#L115) sets in the cube have this part, $m$ boundary edges in the cube, and
+each point of the cube joined to the outer layer on its own side. To see this, reflect one such set into each cell of a
+large cube and apply the spanning tree inequality to the
+[edges that the glued set does not split](../StatMech/Percolation/InfiniteCuts/FoldGraph.lean#L84), together with those in the outer layers. For
+every infinite cut, [infinitely many cubes](../StatMech/Percolation/InfiniteCuts/ScaleGood.lean#L173) of side $2n+1$ have $\ell\le(d+1)m/n$, so the factor $2^\ell$ is
+negligible and a union bound applies.
+
+```lean
+import StatMech.Percolation.InfiniteCuts
+
+#check StatMech.CutCount.ncard_sides_le
+#check StatMech.CutCount.ae_no_infinite_cut
+```
+
+This is Theorem 6.1 of the same paper, whose proof uses the uniform spanning tree of large tori.
+
 ## Arboreal gas and effective conductance
 
 The arboreal gas on a finite multigraph is the random forest $F$ with probability proportional
