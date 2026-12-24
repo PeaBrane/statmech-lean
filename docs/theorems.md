@@ -322,12 +322,49 @@ import StatMech.Percolation.PowersOfTwo.TwoClusters
 ```
 
 These are Lemmas 2.2 and 2.3 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the powers of
-two](https://doi.org/10.5281/zenodo.25588683). The main theorem of that paper is not formalized. For more general graphs, and if
+two](https://doi.org/10.5281/zenodo.25588683). Two more statements of that paper are in the next section. For more general graphs, and if
 one of the two clusters is finite, the first bound is part of the two-ghost inequality of
 [Hutchcroft](https://doi.org/10.1007/s00440-021-01043-7), whose method goes back to
 [Aizenman, Kesten and Newman](https://doi.org/10.1007/BF01219071). The inequality on the cube is due to
 [Talagrand](https://doi.org/10.1007/BF01895691) with $\sqrt2$ in place of $\sqrt3$. The constant $\sqrt3$ follows from a result of
 [Bobkov and Götze](https://doi.org/10.1007/s004400050225).
+
+## Percolation from one good block, for couplings at the powers of two
+
+Open each pair $\{x,y\}$ of integers independently with probability $1-e^{-K_{|x-y|}}$. For $R,n\ge0$ call $x$ rich if its cluster
+inside $[x-R,x+R]$ has at least $n$ points. Fix $c_0,\theta_0>0$ and $Q=2^q$. Then there is a $k_0$ with the following property.
+Let $k\ge k_0$ and $k/2<s\le k$, and let $N=2^s$, $L=2^l$ and $D=2^e$ with $Q\le L\le D\le N$ and $k^2L\le4D$. Let $R=\lfloor L/4\rfloor$, and
+let $V=\{a+1,\dots,a+D\}$ be such that the points at distance at most $R$ from $V$ lie in $\{1,\dots,N\}$. Suppose that
+
+- $2^jK_{2^j}\,D/N\ge c_0(\log j)^5$ for all $j\ge s$,
+- $0$ is rich with probability $\vartheta\ge\theta_0$,
+- with probability at least $1-(\log k)^{-1/3}$ some cluster of $\{1,\dots,N\}$ contains all but $\vartheta^2D/(256\,Q)$ of the rich
+  multiples of $Q$ in $V$.
+
+Then [there is an infinite cluster](../StatMech/Percolation/PowersOfTwo/Renormalization.lean#L174) with positive probability at $0$. The rates at the other distances are arbitrary.
+
+- **The transition exists.** Let $\sum_nJ_n<\infty$. If $2^jJ_{2^j}\ge c(\log j)^5$ for some $c>0$ and all large $j$, then percolation occurs
+  [at the rates $\beta J$ for some $\beta$](../StatMech/Percolation/PowersOfTwo/Renormalization.lean#L329).
+
+A block of $2^{S+r}$ points is made of $2^r$ blocks of $2^S$ points, with $2^r$ at most $(\log S)^2$. The loss of a block is the least
+number of rich marked points that a cluster of the block leaves out. If the best clusters of the parts $v$ and $v+2^i$ are joined for
+all $v$ and $i$ and at most one part has a large loss, then the loss of the block is
+[at most the sum of the losses of its parts and of the marked points in the bad part](../StatMech/Percolation/PowersOfTwo/Merge.lean#L96).
+The errors are summable along [suitable levels](../StatMech/Percolation/PowersOfTwo/Scales.lean#L240).
+
+```lean
+import StatMech.Percolation.PowersOfTwo.Renormalization
+
+#check StatMech.Excess.theta_pos_of_block
+#check StatMech.Excess.exists_theta_pos_of_log_pow
+#check StatMech.Excess.Renorm.Base.loss_add_le
+#check StatMech.Excess.Renorm.exists_levels
+```
+
+These are Lemma 4.2 and Corollary 4.3 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the
+powers of two](https://doi.org/10.5281/zenodo.25588683). The proof here uses Chebyshev's inequality where the paper uses Hoeffding's.
+That percolation occurs for large $\beta$ in the second statement is also contained in a criterion of
+[Wang, Li, Chen and Yao](https://arxiv.org/abs/2611.41391). The main theorem of the paper is not formalized.
 
 ## Minimal cuts and spanning trees of the integer lattice
 
