@@ -18,6 +18,7 @@ neighbours.
 
 * `sum_sqrt_boundary`: the inequality for `√h`.
 * `vertex_boundary`: the bound for the number of neighbours.
+* `edge_boundary`: a bound for the number of edges between a set and its complement.
 
 The inequality is known. With `√2` in place of `√3` it is due to M. Talagrand, *Isoperimetry,
 logarithmic Sobolev inequalities on the discrete cube, and Margulis' graph connectivity theorem*,
@@ -215,5 +216,40 @@ theorem vertex_boundary (m : ℕ) (S : Finset (Fin m → Bool)) :
   congr 3
   ext x
   simp
+
+/-- At least `(√3 / 2) min(|S|, 2^m - |S|)` edges of the cube join `S` to its complement. -/
+theorem edge_boundary (m : ℕ) (S : Finset (Fin m → Bool)) :
+    √3 / 2 * min (#S : ℝ) (2 ^ m - #S) ≤
+      #{e : (Fin m → Bool) × Fin m | e.1 ∈ S ∧ Function.update e.1 e.2 (!e.1 e.2) ∉ S} := by
+  have hT : (0 : ℝ) < 2 ^ m := by positivity
+  have hS : (#S : ℝ) ≤ 2 ^ m := by
+    have := card_le_univ S
+    simp only [Fintype.card_pi, Fintype.card_bool, prod_const, card_univ, Fintype.card_fin] at this
+    exact_mod_cast this
+  have hS₀ : (0 : ℝ) ≤ #S := Nat.cast_nonneg _
+  have h₁ : min (#S : ℝ) (2 ^ m - #S) / 2 ≤ #S * (1 - #S / 2 ^ m) := by
+    rw [one_sub_div hT.ne', ← mul_div_assoc, le_div_iff₀ hT]
+    rcases le_total (#S : ℝ) (2 ^ m - #S) with h | h
+    · rw [min_eq_left h]
+      nlinarith
+    · rw [min_eq_right h]
+      nlinarith
+  have h₂ : ∑ x ∈ S, √(#{i | Function.update x i (!x i) ∉ S} : ℝ) ≤
+      #{e : (Fin m → Bool) × Fin m | e.1 ∈ S ∧ Function.update e.1 e.2 (!e.1 e.2) ∉ S} := by
+    have hc : #{e : (Fin m → Bool) × Fin m |
+        e.1 ∈ S ∧ Function.update e.1 e.2 (!e.1 e.2) ∉ S} =
+        ∑ x ∈ S, #{i | Function.update x i (!x i) ∉ S} := by
+      rw [card_filter, Fintype.sum_prod_type, ← sum_filter_add_sum_filter_not univ (· ∈ S),
+        filter_mem_eq_inter, univ_inter, add_eq_left.mpr]
+      · refine sum_congr rfl fun x hx ↦ ?_
+        rw [card_filter]
+        exact sum_congr rfl fun i _ ↦ by simp [hx]
+      · exact sum_eq_zero fun x hx ↦ sum_eq_zero fun i _ ↦ by simp [(mem_filter.mp hx).2]
+    rw [hc, Nat.cast_sum]
+    refine sum_le_sum fun x _ ↦ Real.sqrt_le_iff.mpr ⟨Nat.cast_nonneg _, ?_⟩
+    exact_mod_cast Nat.le_self_pow two_ne_zero _
+  refine le_trans ?_ ((sum_sqrt_boundary m S).trans h₂)
+  have := mul_le_mul_of_nonneg_left h₁ (Real.sqrt_nonneg 3)
+  linarith
 
 end StatMech.Excess
