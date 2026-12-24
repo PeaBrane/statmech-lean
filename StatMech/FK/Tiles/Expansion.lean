@@ -316,7 +316,8 @@ theorem part_eq (he : Even M) {n : ℕ} (h : D.Runs σ f n)
     rw [mul_comm Complex.I, mul_comm Complex.I]
     ring
   rw [part, hch, sum_congr rfl fun e _ ↦ hx e, Fintype.sum_bool, ← mul_add,
-    Complex.ofReal_mul (∏ g ∈ D.strand σ f, D.amp lam g), Complex.ofReal_mul 2, Complex.ofReal_ofNat,
+    Complex.ofReal_mul (∏ g ∈ D.strand σ f, D.amp lam g), Complex.ofReal_mul 2,
+    Complex.ofReal_ofNat,
     ← hcos]
   congr 1
   cases c f

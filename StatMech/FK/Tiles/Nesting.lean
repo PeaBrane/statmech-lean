@@ -27,7 +27,8 @@ variable {r : ℕ} {D : Diagram M} {σ : Tile M → Bool} {f : Flag M} {A : ℕ 
   {b : ℕ → Bool} {n : ℕ} {k : ℤ}
 
 /-- The crossings of the ray to the east of a corner, with both ends of the arc. -/
-def up (A : ℕ → ℤ × ℤ) (d : ℕ → Fin 4) (n : ℕ) (w : ℤ × ℤ) : ℤ := wind A d (range (n + 1)) (corner w)
+def up (A : ℕ → ℤ × ℤ) (d : ℕ → Fin 4) (n : ℕ) (w : ℤ × ℤ) : ℤ :=
+  wind A d (range (n + 1)) (corner w)
 
 /-- The crossings of the ray to the east of a corner, without the ends of the arc. -/
 def low (A : ℕ → ℤ × ℤ) (d : ℕ → Fin 4) (n : ℕ) (w : ℤ × ℤ) : ℤ := wind A d (Ico 1 n) (corner w)
@@ -325,7 +326,8 @@ theorem nested (h : D.SmallArc r σ f A d b n k) (hd : d n = 1) (hk : 0 < k) {i 
     · rcases h.lift.meet e with e' | e'
       · exact hdisj _ hm (e' ▸ h.runs.mem_iff.2 ⟨j, hj', .inl rfl⟩)
       · have : D.wall (run σ f j) = false := by rw [← hD.wall_opp, ← e', hwq]
-        exact hdisj _ hm (e' ▸ opp_mem (strand_mem D σ f) (h.runs.mem_iff.2 ⟨j, hj', .inl rfl⟩) this)
+        exact hdisj _ hm
+          (e' ▸ opp_mem (strand_mem D σ f) (h.runs.mem_iff.2 ⟨j, hj', .inl rfl⟩) this)
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := h.runs.pos; omega⟩
       obtain rfl : j = m + 1 := by omega
       rw [Nat.add_sub_cancel] at hlast
@@ -359,7 +361,8 @@ theorem nested (h : D.SmallArc r σ f A d b n k) (hd : d n = 1) (hk : 0 < k) {i 
           up A d n (x + 1, 0) = low A d n (x + 1, 0) := fun x hx ↦ by
         have : ¬(0 ≤ x ∧ x ≤ k) := fun hx' ↦ by
           rw [h.between (.inl hx')] at hx; exact absurd hx (by simp)
-        rw [h.up_zero hd hk, h.up_zero hd hk, ite_eq_right (by omega), ite_eq_right (by omega), sub_zero,
+        rw [h.up_zero hd hk, h.up_zero hd hk, ite_eq_right (by omega), ite_eq_right (by omega),
+          sub_zero,
           sub_zero]
         exact ⟨rfl, rfl⟩
       have hval : val A d n (A' j + dir (ex (b' j) (d' j))) (st (A' j) (ex (b' j) (d' j) + 1)) =

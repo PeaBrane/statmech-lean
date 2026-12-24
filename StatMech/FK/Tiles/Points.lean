@@ -178,7 +178,8 @@ theorem norm_part_closed (hD : D.Regular r) {n : ℕ} (h : D.Runs σ f n) (hn : 
       rw [← sum_neg_distrib]
       exact sum_congr rfl fun j _ ↦ by rw [run, hD.string_opp]
     have e₄ : ∑ j ∈ range n, (D.slope lam (pass σ (run σ f j)) - D.slope lam (run σ f j)) =
-        ∑ j ∈ range n, D.string (pass σ (run σ f j)) / 2 - ∑ j ∈ range n, D.string (run σ f j) / 2 := by
+        ∑ j ∈ range n, D.string (pass σ (run σ f j)) / 2 -
+          ∑ j ∈ range n, D.string (run σ f j) / 2 := by
       rw [← sum_sub_distrib]
       refine sum_congr rfl fun j hj ↦ ?_
       rw [hslope _ (h.mem_iff.2 ⟨j, mem_range.1 hj, .inl rfl⟩),

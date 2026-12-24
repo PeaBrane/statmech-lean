@@ -10,8 +10,8 @@ public import StatMech.FK.Tiles.Caps
   `2 / sin lam`, and the marks, tips and distant points have their local factors.
 * `Diagram.norm_value_le_passages`: the same bound without the cost of the marked sides.
 
-This is the bound (5.1) of the proof, doi:10.5281/zenodo.25583534, for one leaf of a reflection
-scheme. Nothing here proves the loop theorem of the preprint.
+This is the bound (5.1) of [10.5281/zenodo.25583534](https://doi.org/10.5281/zenodo.25583534) for one
+leaf of a reflection scheme. Nothing here proves the loop theorem of the preprint.
 -/
 @[expose] public section
 noncomputable section
@@ -59,7 +59,8 @@ theorem norm_value_le_passages (h₀ : 0 < lam) (h₁ : lam ≤ π / 3) (hD : D.
   have hpass : ∑ S ∈ D.strands σ, (if D.Passes r σ S then 1 else 0) = D.passages r σ := by
     rw [← card_filter]
     exact congrArg card (filter_congr fun _ _ ↦ Iff.rfl)
-  rw [prod_mul_distrib, prod_mul_distrib, prod_pow_eq_pow_sum, hpass, ← localFactor_eq, prod_ite, prod_const_one, mul_one, prod_const, mul_assoc]
+  rw [prod_mul_distrib, prod_mul_distrib, prod_pow_eq_pow_sum, hpass, ← localFactor_eq, prod_ite,
+    prod_const_one, mul_one, prod_const, mul_assoc]
   refine mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hcos (card_counted_le hD hcap σ)) ?_
   rw [localFactor_eq]
   exact mul_nonneg (by positivity) (prod_nonneg fun S _ ↦ hfac S)

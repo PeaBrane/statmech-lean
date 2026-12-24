@@ -137,7 +137,8 @@ theorem exists_of_wind_ne (h : Walk A d b) {n : ℕ} (hn : (A n).2 = (A 0).2) {w
       obtain ⟨x', e₁', e₂'⟩ := mid_even e
       have := hc (j' + 1) (by omega)
       rw [e₁']
-      rcases e₂' with ⟨-, e'⟩ | ⟨-, e'⟩ <;> rw [e'] at this <;> simp only [corner] at this ⊢ <;> omega
+      rcases e₂' with ⟨-, e'⟩ | ⟨-, e'⟩ <;> rw [e'] at this <;>
+        simp only [corner] at this ⊢ <;> omega
     simp only [this]
   · rcases e₂ with ⟨-, e⟩ | ⟨e', e⟩
     · exact ⟨j + 1, by omega, by rw [e]⟩

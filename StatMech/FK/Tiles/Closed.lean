@@ -196,7 +196,7 @@ theorem not_mark (h : D.SmallLoop r σ f A d b n) {w : ℤ × ℤ}
       set t' := t + ((k : ℤ) * (dir (g.2 + 1)).1, (k : ℤ) * (dir (g.2 + 1)).2) with ht'
       have hwall : D.wall (StatMech.Tiles.lift (f.1, 3) t' g.2) = true := by
         rw [ht', ← along_abs, ← hg₁, along_add]
-        exact h.reg.mark_tip g hg _ (by rw [abs_le]; omega)
+        exact h.reg.mark_tip g hg _ (by omega) (by omega)
       have hside := h.loop.wind_side (t := t') (q := g.2) fun j hj e ↦ by
         rw [(h.free _ (h.lift_mem hj e)).1] at hwall
         exact absurd hwall (by simp)

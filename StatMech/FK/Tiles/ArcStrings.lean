@@ -85,7 +85,14 @@ theorem Regular.charge_near (hD : D.Regular r) (hf : D.wall f = true) {x y : ℤ
   rcases hD.ends v hc with hp | ⟨m, hm, hs⟩ | ⟨a, ha⟩
   · obtain ⟨t, q, ht, -, e⟩ := hside 1
     have e' : v = place f t := congrArg Prod.fst e
-    have := (hD.point_wall v f hp (e' ▸ (hnear t q ht).1)).1
+    obtain ⟨-, -, ht₁, ht₂⟩ := hnear t q ht
+    rw [abs_le] at ht₁ ht₂
+    obtain ⟨a, c, ha, hc, e₁⟩ : Near (r + 1) (place f t) (place f (0, 0)) :=
+      near_place (by push_cast; rw [abs_le]; omega) (by push_cast; rw [abs_le]; omega)
+    push_cast at ha hc
+    rw [abs_le] at ha hc
+    have := (hD.point_wall v f hp a c (by omega) (by omega) (by omega) (by omega)
+      (by rw [e', ← e₁, hf₀])).1
     rw [hf] at this
     exact absurd this (by simp)
   · obtain ⟨t, q, ht, hq, e⟩ := hside (m.2 + 2)
@@ -134,9 +141,9 @@ theorem Regular.walls_of_mark (hD : D.Regular r) {x : ℤ}
   have hr := hD.pos
   rw [abs_le] at hx hy
   rcases h with h | h
-  · have := hD.mark_tip _ h (y - (x - 1)) (by rw [abs_le]; omega)
+  · have := hD.mark_tip _ h (y - (x - 1)) (by omega) (by omega)
     rwa [along_add, add_sub_cancel] at this
-  · have := hD.mark_tip _ h (x - y) (by rw [abs_le]; omega)
+  · have := hD.mark_tip _ h (x - y) (by omega) (by omega)
     rwa [opp_along_eq_lift, along_lift_one, sub_sub_cancel, ← opp_along_eq_lift,
       hD.wall_opp] at this
 

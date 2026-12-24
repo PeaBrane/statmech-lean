@@ -97,7 +97,9 @@ private theorem strandFactor_of_source (hD : D.Regular r) (hf : f ∈ S) (hs : D
   refine strandFactor_eq_one (fun g _ h ↦ not_over (key h.1) g h) (fun h ↦ not_atTip (key h.1) h)
     fun v hv h ↦ ?_
   obtain ⟨-, a, b, ha, hb, e⟩ := h.2.1 f hf
-  exact hs (hD.point_wall v f hv ⟨a, b, by push_cast; omega, by push_cast; omega, e⟩).2
+  have := hD.pos
+  rw [abs_le] at ha hb
+  exact hs (hD.point_wall v f hv a b (by omega) (by omega) (by omega) (by omega) e).2
 
 namespace SmallArc
 
@@ -226,7 +228,8 @@ theorem norm_part_le (hD : D.Regular r) (h₀ : 0 < lam) (h₁ : lam ≤ π / 3)
         rw [h'.strandFactor_left hd']
         rcases h'.norm_part_left h₀ hlam hd' hk hc with ⟨i, hi, hm, key⟩ | ⟨hno, key⟩ <;> rw [key]
         · rw [prod_eq_single (along f' i) (fun m hm' hne ↦ ?_) fun h ↦
-            absurd (mem_filter.2 ⟨mem_univ _, hm⟩) h, ite_eq_left ((h'.over_iff hd' hk).2 ⟨i, hi, rfl⟩)]
+            absurd (mem_filter.2 ⟨mem_univ _, hm⟩) h,
+          ite_eq_left ((h'.over_iff hd' hk).2 ⟨i, hi, rfl⟩)]
           · refine le_mul_of_one_le_left ?_ hC
             unfold arcWeight; positivity
           · refine ite_eq_right fun ho ↦ ?_

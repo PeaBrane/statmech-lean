@@ -75,14 +75,14 @@ def splitArrows (heven : Even M) :
 variable {axis k}
 
 omit [NeZero M] in
-private theorem join_of_half {A B : Diagram M} {f : Flag M} (h : Half axis k f.1) :
+theorem join_of_half {A B : Diagram M} {f : Flag M} (h : Half axis k f.1) :
     (join axis k A B).wall f = A.wall f ∧ (join axis k A B).base f = A.base f ∧
       (join axis k A B).high f = A.high f ∧ (join axis k A B).string f = A.string f ∧
       (join axis k A B).source f = A.source f :=
   ⟨ite_eq_left h, ite_eq_left h, ite_eq_left h, ite_eq_left h, ite_eq_left h⟩
 
 omit [NeZero M] in
-private theorem join_of_not_half {A B : Diagram M} {f : Flag M} (h : ¬Half axis k f.1) :
+theorem join_of_not_half {A B : Diagram M} {f : Flag M} (h : ¬Half axis k f.1) :
     (join axis k A B).wall f = B.wall f ∧ (join axis k A B).base f = B.base f ∧
       (join axis k A B).high f = B.high f ∧ (join axis k A B).string f = B.string f ∧
       (join axis k A B).source f = B.source f :=

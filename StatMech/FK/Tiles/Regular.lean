@@ -114,14 +114,17 @@ structure Regular : Prop where
   /-- Both banks agree at a tip. -/
   tip : ∀ f, D.wall f → (D.wall (along f 1) = false ∨ D.wall (along f (-1)) = false) →
     D.base (opp f) = D.base f ∧ D.high (opp f) = D.high f
-  mark_tip : ∀ f, D.Mark f → ∀ k : ℤ, |k| ≤ 4 * r → D.wall (along f k)
+  /-- The corner of the mark is between `f` and `along f 1`, so the range is symmetric. -/
+  mark_tip : ∀ f, D.Mark f → ∀ k : ℤ, -(4 * r) < k → k ≤ 4 * r → D.wall (along f k)
   mark_mark : ∀ f, D.Mark f → ∀ k : ℤ, k ≠ 0 → |k| ≤ 4 * r → ¬D.Mark (along f k)
   /-- Strings end at marks, at distant points and at marked steps only. -/
   ends : ∀ v, D.charge v ≠ 0 → D.Point v ∨ (∃ f, D.Mark f ∧ stem f = sideAt v (f.2 + 2)) ∨
     ∃ a, D.source (sideAt v a) ≠ none
   source_far : ∀ f g, D.source f ≠ none → Near (4 * r) f.1 g.1 →
     D.wall g = false ∧ (D.source g ≠ none → g = f ∨ g = opp f)
-  point_wall : ∀ v g, D.Point v → Near (4 * r) v g.1 → D.wall g = false ∧ D.source g = none
+  /-- These are the tiles in the square of side `8 r` with the centre at the corner `v`. -/
+  point_wall : ∀ v g, D.Point v → ∀ a b : ℤ, -(4 * r) ≤ a → a < 4 * r → -(4 * r) ≤ b → b < 4 * r →
+    g.1 = move v a b → D.wall g = false ∧ D.source g = none
   point_point : ∀ v w, D.Point v → D.Point w → Near (4 * r) v w → v = w
 
 /-- The caps join a high side to the low side after it. At the marks and tips they are arbitrary. -/

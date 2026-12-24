@@ -30,12 +30,12 @@ namespace Diagram
 variable {lam : ℝ} {r : ℕ} {D : Diagram M} {f : Flag M}
 
 /-- The two banks have the same base, and both are high or both are low. -/
-def Agree (D : Diagram M) (f : Flag M) : Prop :=
+def SameBanks (D : Diagram M) (f : Flag M) : Prop :=
   D.base (opp f) = D.base f ∧ D.high (opp f) = D.high f
 
-private theorem Regular.agree_step (hD : D.Regular r) (hw : D.wall f = true)
+private theorem Regular.sameBanks_step (hD : D.Regular r) (hw : D.wall f = true)
     (hw' : D.wall (along f 1) = true) (hm : ¬D.Mark f) (hm' : ¬D.Mark (opp (along f 1))) :
-    D.Agree (along f 1) ↔ D.Agree f := by
+    D.SameBanks (along f 1) ↔ D.SameBanks f := by
   have e : along (opp (along f 1)) 1 = opp f := by rw [along_opp_along, sub_self, along_zero]
   have w₁ : D.wall (opp (along f 1)) = true := by rw [hD.wall_opp, hw']
   have w₂ : D.wall (along (opp (along f 1)) 1) = true := by rw [e, hD.wall_opp, hw]
@@ -45,7 +45,7 @@ private theorem Regular.agree_step (hD : D.Regular r) (hw : D.wall f = true)
   have h₄ : D.high (along (opp (along f 1)) 1) ≠ D.high (opp (along f 1)) :=
     fun h ↦ hm' ⟨w₁, w₂, h⟩
   rw [e] at h₂ h₄
-  unfold Agree
+  unfold SameBanks
   rw [h₁, h₂]
   refine and_congr_right fun _ ↦ ?_
   revert h₃ h₄
@@ -53,10 +53,10 @@ private theorem Regular.agree_step (hD : D.Regular r) (hw : D.wall f = true)
     cases D.high (opp (along f 1)) <;> simp
 
 /-- Near a tip, both banks agree on the whole wall up to the next mark. -/
-theorem Regular.agree (hD : D.Regular r)
+theorem Regular.sameBanks (hD : D.Regular r)
     (hm : ∀ x : ℤ, |x| < r → ¬D.Mark (along f x) ∧ ¬D.Mark (opp (along f x))) {z : ℤ}
     (hz : |z| < r) (hw : D.wall (along f z) = false) {i : ℤ} (hi : |i| < r)
-    (h : D.wall (along f i) = true) : D.Agree (along f i) := by
+    (h : D.wall (along f i) = true) : D.SameBanks (along f i) := by
   rw [abs_lt] at hz hi
   obtain ⟨l, hl⟩ : ∃ l, (i - z).natAbs = l := ⟨_, rfl⟩
   induction l generalizing i with
@@ -70,14 +70,14 @@ theorem Regular.agree (hD : D.Regular r)
       · exact hD.tip _ h (.inl (by rw [e, hw']))
       · have := ih (i := i + 1) (by omega) hw' (by omega)
         rw [← e] at this
-        exact (hD.agree_step h (by rw [e, hw']) (hm i (by rw [abs_lt]; omega)).1
+        exact (hD.sameBanks_step h (by rw [e, hw']) (hm i (by rw [abs_lt]; omega)).1
           (by rw [e]; exact (hm (i + 1) (by rw [abs_lt]; omega)).2)).1 this
     · have e : along (along f (i - 1)) 1 = along f i := by rw [along_add, sub_add_cancel]
       cases hw' : D.wall (along f (i - 1))
       · exact hD.tip _ h (.inr (by rw [along_add]; exact hw'))
       · have := ih (i := i - 1) (by omega) hw' (by omega)
         rw [← e]
-        exact (hD.agree_step hw' (by rw [e, h]) (hm (i - 1) (by rw [abs_lt]; omega)).1
+        exact (hD.sameBanks_step hw' (by rw [e, h]) (hm (i - 1) (by rw [abs_lt]; omega)).1
           (by rw [e]; exact (hm i (by rw [abs_lt]; omega)).2)).2 this
 
 variable [NeZero M] {σ : Tile M → Bool}
@@ -109,7 +109,7 @@ theorem norm_part_tip (h : D.SmallArc r σ f A d b n k) (h₀ : 0 < lam) (h₁ :
   have hkr := h.abs_lt
   have hm := h.no_mark hd
   obtain ⟨z, hz, hw⟩ := h.crosses hd
-  have hag := hD.agree hm hz hw hkr h.wall_last
+  have hag := hD.sameBanks hm hz hw hkr h.wall_last
   have heven := h.parity_tip hd
   rw [_root_.abs_lt] at hkr
   obtain ⟨G, hG, hX⟩ := h.sum_string
