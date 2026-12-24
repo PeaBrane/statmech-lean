@@ -213,6 +213,10 @@ theorem small_top (h : ω ∈ B.Good V O δ) : B.Small V O δ ω (B.top V O δ �
 theorem good_mono (h : δ ≤ δ') : B.Good V O δ ⊆ B.Good V O δ' := fun _ ⟨t, ht⟩ ↦
   ⟨t, le_trans ht (mul_le_mul_of_nonneg_right h (by positivity))⟩
 
+theorem thin_mono (h : δ ≤ δ') {d : ℕ} : B.Thin d δ ⊆ B.Thin d δ' := fun ω hω ↦ by
+  have hω : (#{i | ω ∈ B.rich i ∧ seenFrom d ω ∈ B.rich i} : ℝ) < δ * Fintype.card I := hω
+  exact lt_of_lt_of_le hω (mul_le_mul_of_nonneg_right h (Nat.cast_nonneg _))
+
 theorem local_lost (hP : B.Placed O V) (t : ℕ) : Local V fun ω ↦ B.lost V O ω t := by
   intro ω ω' h
   refine filter_congr fun e he ↦ ?_
