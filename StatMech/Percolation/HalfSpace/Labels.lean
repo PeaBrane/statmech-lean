@@ -10,10 +10,10 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 # Changing finitely many labels
 
 Random labels `ω : ι → K`, for example the states of the edges of a graph or the colours of its
-sites, and one label `a`. If every label can be `a` whatever happens elsewhere, then setting finitely
-many labels to `a` maps no event of positive probability to a null event. If this holds uniformly for
-a set of labels, then setting at most `N` of them to `a` is uniformly absolutely continuous. An event
-that is invariant under translations almost surely does not change.
+sites, and one label `a`. If every label can be `a` whatever happens elsewhere, then setting
+finitely many labels to `a` maps no event of positive probability to a null event. If this holds
+uniformly for a set of labels, then setting at most `N` of them to `a` is uniformly absolutely
+continuous. An event that is invariant under translations almost surely does not change.
 
 Every label `i` belongs to a finite set `ends i` of sites. In the graph `labelGraph H ends a ω` an
 edge of `H` is present if all labels that belong to its two sites, or to one of them, are `a`.

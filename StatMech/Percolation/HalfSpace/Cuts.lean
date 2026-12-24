@@ -210,8 +210,8 @@ theorem ae_atMostOne_colour_of_cuts {K : Type*} [MeasurableSpace K] [MeasurableS
     simp only [singleton_subset_iff, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]
   simp only [he]
   refine ae_atMostOne_of_labels hk hH hc hlayer hHσ singleton_injective singleton_nonempty
-    (fun x ↦ ?_) (σ := slide) (fun v x ↦ (Finset.map_singleton (slide v).toEmbedding x).symm) hinv hpos hcut hcard hdisj hexh
-    hC fun ε hε ↦ ?_
+    (fun x ↦ ?_) (σ := slide) (fun v x ↦ (Finset.map_singleton (slide v).toEmbedding x).symm) hinv
+    hpos hcut hcard hdisj hexh hC fun ε hε ↦ ?_
   · refine (Set.finite_singleton x).subset fun y hy ↦ ?_
     exact (mem_singleton.mp hy).symm
   · obtain ⟨δ, hδ, h⟩ := hunif ε hε

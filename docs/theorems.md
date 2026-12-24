@@ -433,8 +433,15 @@ edges, then there is almost surely [at most one infinite cluster](../StatMech/Pe
   [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L164).
 - **Full space.** On $\mathbb Z^k\times\mathbb Z$ the [same holds](../StatMech/Percolation/HalfSpace/TwoSided.lean#L126) if these heights are unbounded above and below,
   for example in [layered media](../StatMech/Percolation/HalfSpace/TwoSided.lean#L156).
+- **Colours.** Colour the sites at random, with a law that is invariant under horizontal translations. If every site has the
+  colour $a$ with conditional probability at least $\delta>0$ given all other sites, then there is almost surely
+  [at most one infinite cluster of the colour $a$](../StatMech/Percolation/HalfSpace/Colour.lean#L24).
+- **Half-plane.** Let $k=1$, and let this hold for each of finitely many colours. Then there is almost surely at most one infinite
+  one-colour cluster [for all colours together](../StatMech/Percolation/HalfSpace/AllColours.lean#L113). A path of one colour between two bottom sites
+  [encloses the sites between them](../StatMech/Percolation/HalfSpace/Parity.lean#L139), which is proved by counting crossings modulo two.
 - **Other graphs.** The proof works on $\mathbb Z^k\times Y$ for every countable $Y$ with [infinitely many disjoint cuts of bounded
-  size](../StatMech/Percolation/HalfSpace/Cuts.lean#L94).
+  size](../StatMech/Percolation/HalfSpace/Cuts.lean#L165),
+  and [likewise for one colour](../StatMech/Percolation/HalfSpace/Cuts.lean#L194).
 
 A finite set is a trifurcation set if it is connected by open edges and its removal leaves at least three infinite pieces of one
 cluster. The main step shows that there are
@@ -445,6 +452,7 @@ horizontal cubes can be opened uniformly. If trifurcation sets exist near the bo
 of them than [the boundary of the region allows](../StatMech/Percolation/HalfSpace/Count.lean#L171).
 
 ```lean
+import StatMech.Percolation.HalfSpace.AllColours
 import StatMech.Percolation.HalfSpace.TwoSided
 
 #check StatMech.HalfSpace.ae_atMostOne
@@ -452,13 +460,18 @@ import StatMech.Percolation.HalfSpace.TwoSided
 #check StatMech.HalfSpace.ae_atMostOne_independent
 #check StatMech.HalfSpace.TwoSided.ae_atMostOne_of_heights
 #check StatMech.HalfSpace.TwoSided.ae_atMostOne_independent
+#check StatMech.HalfSpace.ae_atMostOne_colour
+#check StatMech.HalfSpace.ae_atMostOne_all_colours
+#check StatMech.HalfSpace.not_infiniteAt_between
 #check StatMech.HalfSpace.ae_atMostOne_of_cuts
+#check StatMech.HalfSpace.ae_atMostOne_colour_of_cuts
 #check StatMech.HalfSpace.ae_twoEnds_of_cuts
 ```
 
 This is Theorem 1 of [Pei, Uniqueness of the infinite cluster without invariance in one
-direction](https://doi.org/10.5281/zenodo.25604335) for open edges, under the condition on single edges stated there. The last item is
-the nearest-neighbour case of its Theorem 8 for edges. Its results on colours are not formalized. With invariance in all
+direction](https://doi.org/10.5281/zenodo.25604335), under the condition on single edges or sites stated there, and part (i) of its
+Theorem 3 with a uniform lower bound for all colours. The item on other graphs is the nearest-neighbour case of its Theorem 8. Part (ii)
+of Theorem 3, on dual clusters, and the example in Theorem 2 are not formalized. With invariance in all
 directions the theorem is due to [Burton and Keane](https://doi.org/10.1007/BF01217735). For edges it can also be derived from
 [Hutchcroft and Pan](https://arxiv.org/abs/2409.12283) and a count at many heights by
 [Gunaratnam, Panagiotis, Panis and Severo](https://arxiv.org/abs/2501.05353).
