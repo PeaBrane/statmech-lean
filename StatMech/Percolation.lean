@@ -10,4 +10,6 @@ public import StatMech.Percolation.InfiniteCuts
 public import StatMech.Percolation.JumpCriterion
 public import StatMech.Percolation.MassTransport
 public import StatMech.Percolation.Oriented
+public import StatMech.Percolation.PowersOfTwo.Cube
+public import StatMech.Percolation.PowersOfTwo.TwoClusters
 public import StatMech.Percolation.SiteBond

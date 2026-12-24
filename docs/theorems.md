@@ -290,6 +290,45 @@ The cases of regular kernels and of the running minimum are Theorems 1.1 and 1.2
 [Pei, Continuity at the threshold for one-dimensional percolation heavier than the inverse
 square](https://doi.org/10.5281/zenodo.25537922).
 
+## Two large clusters on the line, and isoperimetry on the cube
+
+Open each pair $\{x,y\}$ of integers independently with probability $1-e^{-K_{|x-y|}}$, for any rates $K_1,K_2,\dots\ge0$.
+Let $d\ge1$ and $p=1-e^{-K_d}$.
+
+- **Two large clusters.** The probability that $0$ and $d$ lie in different clusters with at least $n$ points each is
+  [at most $11/\sqrt{pn}$](../StatMech/Percolation/PowersOfTwo/TwoClusters.lean#L260). Both clusters may be infinite.
+- **Two infinite clusters.** If $K_d>0$, then $0$ and $d$ are almost surely
+  [not in two different infinite clusters](../StatMech/Percolation/PowersOfTwo/TwoClusters.lean#L275).
+
+The bound is proved for the pairs at distance $d$ in a long interval and averaged over their positions. In any finite network, let
+the edges of a set $I$ be open with the same probability $p$, and let no two of them have the same first end or the same second
+end. Then [few edges of $I$](../StatMech/Percolation/PowersOfTwo/Separate.lean#L305) join two different large clusters on average. For a cluster $C$ this
+compares the number of open edges of $I$ that touch $C$ with $p$ times the number of all edges of $I$ that touch $C$.
+
+- **Cube.** For $A\subseteq\{0,1\}^m$ let $h(x)$ be the number of neighbours of $x$ outside $A$. Then
+  [$\sum_{x\in A}\sqrt{h(x)}\ge\sqrt3\,|A|\,(1-|A|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L167).
+- **Neighbours.** At least [$\sqrt{3/m}\,|S|\,(1-|S|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L193) points outside $S\subseteq\{0,1\}^m$ have a
+  neighbour in $S$, if $m\ge1$.
+
+```lean
+import StatMech.Percolation.PowersOfTwo.Cube
+import StatMech.Percolation.PowersOfTwo.TwoClusters
+
+#check StatMech.Excess.two_clusters_le
+#check StatMech.Excess.ae_connected_of_infinite
+#check StatMech.Excess.Separate.sum_separate_le
+#check StatMech.Excess.sum_sqrt_boundary
+#check StatMech.Excess.vertex_boundary
+```
+
+These are Lemmas 2.2 and 2.3 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the powers of
+two](https://doi.org/10.5281/zenodo.25588683). The main theorem of that paper is not formalized. For more general graphs, and if
+one of the two clusters is finite, the first bound is part of the two-ghost inequality of
+[Hutchcroft](https://doi.org/10.1007/s00440-021-01043-7), whose method goes back to
+[Aizenman, Kesten and Newman](https://doi.org/10.1007/BF01219071). The inequality on the cube is due to
+[Talagrand](https://doi.org/10.1007/BF01895691) with $\sqrt2$ in place of $\sqrt3$. The constant $\sqrt3$ follows from a result of
+[Bobkov and Götze](https://doi.org/10.1007/s004400050225).
+
 ## Minimal cuts and spanning trees of the integer lattice
 
 For $d\ge2$ put
