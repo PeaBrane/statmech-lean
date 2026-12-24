@@ -1,6 +1,6 @@
 module
 
-public import StatMech.Percolation.HalfSpace.Opening
+public import StatMech.Percolation.HalfSpace.Labels
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.ProductMeasure
 import Mathlib.MeasureTheory.Measure.Prod
