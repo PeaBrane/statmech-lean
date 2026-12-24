@@ -73,16 +73,16 @@ theorem real_few_pairs_le {κ : Type} [Fintype κ] (K : ℕ → ℝ≥0) (n : �
 /-! ### One fibre -/
 
 /-- The sum of the steps `E j` over the digits with `z j = 1`. -/
-abbrev shift (E : ℕ → ℕ) (z : Fin m → Bool) : ℕ := lift (fun j : Fin m ↦ E j) z
+abbrev offset (E : ℕ → ℕ) (z : Fin m → Bool) : ℕ := lift (fun j : Fin m ↦ E j) z
 
 /-- The points `w + ∑ j, z j * E j`. -/
-def fibre (E : ℕ → ℕ) (m w : ℕ) : Finset ℕ := univ.image fun z : Fin m → Bool ↦ w + shift E z
+def fibre (E : ℕ → ℕ) (m w : ℕ) : Finset ℕ := univ.image fun z : Fin m → Bool ↦ w + offset E z
 
-theorem mem_fibre {x : ℕ} : x ∈ fibre E m w ↔ ∃ z : Fin m → Bool, w + shift E z = x := by
+theorem mem_fibre {x : ℕ} : x ∈ fibre E m w ↔ ∃ z : Fin m → Bool, w + offset E z = x := by
   simp [fibre]
 
-theorem shift_injective (hE : ∀ j < m, 3 * E j ≤ E (j + 1)) (h₀ : 0 < E 0) :
-    Function.Injective fun z : Fin m → Bool ↦ w + shift E z := fun z z' h ↦ by
+theorem offset_injective (hE : ∀ j < m, 3 * E j ≤ E (j + 1)) (h₀ : 0 < E 0) :
+    Function.Injective fun z : Fin m → Bool ↦ w + offset E z := fun z z' h ↦ by
   by_contra hne
   have h₁ := le_two_mul_abs_lift_sub hE hne
   have h₂ : lift (fun j : Fin m ↦ E j) z = lift (fun j : Fin m ↦ E j) z' := Nat.add_left_cancel h
@@ -90,18 +90,18 @@ theorem shift_injective (hE : ∀ j < m, 3 * E j ≤ E (j + 1)) (h₀ : 0 < E 0)
   omega
 
 theorem sum_fibre (hE : ∀ j < m, 3 * E j ≤ E (j + 1)) (h₀ : 0 < E 0) (f : ℕ → ℝ) :
-    ∑ x ∈ fibre E m w, f x = ∑ z : Fin m → Bool, f (w + shift E z) :=
-  sum_image fun _ _ _ _ h ↦ shift_injective hE h₀ h
+    ∑ x ∈ fibre E m w, f x = ∑ z : Fin m → Bool, f (w + offset E z) :=
+  sum_image fun _ _ _ _ h ↦ offset_injective hE h₀ h
 
 /-- The digit `i` of `z` gives a split pair. -/
 def Cut (N R n M w : ℕ) (E : ℕ → ℕ) (z : Fin m → Bool) (i : Fin m) : Set (Config 1) :=
-  if z i = false then Split N R n M (E i) (w + shift E z)
-  else Split N R n M (E i) (w + shift E (toggle z i))
+  if z i = false then Split N R n M (E i) (w + offset E z)
+  else Split N R n M (E i) (w + offset E (toggle z i))
 
 theorem sum_real_cut_le (K : ℕ → ℝ≥0) (i : Fin m) :
     ∑ z, (lineLaw K).real (Cut N R n M w E z i) ≤
-      2 * ∑ z : Fin m → Bool, (lineLaw K).real (Split N R n M (E i) (w + shift E z)) := by
-  let h (z : Fin m → Bool) : ℝ := (lineLaw K).real (Split N R n M (E i) (w + shift E z))
+      2 * ∑ z : Fin m → Bool, (lineLaw K).real (Split N R n M (E i) (w + offset E z)) := by
+  let h (z : Fin m → Bool) : ℝ := (lineLaw K).real (Split N R n M (E i) (w + offset E z))
   have h₁ (z : Fin m → Bool) : (lineLaw K).real (Cut N R n M w E z i) ≤ h z + h (toggle z i) := by
     have h₂ : 0 ≤ h z := measureReal_nonneg
     have h₃ : 0 ≤ h (toggle z i) := measureReal_nonneg
@@ -116,7 +116,7 @@ theorem sum_real_cut_le (K : ℕ → ℝ≥0) (i : Fin m) :
 /-- If few rich points of a fibre are cut off when the defective points and the split pairs are
 removed, then the fibre has an anchor. -/
 theorem good_fibre {F B : Finset (Fin m → Bool)} {x : (Fin m → Bool) → ℕ} {b : ℝ}
-    (hx : ∀ z, x z = w + shift E z) (hF : ∀ z, z ∈ F ↔ ω ∈ Rich R n (x z))
+    (hx : ∀ z, x z = w + offset E z) (hF : ∀ z, z ∈ F ↔ ω ∈ Rich R n (x z))
     (hB : ∀ z, z ∈ B ↔ ω ∈ Defective R n M (x z) ∨ ∃ i, ω ∈ Cut N R n M w E z i) (hw : 1 ≤ w)
     (hN : ∀ z, x z ≤ N) {z₀ : Fin m → Bool} (hz₀ : z₀ ∈ F \ B)
     (hcard : (#{z ∈ F | ¬CubeJoined (F \ B) z₀ z} : ℝ) ≤ b) :
@@ -139,7 +139,7 @@ theorem good_fibre {F B : Finset (Fin m → Bool)} {x : (Fin m → Bool) → ℕ
     obtain ⟨h₁, h₂, h₃⟩ := hmem hz
     obtain ⟨h₄, h₅, -⟩ := hmem hz'
     have hxz : x (toggle z i) = x z + E i := by
-      rw [hx, hx, shift, lift_toggle hi, ← add_assoc]
+      rw [hx, hx, offset, lift_toggle hi, ← add_assoc]
     have h₃ := h₃ i
     rw [Cut, ite_eq_left hi, ← hx] at h₃
     by_contra hj
@@ -178,21 +178,21 @@ anchor for `b = δ 2^m`, up to an error that comes from the defective points and
 theorem real_fibre_not_good_le {p₀ δ : ℝ} (hp₀ : 0 < p₀) (hδ : 0 < δ) :
     ∃ τ : ℝ, 0 < τ ∧ ∃ m₀ : ℕ, 1 ≤ m₀ ∧ ∀ {K : ℕ → ℝ≥0} {N R n M m w : ℕ} {E : ℕ → ℕ}, m₀ ≤ m →
       p₀ ≤ (lineLaw K).real (Rich R n 0) → (∀ j < m, 3 * E j ≤ E (j + 1)) → 4 * R < E 0 →
-      1 ≤ w → (∀ z : Fin m → Bool, w + shift E z ≤ N) →
+      1 ≤ w → (∀ z : Fin m → Bool, w + offset E z ≤ N) →
       (lineLaw K).real (Good N R n M (fibre E m w) (δ * 2 ^ m))ᶜ ≤
         Real.exp (-(2 : ℝ) ^ ((m : ℝ) / 2)) + m / (τ * 2 ^ m) * ∑ z : Fin m → Bool,
-          ((lineLaw K).real (Defective R n M (w + shift E z : ℕ)) +
+          ((lineLaw K).real (Defective R n M (w + offset E z : ℕ)) +
             ∑ i, (lineLaw K).real (Cut N R n M w E z i)) := by
   obtain ⟨τ, hτ, m₀, h⟩ := exists_component_sites_of_card_le_div hp₀ hδ
   refine ⟨τ, hτ, max m₀ 1, le_max_right _ _, fun {K N R n M m w E} hm hp hE hR hw hN ↦ ?_⟩
-  let x (z : Fin m → Bool) : ℕ := w + shift E z
+  let x (z : Fin m → Bool) : ℕ := w + offset E z
   let A (z : Fin m → Bool) : Set (Config 1) := Rich R n (x z)
   have hA (z : Fin m → Bool) : MeasurableSet (A z) := measurableSet_rich R n _
   have hind : iIndepSet A (lineLaw K) := by
     refine iIndepSet_of_det _ (T := fun z ↦ window R (x z)) (fun z z' hne ↦ ?_)
       (fun z ↦ det_rich R n _) hA
     have h₁ := le_two_mul_abs_lift_sub hE hne
-    have h₂ : 2 * (R : ℤ) < |(shift E z : ℤ) - shift E z'| := by
+    have h₂ : 2 * (R : ℤ) < |(offset E z : ℤ) - offset E z'| := by
       have : (4 * R : ℤ) < E 0 := by exact_mod_cast hR
       linarith
     refine disjoint_window ?_
@@ -217,7 +217,7 @@ theorem real_fibre_not_good_le {p₀ δ : ℝ} (hp₀ : 0 < p₀) (hδ : 0 < δ)
   have hm₀ : (0 : ℝ) < m := Nat.cast_pos.mpr ((le_max_right m₀ 1).trans hm)
   have h₂ := real_many_le (lineLaw K) univ Y (a := τ * 2 ^ m / m) (by positivity)
   have h₃ : (∑ z, (lineLaw K).real (Y z)) / (τ * 2 ^ m / m) ≤ m / (τ * 2 ^ m) *
-      ∑ z : Fin m → Bool, ((lineLaw K).real (Defective R n M (w + shift E z : ℕ)) +
+      ∑ z : Fin m → Bool, ((lineLaw K).real (Defective R n M (w + offset E z : ℕ)) +
         ∑ i, (lineLaw K).real (Cut N R n M w E z i)) := by
     rw [div_div_eq_mul_div, mul_comm, mul_div_right_comm]
     refine mul_le_mul_of_nonneg_left (sum_le_sum fun z _ ↦ ?_) (by positivity)
@@ -256,18 +256,18 @@ theorem real_few_fibre_pairs_le (K : ℕ → ℝ≥0) (n w : ℕ) {F : ℕ} (hm 
   have hinj : Function.Injective ins :=
     Fin.insertNth_right_injective (α := fun _ ↦ Bool) (p := j) false
   have h₁ (y y' : Fin m → Bool) (hne : y ≠ y') :
-      (E 0 : ℤ) ≤ 2 * |((w + shift E (ins y) : ℕ) : ℤ) - (w + shift E (ins y') : ℕ)| := by
+      (E 0 : ℤ) ≤ 2 * |((w + offset E (ins y) : ℕ) : ℤ) - (w + offset E (ins y') : ℕ)| := by
     have := le_two_mul_abs_lift_sub hE (hinj.ne hne)
     push_cast
     rwa [add_sub_add_left_eq_sub]
   have h₂ (y y' : Fin m → Bool) (hne : y ≠ y') : (E 0 : ℤ) ≤
-      4 * |((w + shift E (ins y) : ℕ) : ℤ) + F - (w + shift E (ins y') : ℕ)| := by
+      4 * |((w + offset E (ins y) : ℕ) : ℤ) + F - (w + offset E (ins y') : ℕ)| := by
     rcases hj with h | h
     · have h₃ := h₁ y y' hne
-      have h₄ : |((w + shift E (ins y) : ℕ) : ℤ) - (w + shift E (ins y') : ℕ)| ≤
-          |((w + shift E (ins y) : ℕ) : ℤ) + F - (w + shift E (ins y') : ℕ)| + F := by
-        generalize ((w + shift E (ins y) : ℕ) : ℤ) = u
-        generalize ((w + shift E (ins y') : ℕ) : ℤ) = v
+      have h₄ : |((w + offset E (ins y) : ℕ) : ℤ) - (w + offset E (ins y') : ℕ)| ≤
+          |((w + offset E (ins y) : ℕ) : ℤ) + F - (w + offset E (ins y') : ℕ)| + F := by
+        generalize ((w + offset E (ins y) : ℕ) : ℤ) = u
+        generalize ((w + offset E (ins y') : ℕ) : ℤ) = v
         have h₅ := abs_sub (u + F - v) F
         rwa [abs_of_nonneg (Int.natCast_nonneg F), show u + F - v - F = u - v by ring] at h₅
       have h₅ : (4 * F : ℤ) ≤ E 0 := by exact_mod_cast h
@@ -279,12 +279,12 @@ theorem real_few_fibre_pairs_le (K : ℕ → ℝ≥0) (n w : ℕ) {F : ℕ} (hm 
       have h₃ := le_two_mul_abs_lift_sub hE hne'
       rw [lift_toggle (hins y)] at h₃
       push_cast at h₃ ⊢
-      rw [h, show (w : ℤ) + shift E (ins y) + E j - (w + shift E (ins y')) =
-        shift E (ins y) + E j - shift E (ins y') by ring]
-      have := abs_nonneg ((shift E (ins y) : ℤ) + E j - shift E (ins y'))
+      rw [h, show (w : ℤ) + offset E (ins y) + E j - (w + offset E (ins y')) =
+        offset E (ins y) + E j - offset E (ins y') by ring]
+      have := abs_nonneg ((offset E (ins y) : ℤ) + E j - offset E (ins y'))
       linarith
   have h := real_few_pairs_le (R := R) (d := F) K n
-    (x := fun y : Fin m → Bool ↦ w + shift E (ins y))
+    (x := fun y : Fin m → Bool ↦ w + offset E (ins y))
     (fun y y' hne ↦ by linarith [h₁ y y' hne]) fun y y' hne ↦ by linarith [h₂ y y' hne]
   have he : (lineLaw K).real (Rich R n 0) ^ 2 / 4 * (Fintype.card (Fin m → Bool) : ℕ) =
       (lineLaw K).real (Rich R n 0) ^ 2 / 8 * 2 ^ (m + 1) := by
@@ -295,8 +295,8 @@ theorem real_few_fibre_pairs_le (K : ℕ → ℝ≥0) (n w : ℕ) {F : ℕ} (hm 
   refine (measureReal_mono fun ω hω ↦ ?_).trans h
   have hω : (#(pairs R n (fibre E (m + 1) w) F ω) : ℝ) ≤ _ := hω
   refine le_trans (Nat.cast_le.mpr
-    (card_le_card_of_injOn (fun y ↦ w + shift E (ins y)) (fun y hy ↦ ?_) fun y _ y' _ h ↦ ?_)) hω
+    (card_le_card_of_injOn (fun y ↦ w + offset E (ins y)) (fun y hy ↦ ?_) fun y _ y' _ h ↦ ?_)) hω
   · exact mem_filter.mpr ⟨mem_fibre.mpr ⟨ins y, rfl⟩, (mem_filter.mp hy).2⟩
-  · exact hinj (shift_injective hE (by omega) h)
+  · exact hinj (offset_injective hE (by omega) h)
 
 end StatMech.Excess.Fibres
