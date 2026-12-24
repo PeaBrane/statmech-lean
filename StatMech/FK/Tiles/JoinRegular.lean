@@ -1,7 +1,6 @@
 module
 
-public import StatMech.FK.Tiles.Reflected
-public import StatMech.FK.Tiles.Cut
+public import StatMech.FK.Tiles.Apart
 
 /-!
 # Two regular diagrams joined along a cut
@@ -27,133 +26,6 @@ def Agree (r : ℕ) (D : Diagram M) (axis : Bool) (k : ZMod M) (D' : Diagram M) 
     ∀ f g, OnCut axis k g → Near (4 * r + 1) g.1 f.1 → D.string f = D'.string f
 
 variable {axis : Bool} {k : ZMod M} {r : ℕ} {D A B : Diagram M}
-
-/-! ### Tiles far from the cut -/
-
-theorem half_move_iff (t : Tile M) (a b : ℤ) : Half axis k (move t a b) ↔
-    Half axis k (if axis then move t 0 b else move t a 0) := by
-  cases axis <;> simp [Half, move]
-
-private theorem half_line {R : ℕ} {t : Tile M} {p q : ℤ}
-    (hpq : (p = 1 ∨ p = -1) ∧ q = 0 ∨ p = 0 ∧ (q = 1 ∨ q = -1))
-    (h : ∀ g : Flag M, OnCut axis k g → ¬Near R g.1 t) : ∀ n : ℕ, n ≤ R →
-      (Half axis k (move t (n * p) (n * q)) ↔ Half axis k t) := by
-  intro n
-  induction n with
-  | zero => intro _; simp [move]
-  | succ n ih =>
-    intro hn
-    rw [← ih (by omega)]
-    by_contra hc
-    obtain ⟨d, hd⟩ : ∃ d, dir d = (p, q) := by
-      rcases hpq with ⟨rfl | rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩
-      exacts [⟨0, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩, ⟨3, rfl⟩]
-    refine h (move t (n * p) (n * q), d) (fun hc' ↦ hc ?_) ⟨-(n * p), -(n * q), ?_, ?_, ?_⟩
-    · rw [hc']
-      simp only [opp, hd]
-      refine iff_of_eq (congrArg _ (Prod.ext ?_ ?_)) <;> simp only [move] <;> push_cast <;> ring
-    · rcases hpq with ⟨rfl | rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ <;> rw [abs_le] <;> omega
-    · rcases hpq with ⟨rfl | rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ <;> rw [abs_le] <;> omega
-    · refine Prod.ext ?_ ?_ <;> simp only [move] <;> push_cast <;> ring
-
-/-- All tiles near a tile which is far from the cut are in the same half. -/
-theorem half_iff_of_near {R : ℕ} {t u : Tile M} (h : ∀ g : Flag M, OnCut axis k g → ¬Near R g.1 t)
-    (hu : Near R t u) : Half axis k u ↔ Half axis k t := by
-  obtain ⟨a, b, ha, hb, rfl⟩ := hu
-  rw [half_move_iff]
-  have key : ∀ (c p q : ℤ), |c| ≤ R → ((p = 1 ∨ p = -1) ∧ q = 0 ∨ p = 0 ∧ (q = 1 ∨ q = -1)) →
-      (Half axis k (move t (c * p) (c * q)) ↔ Half axis k t) := fun c p q hc hpq ↦ by
-    obtain ⟨n, rfl | rfl⟩ := c.eq_nat_or_neg
-    · exact half_line hpq h n (by rw [abs_le] at hc; omega)
-    · have := half_line (p := -p) (q := -q) (by omega) h n (by rw [abs_le] at hc; omega)
-      rwa [mul_neg, mul_neg, ← neg_mul, ← neg_mul] at this
-  cases axis
-  · simpa using key a 1 0 ha (by omega)
-  · simpa using key b 0 1 hb (by omega)
-
-/-- What a cut needs: nothing is close to it, and no string runs along it. -/
-structure Apart (r : ℕ) (D : Diagram M) (axis : Bool) (k : ZMod M) : Prop where
-  string : ∀ f, OnCut axis k f → D.string f = 0
-  flag : ∀ f g, OnCut axis k g → Near (4 * r + 1) g.1 f.1 → D.wall f = false ∧ D.source f = none
-  point : ∀ v g, OnCut axis k g → Near (4 * r) g.1 v → ¬D.Point v
-
-theorem Clear.apart (h : D.Clear r axis k) : D.Apart r axis k where
-  string := h.string
-  flag := h.flag
-  point v g hg hn := h.point v g hg (by
-    obtain ⟨a, b, ha, hb, e⟩ := hn
-    push_cast at ha hb
-    exact ⟨a, b, by push_cast; omega, by push_cast; omega, e⟩)
-
-theorem Clear.apart_reflect [NeZero M] (hD : D.Regular r) (h : D.Clear r axis k) :
-    (D.reflect axis k).Apart r axis k where
-  string f hf := h.string _ ((onCut_mirror hD.even).2 hf)
-  flag f g hg hn := by
-    obtain ⟨h₁, h₂⟩ := h.flag (mirror axis k f) _ ((onCut_mirror hD.even).2 hg) (by
-      rw [mirror_eq, mirror_eq]; exact near_mirrorTile axis k hn)
-    exact ⟨h₁, by simp only [Diagram.reflect, h₂, Option.map_none]⟩
-  point v g hg hn hv := by
-    rw [point_reflect axis k hD.string_opp hD.wall_opp hD.source_opp] at hv
-    refine h.point _ _ ((onCut_mirror hD.even).2 hg) ?_ hv
-    obtain ⟨a, b, ha, hb, e⟩ := hn
-    push_cast at ha hb
-    rw [abs_le] at ha hb
-    rw [mirror_eq, e]
-    cases axis
-    · refine ⟨1 - a, b, ?_, ?_, Prod.ext ?_ rfl⟩
-      · push_cast; rw [abs_le]; omega
-      · push_cast; rw [abs_le]; omega
-      · simp [mirrorTile, mirrorCorner, move]; ring
-    · refine ⟨a, 1 - b, ?_, ?_, Prod.ext rfl ?_⟩
-      · push_cast; rw [abs_le]; omega
-      · push_cast; rw [abs_le]; omega
-      · simp [mirrorTile, mirrorCorner, move]; ring
-
-/-! ### Corners on the cut -/
-
-/-- The side at a corner which is on the cut if the corner is. -/
-def cutSide (axis : Bool) (v : Tile M) : Flag M := sideAt v (if axis then 0 else 3)
-
-theorem half_sideAt {v : Tile M} (h : ¬OnCut axis k (cutSide axis v)) (a : Fin 4) :
-    Half axis k (sideAt v a).1 ↔ Half axis k v := by
-  rw [OnCut, not_not] at h
-  obtain ⟨x, y⟩ := v
-  cases axis <;> simp [Half, cutSide, sideAt, opp, move, dir] at h ⊢ <;> fin_cases a <;> simp [h]
-
-theorem mirror_of_onCut [NeZero M] (heven : Even M) {f : Flag M} (h : OnCut axis k f) :
-    mirror axis k f = opp f := by
-  by_cases h₁ : Half axis k f.1
-  · exact mirror_eq_opp heven h₁ fun h₂ ↦ h (iff_of_true h₁ h₂)
-  · have h₂ : Half axis k (opp f).1 := by
-      by_contra h₂
-      exact h (iff_of_false h₁ h₂)
-    have := mirror_eq_opp heven h₂ (by rwa [opp_opp])
-    rw [mirror_opp] at this
-    rw [← opp_opp (mirror axis k f), this, opp_opp]
-
-theorem mirrorCorner_of_onCut [NeZero M] (heven : Even M) {v : Tile M}
-    (h : OnCut axis k (cutSide axis v)) : mirrorCorner axis k v = v := by
-  have h := mirror_of_onCut heven h
-  obtain ⟨x, y⟩ := v
-  cases axis
-  · have : 2 * k - 1 - (x - 1) = x - 1 + 1 := by
-      simpa [mirror, cutSide, sideAt, opp, move, dir] using congrArg (·.1.1) h
-    exact Prod.ext (by simp only [mirrorCorner]; simp; linear_combination this) rfl
-  · have : 2 * k - 1 - (y - 1) = y - 1 + 1 := by
-      simpa [mirror, cutSide, sideAt, opp, move, dir] using congrArg (·.1.2) h
-    exact Prod.ext rfl (by simp only [mirrorCorner]; simp; linear_combination this)
-
-theorem near_sideAt {R : ℕ} (hR : 1 ≤ R) (v : Tile M) (a : Fin 4) : Near R v (sideAt v a).1 := by
-  obtain ⟨x, y⟩ := v
-  have h : ∀ c ∈ ({0, -1} : Finset ℤ), |c| ≤ (R : ℤ) := by
-    intro c hc
-    rw [mem_insert, mem_singleton] at hc
-    rw [abs_le]; omega
-  fin_cases a
-  · exact ⟨0, -1, h _ (by simp), h _ (by simp), by simp [sideAt, move, sub_eq_add_neg]⟩
-  · exact ⟨0, 0, h _ (by simp), h _ (by simp), by simp [sideAt, move]⟩
-  · exact ⟨-1, 0, h _ (by simp), h _ (by simp), by simp [sideAt, move, sub_eq_add_neg]⟩
-  · exact ⟨-1, -1, h _ (by simp), h _ (by simp), by simp [sideAt, move, sub_eq_add_neg]⟩
 
 /-! ### Joined diagrams -/
 
@@ -190,11 +62,8 @@ theorem regular_of_halves [NeZero M] {E : Diagram M} (hA : A.Regular r) (hB : B.
       simp at hf
   have hr := hA.pos
   have self : ∀ {R : ℕ} (t : Tile M), Near R t t := fun t ↦ ⟨0, 0, by simp, by simp, by simp [move]⟩
-  have line : ∀ (f : Flag M) (x : ℤ), |x| ≤ 4 * r + 1 → Near (4 * r + 1) f.1 (along f x).1 := by
-    intro f x hx
-    refine ⟨_, _, ?_, ?_, rfl⟩ <;> push_cast <;> rw [abs_le] at hx ⊢ <;>
-      rcases dir_cases (f.2 + 1) with ⟨-, e⟩ | ⟨-, e⟩ | ⟨-, e⟩ | ⟨-, e⟩ <;> rw [e] <;>
-      simp only <;> omega
+  have line : ∀ (f : Flag M) (x : ℤ), |x| ≤ 4 * r + 1 → Near (4 * r + 1) f.1 (along f x).1 :=
+    fun f x hx ↦ near_along f (by push_cast; exact hx)
   have nopp : ∀ (f : Flag M) (x : ℤ), |x| ≤ 4 * r → Near (4 * r + 1) f.1 (opp (along f x)).1 := by
     intro f x hx
     refine ⟨x * (dir (f.2 + 1)).1 + (dir f.2).1, x * (dir (f.2 + 1)).2 + (dir f.2).2, ?_, ?_, ?_⟩
@@ -392,12 +261,24 @@ private theorem charge_eq_zero [NeZero M] {E : Diagram M} (heven : Even M) {v : 
   rw [charge, Fin.sum_univ_four]
   cases axis <;> simp [flipDir] at h₀ h₁ h₂ h₃ <;> linarith
 
-/-- **A reflection keeps a diagram regular.** In particular the strings at a reflected mark are
-complete too. The two halves may come from two terms which agree near the cut. -/
-theorem regular_join_reflect [NeZero M] {D' : Diagram M} (hD : D.Regular r)
+theorem same_join_left (A B : Diagram M) (f : Flag M) (h : Half axis k f.1) :
+    (join axis k A B).Same A f :=
+  have e := join_of_half h
+  ⟨e.1, e.2.1, e.2.2.1, e.2.2.2.1, e.2.2.2.2⟩
+
+theorem same_join_right (A B : Diagram M) (f : Flag M) (h : ¬Half axis k f.1) :
+    (join axis k A B).Same B f :=
+  have e := join_of_not_half h
+  ⟨e.1, e.2.1, e.2.2.1, e.2.2.2.1, e.2.2.2.2⟩
+
+/-- A reflection gives two regular diagrams, without charges on the cut. -/
+theorem join_reflect_aux [NeZero M] {D' : Diagram M} (hD : D.Regular r)
     (hD' : D'.Regular r) (hk : D.Clear r axis k) (hk' : D'.Clear r axis k)
-    (h : D.Agree r axis k D') : (join axis k D (D'.reflect axis k)).Regular r ∧
-      (join axis k (D'.reflect axis k) D).Regular r := by
+    (h : D.Agree r axis k D') :
+    ((join axis k D (D'.reflect axis k)).Regular r ∧ ∀ v, OnCut axis k (cutSide axis v) →
+      (join axis k D (D'.reflect axis k)).charge v = 0) ∧
+    (join axis k (D'.reflect axis k) D).Regular r ∧ ∀ v, OnCut axis k (cutSide axis v) →
+      (join axis k (D'.reflect axis k) D).charge v = 0 := by
   have heven := hD.even
   have hm : ∀ f, Half axis k (mirror axis k f).1 ↔ ¬Half axis k f.1 := fun f ↦ by
     rw [mirror_eq]; exact half_mirrorTile heven ..
@@ -434,10 +315,6 @@ theorem regular_join_reflect [NeZero M] {D' : Diagram M} (hD : D.Regular r)
     hR.string_opp
   have oncut : ∀ f, OnCut axis k f → D.string f = 0 ∧ (D'.reflect axis k).string f = 0 :=
     fun f hf ↦ ⟨hk.string f hf, kR.string f hf⟩
-  have same₁ : ∀ {A B : Diagram M} (f : Flag M), Half axis k f.1 → (join axis k A B).Same A f :=
-    fun f hf ↦ have e := join_of_half hf; ⟨e.1, e.2.1, e.2.2.1, e.2.2.2.1, e.2.2.2.2⟩
-  have same₂ : ∀ {A B : Diagram M} (f : Flag M), ¬Half axis k f.1 → (join axis k A B).Same B f :=
-    fun f hf ↦ have e := join_of_not_half hf; ⟨e.1, e.2.1, e.2.2.1, e.2.2.2.1, e.2.2.2.2⟩
   have hopp : ∀ {A B : Diagram M}, (∀ f, A.string (opp f) = -A.string f) →
       (∀ f, B.string (opp f) = -B.string f) →
       (∀ f, OnCut axis k f → A.string f = 0 ∧ B.string f = 0) →
@@ -448,25 +325,36 @@ theorem regular_join_reflect [NeZero M] {D' : Diagram M} (hD : D.Regular r)
       simp only [join, (o _ hf).1, (o _ hf).2, (o _ hf').1, (o _ hf').2, ite_self, neg_zero]
     · rw [OnCut, not_not] at hf
       by_cases h' : Half axis k f.1
-      · rw [(same₁ f h').string, (same₁ _ (hf.1 h')).string, oA]
-      · rw [(same₂ f h').string, (same₂ _ fun h ↦ h' (hf.2 h)).string, oB]
+      · rw [(same_join_left _ _ f h').string, (same_join_left _ _ _ (hf.1 h')).string, oA]
+      · rw [(same_join_right _ _ f h').string, (same_join_right _ _ _ fun h ↦ h' (hf.2 h)).string, oB]
   constructor
-  · refine regular_of_halves hD hR hk.apart kR same₁ same₂ fun v hv ↦
+  · refine (fun c ↦ ⟨regular_of_halves hD hR hk.apart kR (same_join_left _ _)
+      (same_join_right _ _) c, c⟩) fun v hv ↦
       charge_eq_zero heven hv (fun a ↦ ?_) (hopp ho ho' oncut)
     obtain ⟨n₁, n₂⟩ := near v hv a
     by_cases h' : Half axis k (sideAt v a).1
-    · rw [(same₁ _ h').string, (same₂ _ fun h ↦ (hm _).1 h h').string]
+    · rw [(same_join_left _ _ _ h').string, (same_join_right _ _ _ fun h ↦ (hm _).1 h h').string]
       simp only [Diagram.reflect, mirror_mirror, n₁]
-    · rw [(same₂ _ h').string, (same₁ _ ((hm _).2 h')).string]
+    · rw [(same_join_right _ _ _ h').string, (same_join_left _ _ _ ((hm _).2 h')).string]
       simp only [Diagram.reflect, n₂]
-  · refine regular_of_halves hR hD kR hk.apart same₁ same₂ fun v hv ↦
+  · refine (fun c ↦ ⟨regular_of_halves hR hD kR hk.apart (same_join_left _ _)
+      (same_join_right _ _) c, c⟩) fun v hv ↦
       charge_eq_zero heven hv (fun a ↦ ?_) (hopp ho' ho fun f hf ↦ (oncut f hf).symm)
     obtain ⟨n₁, n₂⟩ := near v hv a
     by_cases h' : Half axis k (sideAt v a).1
-    · rw [(same₁ _ h').string, (same₂ _ fun h ↦ (hm _).1 h h').string]
+    · rw [(same_join_left _ _ _ h').string, (same_join_right _ _ _ fun h ↦ (hm _).1 h h').string]
       simp only [Diagram.reflect, n₂]
-    · rw [(same₂ _ h').string, (same₁ _ ((hm _).2 h')).string]
+    · rw [(same_join_right _ _ _ h').string, (same_join_left _ _ _ ((hm _).2 h')).string]
       simp only [Diagram.reflect, mirror_mirror, n₁]
+
+/-- **A reflection keeps a diagram regular.** In particular the strings at a reflected mark are
+complete too. The two halves may come from two terms which agree near the cut. -/
+theorem regular_join_reflect [NeZero M] {D' : Diagram M} (hD : D.Regular r)
+    (hD' : D'.Regular r) (hk : D.Clear r axis k) (hk' : D'.Clear r axis k)
+    (h : D.Agree r axis k D') : (join axis k D (D'.reflect axis k)).Regular r ∧
+      (join axis k (D'.reflect axis k) D).Regular r := by
+  have key := join_reflect_aux hD hD' hk hk' h
+  exact ⟨key.1.1, key.2.1⟩
 
 end Diagram
 end StatMech.Tiles
