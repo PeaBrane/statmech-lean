@@ -424,13 +424,13 @@ Theorem 1.2 and Corollary 1.3 of the paper, on regular sequences $2^jJ_{2^j}$, a
 Consider percolation on $\mathbb Z^k\times\mathbb N$ with nearest-neighbour edges, $k\ge1$, and call the last coordinate the
 height. The law of the open edges is invariant under horizontal translations. Nothing is assumed about how it depends on the
 height. If there is $\delta>0$ such that every edge is open with conditional probability at least $\delta$ given all other
-edges, then there is almost surely [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L149). No assumption is made about closing edges.
+edges, then there is almost surely [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L156). No assumption is made about closing edges.
 
 - **Weaker condition.** It is enough that every edge can be open whatever happens elsewhere, and that this holds
-  [uniformly for the horizontal edges at infinitely many heights](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L135).
+  [uniformly for the horizontal edges at infinitely many heights](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L142).
 - **Independent edges.** Let the edge $e$ be open with probability $p_e>0$, where $p$ is invariant under horizontal
   translations. If $p_e\ge\delta>0$ for the horizontal edges at infinitely many heights, then there is
-  [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L164).
+  [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L171).
 - **Full space.** On $\mathbb Z^k\times\mathbb Z$ the [same holds](../StatMech/Percolation/HalfSpace/TwoSided.lean#L126) if these heights are unbounded above and below,
   for example in [layered media](../StatMech/Percolation/HalfSpace/TwoSided.lean#L156).
 - **Colours.** Colour the sites at random, with a law that is invariant under horizontal translations. If every site has the
@@ -472,9 +472,10 @@ This is Theorem 1 of [Pei, Uniqueness of the infinite cluster without invariance
 direction](https://doi.org/10.5281/zenodo.25604335), under the condition on single edges or sites stated there, and part (i) of its
 Theorem 3 with a uniform lower bound for all colours. The item on other graphs is the nearest-neighbour case of its Theorem 8. Part (ii)
 of Theorem 3, on dual clusters, and the example in Theorem 2 are not formalized. With invariance in all
-directions the theorem is due to [Burton and Keane](https://doi.org/10.1007/BF01217735). For edges it can also be derived from
-[Hutchcroft and Pan](https://arxiv.org/abs/2409.12283) and a count at many heights by
-[Gunaratnam, Panagiotis, Panis and Severo](https://arxiv.org/abs/2501.05353).
+directions the theorem is due to [Burton and Keane](https://doi.org/10.1007/BF01217735). For edges the
+theorem here can also be derived from [Hutchcroft and Pan, Theorem 3.1](https://arxiv.org/abs/2409.12283) with an argument of
+[Gunaratnam, Panagiotis, Panis and Severo, proof of Lemma 3.7](https://arxiv.org/abs/2501.05353), who count branching boxes at many
+heights.
 
 ## Minimal cuts and spanning trees of the integer lattice
 

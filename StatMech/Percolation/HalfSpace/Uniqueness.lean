@@ -14,6 +14,13 @@ elsewhere, uniformly for the horizontal edges at infinitely many heights. Then t
 surely at most one infinite cluster. The usual proof counts trifurcation points in large boxes and
 uses translations in all directions. Here the pieces of clusters near the bottom are followed up to
 each of many heights, where they form trifurcation sets again.
+
+For edges the theorem can also be derived from T. Hutchcroft and M. Pan, *Percolation at the
+uniqueness threshold via subgroup relativization*, arXiv:2409.12283, Theorem 3.1, with an argument
+of T. S. Gunaratnam, C. Panagiotis, R. Panis and F. Severo, *The supercritical phase of the φ⁴ model
+is well behaved*, arXiv:2501.05353v2, proof of Lemma 3.7, which counts branching boxes at many
+heights. The proof here follows Y. R. Pei, *Uniqueness of the infinite cluster without invariance in
+one direction*, <https://doi.org/10.5281/zenodo.25604335>.
 -/
 
 @[expose] public section
