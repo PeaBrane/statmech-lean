@@ -450,6 +450,65 @@ This is Lemma 2.5 of [Pei, Percolation on the integers with regular couplings at
 two](https://doi.org/10.5281/zenodo.25595369). The inequality is due to
 [McDiarmid](https://doi.org/10.1017/CBO9781107359949.008).
 
+## Continuity for a heavy tail on few distances
+
+Let $J_n\ge0$ with $\sum_nJ_n<\infty$, and let $\theta(\beta)$, $\beta_c$ and $\Phi(N)=\sum_{n\ge1}\min(n,N)J_n$ be as in the section on
+couplings at the powers of two. Let $D_0<D_1<\cdots$ be integers and $J_{D_i}=e^{-g(i)}$ for all large $i$, where $g$ is
+nondecreasing. Suppose that [for some $c,A>0$ and all large $i$](../StatMech/Percolation/SparseTail/Parameters.lean#L35)
+
+- $D_{i+1}\ge i^4D_i$,
+- $c\sqrt i\le g(i)\le Ai$ and $g(i+1)\le g(i)+A$,
+- $\Phi(N)\le i^Ae^{-g(i)}N$ for some integer $N$ with $iD_i\le N\le D_{i+1}/4$.
+
+Then [$\theta(\beta_c)=0$](../StatMech/Percolation/SparseTail/Main.lean#L202), and $\theta$ is
+[continuous at $\beta_c$](../StatMech/Percolation/SparseTail/Main.lean#L215). Also
+[$\beta_c>0$, and percolation occurs at some $\beta$](../StatMech/Percolation/SparseTail/Main.lean#L188). Except through $\Phi$, nothing is assumed about the
+couplings at other distances.
+
+- **Percolation below.** If $\theta(\beta)>0$, then [$\theta(\beta')>0$ for some $\beta'<\beta$](../StatMech/Percolation/SparseTail/Main.lean#L55).
+- **Example.** Let $J_n=2^{-i}$ if $n=2^{2^i}$ with $i\ge0$, and $J_n=0$ for all other $n$. Then
+  [$\beta_c>0$, percolation occurs at some $\beta$, and $\theta(\beta_c)=0$](../StatMech/Percolation/SparseTail/Main.lean#L381). The results above do not
+  apply: $n^2J_n$ [does not tend to infinity](../StatMech/Percolation/SparseTail/Main.lean#L373), and $J_{2^j}=0$
+  [for infinitely many $j$](../StatMech/Percolation/SparseTail/Main.lean#L357).
+
+The proof uses four statements. A point $x$ is rich if its cluster inside $[x-R,x+R]$ has at least $n$ points.
+
+- **Renormalization.** Take an interval with a finite list of marked points, each with an event that depends on the pairs inside the
+  interval. The marked points may be very few compared with the length. Suppose that, with high probability, one cluster contains
+  almost all marked points whose event occurs, and that in two copies of the interval a positive proportion of the events occur in
+  both. If the number of marked points times the coupling at $D_{j+t}$ is at least $Ge^{-At}$ for all $t\ge0$, with $G$ large, then
+  [there is an infinite cluster](../StatMech/Percolation/SparseTail/Renormalization.lean#L424).
+- **One cluster in a cube.** Map $\{0,1\}^k\times\{0,1\}^m$ to $\{1,\dots,N\}$ by $(u,z)\mapsto y+1+\sum_iu_iF_i+\sum_jz_jE_j$. If there are
+  few defective points and few split pairs on average, then for some $y$
+  [one cluster contains almost all rich points of the cube](../StatMech/Percolation/SparseTail/Cube.lean#L296) with high probability.
+- **Split pairs.** Call $x,x+d$ a split pair if both points are rich and lie in clusters with at least $M$ points, and are not joined
+  inside $\{1,\dots,N\}$. Let $Q$ be a set of points $x$ for which $x$ and $x+d$ have distance at least $W$ from the ends, and let
+  $p$ be the probability that a pair of length $d$ is open. If $pM\ge1$, then the
+  [mean number of $x\in Q$ with a split pair](../StatMech/Percolation/SparseTail/SplitPairs.lean#L91) is at most $11N/\sqrt{pM}+4|Q|M\,\Phi(W)/W$.
+- **Choice of the scale.** Let $m(r)$ be a certain integer of order $\log\log r$. For every $\kappa>0$ there are arbitrarily large $r$
+  such that the size of the cluster of $0$ lies between $r^{-A-1}e^{g(r-m(r))}$ and $r^8e^{g(r)}$
+  [with probability at most $\kappa/(\sqrt r\,m(r))$](../StatMech/Percolation/SparseTail/Scales.lean#L330).
+
+```lean
+import StatMech.Percolation.SparseTail.Main
+
+#check StatMech.Excess.SparseTail
+#check StatMech.Excess.theta_critical_eq_zero_of_sparseTail
+#check StatMech.Excess.continuousAt_theta_critical_of_sparseTail
+#check StatMech.Excess.critical_pos_of_sparseTail
+#check StatMech.Excess.exists_lt_theta_pos_of_sparseTail
+#check StatMech.Excess.theta_critical_doublePowers
+#check StatMech.Excess.Marks.theta_pos
+#check StatMech.Excess.SparseCube.exists_position
+#check StatMech.Excess.SplitPairs.sum_split_le
+#check StatMech.Excess.TailScales.frequently_scale
+```
+
+This is Theorem 1.3 of [Pei, Continuity for one-dimensional percolation with irregular couplings heavier than the inverse
+square](https://doi.org/10.5281/zenodo.25610510). The first two statements correspond to Lemma 7.3 and Proposition 7.4 there. The
+bound for the pairs is proved with [the bound for two large clusters](../StatMech/Percolation/PowersOfTwo/TwoClusters.lean#L260). Theorems 1.1 and
+1.2 of the paper are not formalized.
+
 ## One infinite cluster without invariance in one direction
 
 Consider percolation on $\mathbb Z^k\times\mathbb N$ with nearest-neighbour edges, $k\ge1$, and call the last coordinate the

@@ -18,3 +18,4 @@ public import StatMech.Percolation.PowersOfTwo.Renormalization
 public import StatMech.Percolation.PowersOfTwo.TwoClusters
 public import StatMech.Percolation.SiteBond
 public import StatMech.Percolation.SparseTail.CubeSites
+public import StatMech.Percolation.SparseTail.Main
