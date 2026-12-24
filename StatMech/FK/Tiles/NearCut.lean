@@ -7,7 +7,7 @@ public import StatMech.FK.Tiles.Cut
 # Tiles and corners near a cut
 
 * `Diagram.half_iff_of_near`: all tiles near a tile far from the cut are in the same half.
-* `Diagram.Apart`: a diagram with no data near the cut, apart from strings which cross it.
+* `Diagram.WeakClear`: a diagram with no data near the cut, apart from strings which cross it.
 * `Diagram.mirrorCorner_of_onCut`: the corners on the cut are their own mirror images.
 -/
 @[expose] public section
@@ -65,12 +65,12 @@ theorem half_iff_of_near {R : ℕ} {t u : Tile M} (h : ∀ g : Flag M, OnCut axi
   · simpa using key b 0 1 hb (by omega)
 
 /-- What a cut needs: nothing is close to it, and no string runs along it. -/
-structure Apart (r : ℕ) (D : Diagram M) (axis : Bool) (k : ZMod M) : Prop where
+structure WeakClear (r : ℕ) (D : Diagram M) (axis : Bool) (k : ZMod M) : Prop where
   string : ∀ f, OnCut axis k f → D.string f = 0
   flag : ∀ f g, OnCut axis k g → Near (4 * r + 1) g.1 f.1 → D.wall f = false ∧ D.source f = none
   point : ∀ v g, OnCut axis k g → Near (4 * r) g.1 v → ¬D.Point v
 
-theorem Clear.apart (h : D.Clear r axis k) : D.Apart r axis k where
+theorem Clear.weak (h : D.Clear r axis k) : D.WeakClear r axis k where
   string := h.string
   flag := h.flag
   point v g hg hn := h.point v g hg (by
@@ -78,8 +78,8 @@ theorem Clear.apart (h : D.Clear r axis k) : D.Apart r axis k where
     push_cast at ha hb
     exact ⟨a, b, by push_cast; omega, by push_cast; omega, e⟩)
 
-theorem Clear.apart_reflect [NeZero M] (hD : D.Regular r) (h : D.Clear r axis k) :
-    (D.reflect axis k).Apart r axis k where
+theorem Clear.weak_reflect [NeZero M] (hD : D.Regular r) (h : D.Clear r axis k) :
+    (D.reflect axis k).WeakClear r axis k where
   string f hf := h.string _ ((onCut_mirror hD.even).2 hf)
   flag f g hg hn := by
     obtain ⟨h₁, h₂⟩ := h.flag (mirror axis k f) _ ((onCut_mirror hD.even).2 hg) (by
@@ -158,7 +158,7 @@ theorem near_along (f : Flag M) {R : ℕ} {x : ℤ} (hx : |x| ≤ R) : Near R f.
     simp only <;> omega
 
 /-- No charge is on the cut. -/
-theorem Apart.charge_eq_zero (h : D.Apart r axis k) (hr : 0 < r) {v : Tile M}
+theorem WeakClear.charge_eq_zero (h : D.WeakClear r axis k) (hr : 0 < r) {v : Tile M}
     (hv : OnCut axis k (cutSide axis v)) : D.charge v = 0 := by
   by_contra hc
   have hn : ∀ a, Near 1 (cutSide axis v).1 (sideAt v a).1 := by

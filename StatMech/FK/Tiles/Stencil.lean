@@ -7,12 +7,13 @@ public import StatMech.FK.Tiles.Paths
 /-!
 # The power saving for mixed differences
 
-* `Diagram.stencil_le`: a mixed difference of two primitives is at most `n ^ (-2 - c₀ / 4)` times its
-  normalisation. This is Theorem 1 of [10.5281/zenodo.25583534](https://doi.org/10.5281/zenodo.25583534)
-  for tile diagrams on a torus.
+* `Diagram.stencil_le`: a mixed difference of two primitives is at most `n ^ (-2 - c₀ / 4)` times
+  its normalisation. This is Corollary 2 of
+  [10.5281/zenodo.25583534](https://doi.org/10.5281/zenodo.25583534), for tile diagrams on a torus.
 
-The hypotheses `Inputs` are results of the preprint *Square-lattice FK interfaces and nested loops for
-`1 ≤ q < 4`*. They are assumed and not proved. Nothing here proves the loop theorem of the preprint.
+The hypotheses `Inputs` are results of the preprint *Square-lattice FK interfaces and nested loops
+for `1 ≤ q < 4`*. They are assumed and not proved. Nothing here proves the loop theorem of the
+preprint.
 -/
 @[expose] public section
 noncomputable section

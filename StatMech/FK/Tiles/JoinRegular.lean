@@ -1,6 +1,6 @@
 module
 
-public import StatMech.FK.Tiles.Apart
+public import StatMech.FK.Tiles.NearCut
 
 /-!
 # Two regular diagrams joined along a cut
@@ -20,8 +20,9 @@ variable {M : ℕ}
 
 namespace Diagram
 
+variable (r : ℕ) (D : Diagram M) in
 /-- Two diagrams have the same walls, and the same strings near the cut. -/
-def Agree (r : ℕ) (D : Diagram M) (axis : Bool) (k : ZMod M) (D' : Diagram M) : Prop :=
+def Agree (axis : Bool) (k : ZMod M) (D' : Diagram M) : Prop :=
   D.wall = D'.wall ∧ D.base = D'.base ∧ D.high = D'.high ∧
     ∀ f g, OnCut axis k g → Near (4 * r + 1) g.1 f.1 → D.string f = D'.string f
 
@@ -39,12 +40,12 @@ structure Same (E A : Diagram M) (f : Flag M) : Prop where
 
 /-- A diagram which coincides in each half with a regular one that has nothing near the cut. -/
 theorem regular_of_halves [NeZero M] {E : Diagram M} (hA : A.Regular r) (hB : B.Regular r)
-    (kA : A.Apart r axis k) (kB : B.Apart r axis k)
+    (kA : A.WeakClear r axis k) (kB : B.WeakClear r axis k)
     (eA : ∀ f, Half axis k f.1 → E.Same A f) (eB : ∀ f, ¬Half axis k f.1 → E.Same B f)
     (hc : ∀ v, OnCut axis k (cutSide axis v) → E.charge v = 0) : E.Regular r := by
   -- Near a tile which is far from the cut, `E` is one of the two diagrams.
   have loc : ∀ {R : ℕ} {t : Tile M}, (∀ g : Flag M, OnCut axis k g → ¬Near R g.1 t) →
-      ∃ C : Diagram M, C.Regular r ∧ C.Apart r axis k ∧
+      ∃ C : Diagram M, C.Regular r ∧ C.WeakClear r axis k ∧
         ∀ f : Flag M, Near R t f.1 → E.Same C f := by
     intro R t ht
     by_cases h : Half axis k t
@@ -107,7 +108,7 @@ theorem regular_of_halves [NeZero M] {E : Diagram M} (hA : A.Regular r) (hB : B.
         rw [e.wall, e.source, e.string, e'.wall, e'.source, e'.string]
         exact ⟨hB.wall_opp f, hB.source_opp f, hB.string_opp f⟩
   -- A corner with a charge is not on the cut.
-  have corner : ∀ v, E.charge v ≠ 0 → ∃ C : Diagram M, C.Regular r ∧ C.Apart r axis k ∧
+  have corner : ∀ v, E.charge v ≠ 0 → ∃ C : Diagram M, C.Regular r ∧ C.WeakClear r axis k ∧
       C.charge v = E.charge v ∧ (∀ a, E.Same C (sideAt v a)) ∧
       ∀ t : Tile M, (∀ g : Flag M, OnCut axis k g → ¬Near (4 * r + 1) g.1 t) → ∀ a,
         Near (4 * r + 1) t (sideAt v a).1 → ∀ f : Flag M, Near (4 * r + 1) t f.1 → E.Same C f := by
@@ -283,7 +284,7 @@ theorem join_reflect_aux [NeZero M] {D' : Diagram M} (hD : D.Regular r)
   have hm : ∀ f, Half axis k (mirror axis k f).1 ↔ ¬Half axis k f.1 := fun f ↦ by
     rw [mirror_eq]; exact half_mirrorTile heven ..
   have hR := hD'.reflect axis k
-  have kR := hk'.apart_reflect hD'
+  have kR := hk'.weak_reflect hD'
   -- Near the cut the string at a side is that at its mirror image.
   have near : ∀ v, OnCut axis k (cutSide axis v) → ∀ a,
       D.string (sideAt v a) = D'.string (sideAt v a) ∧
@@ -326,9 +327,10 @@ theorem join_reflect_aux [NeZero M] {D' : Diagram M} (hD : D.Regular r)
     · rw [OnCut, not_not] at hf
       by_cases h' : Half axis k f.1
       · rw [(same_join_left _ _ f h').string, (same_join_left _ _ _ (hf.1 h')).string, oA]
-      · rw [(same_join_right _ _ f h').string, (same_join_right _ _ _ fun h ↦ h' (hf.2 h)).string, oB]
+      · rw [(same_join_right _ _ f h').string,
+          (same_join_right _ _ _ fun h ↦ h' (hf.2 h)).string, oB]
   constructor
-  · refine (fun c ↦ ⟨regular_of_halves hD hR hk.apart kR (same_join_left _ _)
+  · refine (fun c ↦ ⟨regular_of_halves hD hR hk.weak kR (same_join_left _ _)
       (same_join_right _ _) c, c⟩) fun v hv ↦
       charge_eq_zero heven hv (fun a ↦ ?_) (hopp ho ho' oncut)
     obtain ⟨n₁, n₂⟩ := near v hv a
@@ -337,7 +339,7 @@ theorem join_reflect_aux [NeZero M] {D' : Diagram M} (hD : D.Regular r)
       simp only [Diagram.reflect, mirror_mirror, n₁]
     · rw [(same_join_right _ _ _ h').string, (same_join_left _ _ _ ((hm _).2 h')).string]
       simp only [Diagram.reflect, n₂]
-  · refine (fun c ↦ ⟨regular_of_halves hR hD kR hk.apart (same_join_left _ _)
+  · refine (fun c ↦ ⟨regular_of_halves hR hD kR hk.weak (same_join_left _ _)
       (same_join_right _ _) c, c⟩) fun v hv ↦
       charge_eq_zero heven hv (fun a ↦ ?_) (hopp ho' ho fun f hf ↦ (oncut f hf).symm)
     obtain ⟨n₁, n₂⟩ := near v hv a

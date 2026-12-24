@@ -7,9 +7,8 @@ public import StatMech.FK.Relabel
 public import StatMech.FK.RimAxis
 public import StatMech.FK.SquareDuality
 public import StatMech.FK.SquareOrthogonal
-public import StatMech.FK.Tiles.Cut
+public import StatMech.FK.Tiles.MixedDifference
 public import StatMech.FK.Tiles.Move
-public import StatMech.FK.Tiles.Stencil
 public import StatMech.FK.Translate
 public import StatMech.Potts.FloodCylinders
 public import StatMech.Potts.RingRatios

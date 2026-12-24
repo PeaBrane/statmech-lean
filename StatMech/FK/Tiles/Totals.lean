@@ -45,7 +45,7 @@ theorem total_eq_add (axis : Bool) (k : ZMod M) (g h : ℝ → ℝ) : D.total la
   ring
 
 /-- The sum over one half depends only on the data of this half. -/
-theorem halfTotal_congr {s : Prop} (hr : 0 < r) (kA : A.Apart r axis k)
+theorem halfTotal_congr {s : Prop} (hr : 0 < r) (kA : A.WeakClear r axis k)
     (e : ∀ f : Flag M, (Half axis k f.1 ↔ s) → E.Same A f)
     (hc : ∀ v, OnCut axis k (cutSide axis v) → E.charge v = 0) :
     E.halfTotal lam axis k g h s = A.halfTotal lam axis k g h s := by
@@ -84,8 +84,8 @@ theorem halfTotal_congr {s : Prop} (hr : 0 < r) (kA : A.Apart r axis k)
     rw [(point v hs).2 hv]
 
 /-- In a mirror image the halves are exchanged and all signs change. -/
-theorem halfTotal_reflect (hD : D.Regular r) (kD : D.Apart r axis k) {s s' : Prop} (hs : s' ↔ ¬s) :
-    (D.reflect axis k).halfTotal lam axis k g h s' =
+theorem halfTotal_reflect (hD : D.Regular r) (kD : D.WeakClear r axis k) {s s' : Prop}
+    (hs : s' ↔ ¬s) : (D.reflect axis k).halfTotal lam axis k g h s' =
       D.halfTotal lam axis k (fun x ↦ g (-x)) (fun x ↦ h (-x)) s := by
   have half : ∀ t : Tile M, Half axis k (mirrorTile axis k t) ↔ ¬Half axis k t :=
     half_mirrorTile hD.even axis k
@@ -93,7 +93,8 @@ theorem halfTotal_reflect (hD : D.Regular r) (kD : D.Apart r axis k) {s s' : Pro
   -- The marks.
   have back : ∀ f : Flag M, mirror axis k (along (along (mirror axis k f) (-1)) 1) = f := fun f ↦ by
     rw [along_add, neg_add_cancel, along_zero, mirror_mirror]
-  have forth : ∀ f : Flag M, along (mirror axis k (mirror axis k (along f 1))) (-1) = f := fun f ↦ by
+  have forth : ∀ f : Flag M, along (mirror axis k (mirror axis k (along f 1))) (-1) = f :=
+    fun f ↦ by
     rw [mirror_mirror, along_add, add_neg_cancel, along_zero]
   have hmark : ∀ f, D.Mark f → (Half axis k (mirror axis k (along f 1)).1 ↔ ¬Half axis k f.1) := by
     intro f hf
@@ -150,7 +151,8 @@ theorem halfTotal_reflect (hD : D.Regular r) (kD : D.Apart r axis k) {s s' : Pro
     exact hv
   · rw [charge_reflect axis k hD.string_opp]
 
-/-- **A reflection** replaces the data of one half by those of the other, with the opposite signs. -/
+/-- **A reflection** replaces the data of one half by those of the other, with the opposite
+signs. -/
 theorem total_join_reflect {D' : Diagram M} (hD : D.Regular r) (hD' : D'.Regular r)
     (hk : D.Clear r axis k) (hk' : D'.Clear r axis k) (h' : D.Agree r axis k D') :
     (join axis k D (D'.reflect axis k)).total lam g h = D.halfTotal lam axis k g h True +
@@ -159,16 +161,16 @@ theorem total_join_reflect {D' : Diagram M} (hD : D.Regular r) (hD' : D'.Regular
         D'.halfTotal lam axis k (fun x ↦ g (-x)) (fun x ↦ h (-x)) False +
           D.halfTotal lam axis k g h False := by
   obtain ⟨⟨-, c₁⟩, -, c₂⟩ := join_reflect_aux hD hD' hk hk' h'
-  have kR := hk'.apart_reflect hD'
+  have kR := hk'.weak_reflect hD'
   constructor
-  · rw [total_eq_add axis k, halfTotal_congr hD.pos hk.apart
+  · rw [total_eq_add axis k, halfTotal_congr hD.pos hk.weak
       (fun f hf ↦ same_join_left _ _ f (hf.2 trivial)) c₁,
       halfTotal_congr hD.pos kR (fun f hf ↦ same_join_right _ _ f hf.1) c₁,
-      halfTotal_reflect hD' hk'.apart (s := True) (by simp)]
+      halfTotal_reflect hD' hk'.weak (s := True) (by simp)]
   · rw [total_eq_add axis k, halfTotal_congr hD.pos kR
       (fun f hf ↦ same_join_left _ _ f (hf.2 trivial)) c₂,
-      halfTotal_congr hD.pos hk.apart (fun f hf ↦ same_join_right _ _ f hf.1) c₂,
-      halfTotal_reflect hD' hk'.apart (s := False) (by simp)]
+      halfTotal_congr hD.pos hk.weak (fun f hf ↦ same_join_right _ _ f hf.1) c₂,
+      halfTotal_reflect hD' hk'.weak (s := False) (by simp)]
 
 /-! ### Kinds of marks and points -/
 

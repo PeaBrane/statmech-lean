@@ -29,9 +29,9 @@ variable (lam : ℝ) (r : ℕ) (D : Diagram M)
 
 /-- A scheme of reflections and extractions, with the total logarithm of the extraction factors and
 the weighted leaves. `Ext N e N₁ N₂` stands for an extraction which replaces `N` by `N₁` and `N₂`
-with the factor `exp e`. At a cut the coefficients of `N`, `A` and `B` have norm at most `1`. If those
-of `N` do, then `A` and `B` can be chosen in this way, since one may multiply `A` by `t` and `B` by
-`1 / t`. -/
+with the factor `exp e`. At a cut the coefficients of `N`, `A` and `B` have norm at most `1`. If
+those of `N` do, then `A` and `B` can be chosen in this way, since one may multiply `A` by `t` and
+`B` by `1 / t`. -/
 inductive Scheme (Ext : Comb M → ℝ → Comb M → Comb M → Prop) :
     Comb M → ℝ → List (ℝ × Comb M) → Prop
   | leaf (N : Comb M) : Scheme Ext N 0 [(1, N)]
@@ -120,8 +120,8 @@ structure Inputs (lam c₀ A δ K : ℝ) (J n r : ℕ) (D₀ : Diagram M) (N : C
       p₂.2.markCount lam w' w = p₂.2.markCount lam w w'
   /-- (I7) A scheme with at least one step extracts almost all copies of both markers. The inputs
   for one leaf are asked for the leaves of this scheme only. At each cut the coefficients of both
-  parts have norm at most `1`. This is only a normalisation, since a factor `t` can be moved from one
-  part to the other. -/
+  parts have norm at most `1`. This is only a normalisation, since a factor `t` can be moved from
+  one part to the other. -/
   scheme : ∃ e L, Scheme r Ext N e L ∧ 1 < L.length ∧ L.length ≤ J ∧
     e ≤ -(2 - c₀ / 2) * log n + K ∧ ∀ q ∈ L, ∀ p ∈ q.2, ∃ cap, p.2.Caps cap ∧
       p.2.LeafInputs lam r A δ K n cap P Q G β

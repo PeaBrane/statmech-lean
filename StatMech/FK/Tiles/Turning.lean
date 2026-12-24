@@ -132,7 +132,8 @@ theorem sum_ang_eq (h : Walk A d b) {p : ℤ × ℤ} (hp : Odd p.2) {i j : ℕ} 
           simp only [Prod.fst_sub, Prod.snd_sub] at q₁ q₂
           exact o ⟨by omega, by omega⟩
       have e₂ : ((if (mid (A (j + 1)) (d (j + 1)) - p).2 = 0 ∧
-          0 < (mid (A (j + 1)) (d (j + 1)) - p).1 ∧ 0 < (mid (A j) (d j) - p).2 then 1 else 0 : ℤ)) =
+          0 < (mid (A (j + 1)) (d (j + 1)) - p).1 ∧
+          0 < (mid (A j) (d j) - p).2 then 1 else 0 : ℤ)) =
             if OnRay p (mid (A (j + 1)) (d (j + 1))) ∧ 0 < (dir (d (j + 1))).2 then 1 else 0 := by
         by_cases o : OnRay p (mid (A (j + 1)) (d (j + 1)))
         · have v := vertical_of_odd (t := A (j + 1)) (d := d (j + 1)) (by rw [o.1]; exact hp)

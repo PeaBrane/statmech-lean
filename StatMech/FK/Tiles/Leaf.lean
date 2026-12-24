@@ -10,8 +10,8 @@ public import StatMech.FK.Tiles.Caps
   `2 / sin lam`, and the marks, tips and distant points have their local factors.
 * `Diagram.norm_value_le_passages`: the same bound without the cost of the marked sides.
 
-This is the bound (5.1) of [10.5281/zenodo.25583534](https://doi.org/10.5281/zenodo.25583534) for one
-leaf of a reflection scheme. Nothing here proves the loop theorem of the preprint.
+This is the bound (5.1) of [10.5281/zenodo.25583534](https://doi.org/10.5281/zenodo.25583534) for
+one leaf of a reflection scheme. Nothing here proves the loop theorem of the preprint.
 -/
 @[expose] public section
 noncomputable section

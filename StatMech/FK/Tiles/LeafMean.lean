@@ -106,7 +106,8 @@ theorem capMean_mul_le (h₀ : 0 < lam) (h₁ : lam ≤ π / 3) (cap : Flag M �
     D.capMean lam cap (fun σ ↦ X σ * F σ) ≤ a ^ θ * b ^ (1 - 2 * θ) * c ^ θ := by
   set E := a ^ θ * b ^ (1 - 2 * θ) * c ^ θ with hE
   have hE₀ : 0 < E := by positivity
-  have key : ∀ σ, X σ * F σ ≤ E * (θ / a * X σ ^ θ⁻¹ + (1 - 2 * θ) / b * F σ + θ / c * F σ ^ 2) := by
+  have key : ∀ σ, X σ * F σ ≤
+      E * (θ / a * X σ ^ θ⁻¹ + (1 - 2 * θ) / b * F σ + θ / c * F σ ^ 2) := by
     intro σ
     obtain h | h := (hF σ).eq_or_lt
     · rw [← h, mul_zero]

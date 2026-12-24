@@ -103,15 +103,15 @@ theorem Uniform.cut (hU : Uniform lam r g h N u u') (hN : N.Perm (A.join axis k 
   -- The two halves of a term.
   have left : ∀ a ∈ A, ∀ b ∈ B, ∀ g h : ℝ → ℝ, (join axis k a.2 b.2).halfTotal lam axis k g h True =
       a.2.halfTotal lam axis k g h True := fun a ha b hb g h ↦
-    halfTotal_congr hr (cl a (.inr (.inl ha))).1.apart
+    halfTotal_congr hr (cl a (.inr (.inl ha))).1.weak
       (fun f hf ↦ same_join_left _ _ f (hf.2 trivial))
-      fun v hv ↦ (cl _ (.inl (mem a ha b hb))).1.apart.charge_eq_zero hr hv
+      fun v hv ↦ (cl _ (.inl (mem a ha b hb))).1.weak.charge_eq_zero hr hv
   have right : ∀ a ∈ A, ∀ b ∈ B, ∀ g h : ℝ → ℝ,
       (join axis k a.2 b.2).halfTotal lam axis k g h False =
         b.2.halfTotal lam axis k g h False := fun a ha b hb g h ↦
-    halfTotal_congr hr (cl b (.inr (.inr hb))).1.apart
+    halfTotal_congr hr (cl b (.inr (.inr hb))).1.weak
       (fun f hf ↦ same_join_right _ _ f hf.1)
-      fun v hv ↦ (cl _ (.inl (mem a ha b hb))).1.apart.charge_eq_zero hr hv
+      fun v hv ↦ (cl _ (.inl (mem a ha b hb))).1.weak.charge_eq_zero hr hv
   set x : ℂ × Diagram M → ℝ := fun a ↦ a.2.halfTotal lam axis k g h True with hx
   set x' : ℂ × Diagram M → ℝ := fun a ↦
     a.2.halfTotal lam axis k (fun x ↦ g (-x)) (fun x ↦ h (-x)) True with hx'
@@ -211,7 +211,8 @@ theorem baseline_cut_le {β : Diagram M → ℝ} {K b : ℝ} (hN : N.Perm (A.joi
 
 /-- **An extraction** gives two combinations with the same sums in all terms, and mirror images do
 not change them. -/
-theorem Uniform.extract {N₁ N₂ : Comb M} (hU : Uniform lam r (fun x ↦ g₀ (arcWeight lam x)) h N u u')
+theorem Uniform.extract {N₁ N₂ : Comb M}
+    (hU : Uniform lam r (fun x ↦ g₀ (arcWeight lam x)) h N u u')
     (hne : N ≠ []) (hne₁ : N₁ ≠ []) (hne₂ : N₂ ≠ [])
     (hR : ∀ p ∈ N₁ ++ N₂, p.2.Regular r ∧ ‖p.1‖ ≤ 1)
     (hc : ∀ p ∈ N, ∀ p₁ ∈ N₁, ∀ p₂ ∈ N₂,
