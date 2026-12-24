@@ -149,8 +149,11 @@ theorem terminal (hG : G ≤ H) {D : Finset V} (hD : B ⊆ D)
   · exact ⟨u, hT u hu, ⟨b, hb, (huv.mono (exterior_le G D)).trans hbv.symm⟩,
       hxv.trans (huv.symm.mono (exterior_mono hD))⟩
 
-theorem separates_of_not_twoEnds (hG : G ≤ H) {D : Finset V} (hD : B ⊆ D)
-    (hT : ∀ u, Boundary H D u → u ∈ T) (he : ¬ TwoEnds G B) : Separates G B T := by
+/-- A box that splits a component into three infinite pieces separates every set of terminals
+that meets each infinite piece touching the box. -/
+theorem separates_of_terminals (he : ¬ TwoEnds G B)
+    (h : ∀ v, InfiniteAt (exterior G B) v → Hits G B v →
+      ∃ u ∈ T, Hits G B u ∧ (exterior G B).Reachable v u) : Separates G B T := by
   unfold TwoEnds at he
   push Not at he
   obtain ⟨x, y, z, hx, hy, hz, hxy, hyz, h₁, h₂, h₃⟩ := he
@@ -158,7 +161,7 @@ theorem separates_of_not_twoEnds (hG : G ≤ H) {D : Finset V} (hD : B ⊆ D)
   have witness (v : V) (hv : InfiniteAt (exterior G B) v) (hh : Hits G B v)
       (ha : ¬ (exterior G B).Reachable v a) (hb : ¬ (exterior G B).Reachable v b) :
       ∃ u ∈ T, Hits G B u ∧ ¬ (exterior G B).Reachable u a ∧ ¬ (exterior G B).Reachable u b := by
-    obtain ⟨u, hu, hh', hvu⟩ := terminal hG hD hT hv hh
+    obtain ⟨u, hu, hh', hvu⟩ := h v hv hh
     exact ⟨u, hu, hh', fun h ↦ ha (hvu.trans h), fun h ↦ hb (hvu.trans h)⟩
   have wx := witness x hx (hits_of_split hx hxy h₁)
   have wy := witness y hy (hits_of_split hy hyz h₂)
@@ -174,6 +177,10 @@ theorem separates_of_not_twoEnds (hG : G ≤ H) {D : Finset V} (hD : B ⊆ D)
     · exact wz (fun h ↦ h₂ (hya.trans h.symm)) (fun h ↦ h₃ (hxb.trans h.symm))
     · exact wy hya hyb
   exact wx hxa hxb
+
+theorem separates_of_not_twoEnds (hG : G ≤ H) {D : Finset V} (hD : B ⊆ D)
+    (hT : ∀ u, Boundary H D u → u ∈ T) (he : ¬ TwoEnds G B) : Separates G B T :=
+  separates_of_terminals he fun _ ↦ terminal hG hD hT
 
 end Encounter
 
