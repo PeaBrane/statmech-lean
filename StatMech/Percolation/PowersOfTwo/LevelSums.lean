@@ -259,7 +259,8 @@ theorem sum_block_le (hϑ : 0 < g.rich K) (hδ : 0 < δ) (hδ' : 4 * δ < 1) (hb
       g.cut K (g.Q * 2 ^ (i : ℕ)) (g.site (num u) (num z) w)) ha₀ (fun w hw e ↦ ?_)
       fun i ↦ (g.sum_cut_le K _).trans (mul_le_mul_of_nonneg_left (hs i i.2) (Nat.cast_nonneg _))
     have h₀ : 0 ≤ ∑ z : Fin g.m → Bool,
-        g.cut K (g.Q * 2 ^ (e.2 : ℕ)) (g.site (num e.1) (num z) w) := sum_nonneg fun z _ ↦ g.cut_nonneg _ _ _
+        g.cut K (g.Q * 2 ^ (e.2 : ℕ)) (g.site (num e.1) (num z) w) :=
+      sum_nonneg fun z _ ↦ g.cut_nonneg _ _ _
     by_cases he : e.1 e.2 = false
     swap
     · simp only [F, ite_eq_right he]
