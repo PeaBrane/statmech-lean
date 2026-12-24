@@ -29,8 +29,8 @@ namespace StatMech.Excess
 
 /-- If every union of classes of `G` has at most `ε` points, or all but at most `ε` points of `G`,
 and `G` has more than `3 ε` points, then one class contains all but at most `ε` points of `G`. -/
-theorem exists_class {α : Type*} [DecidableEq α] {G : Finset α} {r : α → α → Prop} (hr : ∀ x, r x x)
-    (ht : ∀ x y z, r x y → r y z → r x z) {ε : ℝ}
+theorem exists_class {α : Type*} [DecidableEq α] {G : Finset α} {r : α → α → Prop}
+    (hr : ∀ x ∈ G, r x x) (ht : ∀ x y z, r x y → r y z → r x z) {ε : ℝ}
     (h : ∀ U ⊆ G, (∀ x ∈ U, ∀ y ∈ G, r x y → y ∈ U) → (#U : ℝ) ≤ ε ∨ (#(G \ U) : ℝ) ≤ ε)
     (hG : 3 * ε < #G) : ∃ x ∈ G, (#{y ∈ G | ¬r x y} : ℝ) ≤ ε := by
   have hε : 0 ≤ ε := by
@@ -62,7 +62,7 @@ theorem exists_class {α : Type*} [DecidableEq α] {G : Finset α} {r : α → �
       tauto
     rwa [this] at h'
   have hlt : #U < #(U ∪ W) := card_lt_card ⟨subset_union_left, fun h' ↦
-    hxU (h' (mem_union_right _ (mem_filter.mpr ⟨hxG, hr x⟩)))⟩
+    hxU (h' (mem_union_right _ (mem_filter.mpr ⟨hxG, hr x hxG⟩)))⟩
   have hUW : U ∪ W ⊆ G := union_subset hUG hWG
   have hc : ∀ y ∈ U ∪ W, ∀ z ∈ G, r y z → z ∈ U ∪ W := fun y hy z hz hyz ↦
     (mem_union.mp hy).elim (fun h ↦ mem_union_left _ (hUc y h z hz hyz))
@@ -85,32 +85,32 @@ namespace CubeSplit
 variable {m : ℕ} {F B G S : Finset (Fin m → Bool)} {q : ℝ}
 
 /-- `x` with the digit `i` changed. -/
-abbrev flip (x : Fin m → Bool) (i : Fin m) : Fin m → Bool := Function.update x i (!x i)
+abbrev toggle (x : Fin m → Bool) (i : Fin m) : Fin m → Bool := Function.update x i (!x i)
 
-theorem flip_flip (x : Fin m → Bool) (i : Fin m) : flip (flip x i) i = x := by
-  simp [flip]
+theorem toggle_toggle (x : Fin m → Bool) (i : Fin m) : toggle (toggle x i) i = x := by
+  simp [toggle]
 
-theorem flip_comm (x : Fin m → Bool) (i j : Fin m) :
-    flip (flip x i) j = flip (flip x j) i := by
+theorem toggle_comm (x : Fin m → Bool) (i j : Fin m) :
+    toggle (toggle x i) j = toggle (toggle x j) i := by
   rcases eq_or_ne i j with rfl | h
   · rfl
   · funext k
     by_cases hi : k = i
     · subst hi
-      simp [flip, h]
+      simp [toggle, h]
     · by_cases hj : k = j
       · subst hj
-        simp [flip, h.symm]
-      · simp [flip, hi, hj]
+        simp [toggle, h.symm]
+      · simp [toggle, hi, hj]
 
-theorem flip_injective (i : Fin m) : Function.Injective fun x : Fin m → Bool ↦ flip x i :=
-  fun x y h ↦ by rw [← flip_flip x i, show flip x i = flip y i from h, flip_flip]
+theorem toggle_injective (i : Fin m) : Function.Injective fun x : Fin m → Bool ↦ toggle x i :=
+  fun x y h ↦ by rw [← toggle_toggle x i, show toggle x i = toggle y i from h, toggle_toggle]
 
 /-! ### Exceptional triples -/
 
 /-- For some direction `l` the points `y + l`, `y + l + i` and `y + l + i + j` lie in `G`. -/
 def Via (G : Finset (Fin m → Bool)) (y : Fin m → Bool) (i j : Fin m) : Prop :=
-  ∃ l, flip y l ∈ G ∧ flip (flip y l) i ∈ G ∧ flip (flip (flip y l) i) j ∈ G
+  ∃ l, toggle y l ∈ G ∧ toggle (toggle y l) i ∈ G ∧ toggle (toggle (toggle y l) i) j ∈ G
 
 /-- The triples `(y, i, j)`, `i ≠ j`, without such a direction. -/
 def exceptional (G : Finset (Fin m → Bool)) : Finset ((Fin m → Bool) × Fin m × Fin m) :=
@@ -120,16 +120,16 @@ theorem mem_exceptional {y : Fin m → Bool} {i j : Fin m} (hij : i ≠ j) (h : 
     (y, i, j) ∈ exceptional G := mem_filter.mpr ⟨mem_univ _, hij, h⟩
 
 /-- The set `S` is a union of components of `G`. -/
-def Closed (G S : Finset (Fin m → Bool)) : Prop := ∀ u ∈ S, ∀ i, flip u i ∈ G → flip u i ∈ S
+def Closed (G S : Finset (Fin m → Bool)) : Prop := ∀ u ∈ S, ∀ i, toggle u i ∈ G → toggle u i ∈ S
 
 /-- The points with a neighbour in `S`. -/
-def nbrs (S : Finset (Fin m → Bool)) : Finset (Fin m → Bool) := {x | ∃ i, flip x i ∈ S}
+def nbrs (S : Finset (Fin m → Bool)) : Finset (Fin m → Bool) := {x | ∃ i, toggle x i ∈ S}
 
-theorem mem_nbrs {x : Fin m → Bool} : x ∈ nbrs S ↔ ∃ i, flip x i ∈ S := by simp [nbrs]
+theorem mem_nbrs {x : Fin m → Bool} : x ∈ nbrs S ↔ ∃ i, toggle x i ∈ S := by simp [nbrs]
 
 theorem card_le_nbrs (hm : 0 < m) (S : Finset (Fin m → Bool)) : #S ≤ #(nbrs S) :=
-  card_le_card_of_injOn (fun x ↦ flip x ⟨0, hm⟩)
-    (fun x hx ↦ mem_nbrs.mpr ⟨⟨0, hm⟩, by rw [flip_flip]; exact hx⟩) (flip_injective _).injOn
+  card_le_card_of_injOn (fun x ↦ toggle x ⟨0, hm⟩)
+    (fun x hx ↦ mem_nbrs.mpr ⟨⟨0, hm⟩, by rw [toggle_toggle]; exact hx⟩) (toggle_injective _).injOn
 
 /-- The points with neighbours both in `S` and in `G \ S`, or in neither. -/
 def mixed (G S : Finset (Fin m → Bool)) : Finset (Fin m → Bool) :=
@@ -137,7 +137,7 @@ def mixed (G S : Finset (Fin m → Bool)) : Finset (Fin m → Bool) :=
 
 theorem card_mixed_le (hm : 2 ≤ m) (hS : Closed G S) :
     #(mixed G S) ≤ 2 * #(exceptional G) := by
-  have hsub : mixed G S ⊆ (exceptional G).image (fun t ↦ flip t.1 t.2.1) ∪
+  have hsub : mixed G S ⊆ (exceptional G).image (fun t ↦ toggle t.1 t.2.1) ∪
       (exceptional G).image fun t ↦ t.1 := by
     intro x hx
     have hx := (mem_filter.mp hx).2
@@ -147,12 +147,12 @@ theorem card_mixed_le (hm : 2 ≤ m) (hS : Closed G S) :
       have hij : i ≠ j := by
         rintro rfl
         exact (mem_sdiff.mp hj).2 hi
-      refine mem_union_left _ (mem_image.mpr ⟨(flip x i, i, j), mem_exceptional hij ?_,
-        flip_flip x i⟩)
+      refine mem_union_left _ (mem_image.mpr ⟨(toggle x i, i, j), mem_exceptional hij ?_,
+        toggle_toggle x i⟩)
       rintro ⟨l, h₁, h₂, h₃⟩
       have h₄ := hS _ (hS _ (hS _ hi l h₁) i h₂) j h₃
-      have he : flip (flip (flip (flip (flip x i) l) i) j) l = flip x j := by
-        rw [flip_comm (flip x i) l i, flip_flip, flip_comm (flip x l) j l, flip_flip]
+      have he : toggle (toggle (toggle (toggle (toggle x i) l) i) j) l = toggle x j := by
+        rw [toggle_comm (toggle x i) l i, toggle_toggle, toggle_comm (toggle x l) j l, toggle_toggle]
       have h₅ := hS _ h₄ l (by rw [he]; exact (mem_sdiff.mp hj).1)
       rw [he] at h₅
       exact (mem_sdiff.mp hj).2 h₅
@@ -160,11 +160,11 @@ theorem card_mixed_le (hm : 2 ≤ m) (hS : Closed G S) :
       refine mem_union_right _ (mem_image.mpr ⟨(x, ⟨0, by omega⟩, ⟨1, by omega⟩),
         mem_exceptional (by simp) ?_, rfl⟩)
       rintro ⟨l, h₁, -, -⟩
-      by_cases hl : flip x l ∈ S
+      by_cases hl : toggle x l ∈ S
       · exact h (mem_nbrs.mpr ⟨l, hl⟩)
       · exact h' (mem_nbrs.mpr ⟨l, mem_sdiff.mpr ⟨h₁, hl⟩⟩)
   refine (card_le_card hsub).trans ((card_union_le _ _).trans ?_)
-  have h₁ := card_image_le (s := exceptional G) (f := fun t ↦ flip t.1 t.2.1)
+  have h₁ := card_image_le (s := exceptional G) (f := fun t ↦ toggle t.1 t.2.1)
   have h₂ := card_image_le (s := exceptional G) (f := fun t ↦ t.1)
   omega
 
@@ -177,16 +177,16 @@ theorem card_boundary_le (hm : 2 ≤ m) (hS : Closed G S) :
   have hsub : ({e : (Fin m → Bool) × Fin m | e.1 ∈ pure G S ∧
       Function.update e.1 e.2 (!e.1 e.2) ∉ pure G S} : Finset _) ⊆
         (exceptional G).image (fun t ↦ (t.1, t.2.1)) ∪
-          (mixed G S ×ˢ (univ : Finset (Fin m))).image fun e ↦ (flip e.1 e.2, e.2) := by
+          (mixed G S ×ˢ (univ : Finset (Fin m))).image fun e ↦ (toggle e.1 e.2, e.2) := by
     rintro ⟨x, i⟩ he
     obtain ⟨-, hx, hz⟩ := mem_filter.mp he
     simp only at hx hz
-    by_cases hmix : flip x i ∈ mixed G S
-    · exact mem_union_right _ (mem_image.mpr ⟨(flip x i, i), mem_product.mpr ⟨hmix, mem_univ _⟩,
-        by simp only [flip_flip]⟩)
+    by_cases hmix : toggle x i ∈ mixed G S
+    · exact mem_union_right _ (mem_image.mpr ⟨(toggle x i, i), mem_product.mpr ⟨hmix, mem_univ _⟩,
+        by simp only [toggle_toggle]⟩)
     have hx := mem_sdiff.mp hx
-    have hz₁ : flip x i ∉ nbrs S := fun h ↦ by
-      by_cases h' : flip x i ∈ nbrs (G \ S)
+    have hz₁ : toggle x i ∉ nbrs S := fun h ↦ by
+      by_cases h' : toggle x i ∈ nbrs (G \ S)
       · exact hmix (mem_filter.mpr ⟨mem_univ _, by simp [h, h']⟩)
       · exact hz (mem_sdiff.mpr ⟨h, h'⟩)
     obtain ⟨j, hj⟩ : ∃ j : Fin m, i ≠ j := by
@@ -195,16 +195,16 @@ theorem card_boundary_le (hm : 2 ≤ m) (hS : Closed G S) :
       · exact ⟨⟨0, by omega⟩, fun h' ↦ h (by simp [h'])⟩
     refine mem_union_left _ (mem_image.mpr ⟨(x, i, j), mem_exceptional hj ?_, rfl⟩)
     rintro ⟨l, h₁, h₂, -⟩
-    have h₃ : flip x l ∈ S := by
+    have h₃ : toggle x l ∈ S := by
       by_contra h
       exact hx.2 (mem_nbrs.mpr ⟨l, mem_sdiff.mpr ⟨h₁, h⟩⟩)
     refine hz₁ (mem_nbrs.mpr ⟨l, ?_⟩)
-    rw [flip_comm]
+    rw [toggle_comm]
     exact hS _ h₃ i h₂
   refine (card_le_card hsub).trans ((card_union_le _ _).trans ?_)
   have h₁ := card_image_le (s := exceptional G) (f := fun t ↦ (t.1, t.2.1))
   have h₂ := card_image_le (s := mixed G S ×ˢ (univ : Finset (Fin m)))
-    (f := fun e ↦ (flip e.1 e.2, e.2))
+    (f := fun e ↦ (toggle e.1 e.2, e.2))
   rw [card_product, card_univ, Fintype.card_fin] at h₂
   have h₃ := Nat.mul_le_mul_right m (card_mixed_le hm hS)
   have h₄ := Nat.mul_le_mul_right #(exceptional G) (by omega : 1 ≤ m)
@@ -256,7 +256,7 @@ theorem card_or_card_le (hm : 2 ≤ m) (hS : Closed G S) :
 /-- The directions `l`, other than `i` and `j`, for which the points `y + l`, `y + l + i` and
 `y + l + i + j` lie in `F`. -/
 def paths (F : Finset (Fin m → Bool)) (y : Fin m → Bool) (i j : Fin m) : Finset (Fin m) :=
-  {l | (l ≠ i ∧ l ≠ j) ∧ flip y l ∈ F ∧ flip (flip y l) i ∈ F ∧ flip (flip (flip y l) i) j ∈ F}
+  {l | (l ≠ i ∧ l ≠ j) ∧ toggle y l ∈ F ∧ toggle (toggle y l) i ∈ F ∧ toggle (toggle (toggle y l) i) j ∈ F}
 
 /-- The triples `(y, i, j)`, `i ≠ j`, with fewer than `q m` such directions. -/
 def few (q : ℝ) (F : Finset (Fin m → Bool)) : Finset ((Fin m → Bool) × Fin m × Fin m) :=
@@ -280,16 +280,16 @@ theorem sum_hits_le {I : Type*} [Fintype I] (f : (Fin m → Bool) → I → Fin 
 
 theorem card_exceptional_le (hq : 0 < q) (hm : 0 < m) (F B : Finset (Fin m → Bool)) :
     (#(exceptional (F \ B)) : ℝ) ≤ #(few q F) + 3 * m ^ 2 * #B / q := by
-  let f₁ (y : Fin m → Bool) (_ : Fin m × Fin m) (l : Fin m) := flip y l
-  let f₂ (y : Fin m → Bool) (p : Fin m × Fin m) (l : Fin m) := flip (flip y l) p.1
-  let f₃ (y : Fin m → Bool) (p : Fin m × Fin m) (l : Fin m) := flip (flip (flip y l) p.1) p.2
+  let f₁ (y : Fin m → Bool) (_ : Fin m × Fin m) (l : Fin m) := toggle y l
+  let f₂ (y : Fin m → Bool) (p : Fin m × Fin m) (l : Fin m) := toggle (toggle y l) p.1
+  let f₃ (y : Fin m → Bool) (p : Fin m × Fin m) (l : Fin m) := toggle (toggle (toggle y l) p.1) p.2
   let hits (t : (Fin m → Bool) × Fin m × Fin m) : ℕ :=
     #{l | f₁ t.1 t.2 l ∈ B} + #{l | f₂ t.1 t.2 l ∈ B} + #{l | f₃ t.1 t.2 l ∈ B}
   have hsum : ∑ t, hits t ≤ 3 * m ^ 3 * #B := by
-    have h₁ := sum_hits_le f₁ (fun _ l ↦ flip_injective l) B
-    have h₂ := sum_hits_le f₂ (fun p l ↦ (flip_injective p.1).comp (flip_injective l)) B
+    have h₁ := sum_hits_le f₁ (fun _ l ↦ toggle_injective l) B
+    have h₂ := sum_hits_le f₂ (fun p l ↦ (toggle_injective p.1).comp (toggle_injective l)) B
     have h₃ := sum_hits_le f₃ (fun p l ↦
-      (flip_injective p.2).comp ((flip_injective p.1).comp (flip_injective l))) B
+      (toggle_injective p.2).comp ((toggle_injective p.1).comp (toggle_injective l))) B
     simp only [Fintype.card_prod, Fintype.card_fin] at h₁ h₂ h₃
     simp only [hits, sum_add_distrib]
     calc _ ≤ m * m * m * #B + m * m * m * #B + m * m * m * #B := by omega
@@ -302,9 +302,9 @@ theorem card_exceptional_le (hq : 0 < q) (hm : 0 < m) (F B : Finset (Fin m → B
     refine mem_union_right _ (mem_filter.mpr ⟨mem_univ _, ?_⟩)
     have h₁ : q * m ≤ #(paths F y i j) := not_lt.mp fun h ↦ hf (mem_filter.mpr ⟨mem_univ _, hij, h⟩)
     refine h₁.trans (Nat.cast_le.mpr ?_)
-    have hcov : paths F y i j ⊆ (({l | flip y l ∈ B} : Finset (Fin m)) ∪
-        ({l | flip (flip y l) i ∈ B} : Finset (Fin m))) ∪
-          ({l | flip (flip (flip y l) i) j ∈ B} : Finset (Fin m)) := fun l hl ↦ by
+    have hcov : paths F y i j ⊆ (({l | toggle y l ∈ B} : Finset (Fin m)) ∪
+        ({l | toggle (toggle y l) i ∈ B} : Finset (Fin m))) ∪
+          ({l | toggle (toggle (toggle y l) i) j ∈ B} : Finset (Fin m)) := fun l hl ↦ by
       obtain ⟨-, -, h₂, h₃, h₄⟩ := mem_filter.mp hl
       by_contra hno
       simp only [mem_union, mem_filter, mem_univ, true_and, not_or] at hno
@@ -335,11 +335,11 @@ theorem le_card (hq : 0 ≤ q) (hm : 2 ≤ m) (F : Finset (Fin m → Bool)) :
   have hD : #D ≤ #(few q F) := card_le_card_of_injOn
     (fun x ↦ (x, (⟨0, by omega⟩ : Fin m), (⟨1, by omega⟩ : Fin m)))
     (fun x hx ↦ (mem_filter.mp hx).2) fun x _ y _ h ↦ congrArg Prod.fst h
-  have h₁ : ∑ x : Fin m → Bool, #{l | flip x l ∈ F} ≤ m * #F := by
-    have := sum_hits_le (I := Unit) (fun x _ l ↦ flip x l) (fun _ l ↦ flip_injective l) F
+  have h₁ : ∑ x : Fin m → Bool, #{l | toggle x l ∈ F} ≤ m * #F := by
+    have := sum_hits_le (I := Unit) (fun x _ l ↦ toggle x l) (fun _ l ↦ toggle_injective l) F
     rw [Fintype.sum_prod_type] at this
     simpa using this
-  have h₂ (x) (hx : x ∈ Dᶜ) : q * m ≤ (#{l | flip x l ∈ F} : ℝ) := by
+  have h₂ (x) (hx : x ∈ Dᶜ) : q * m ≤ (#{l | toggle x l ∈ F} : ℝ) := by
     have hx : (x, ⟨0, by omega⟩, ⟨1, by omega⟩) ∉ few q F := fun h ↦
       mem_compl.mp hx (mem_filter.mpr ⟨mem_univ _, h⟩)
     have h₃ : q * m ≤ #(paths F x ⟨0, by omega⟩ ⟨1, by omega⟩) :=
@@ -348,7 +348,7 @@ theorem le_card (hq : 0 ≤ q) (hm : 2 ≤ m) (F : Finset (Fin m → Bool)) :
       mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hl).2.2.1⟩))
   have h₃ : (#Dᶜ : ℝ) * (q * m) ≤ m * #F := by
     rw [← nsmul_eq_mul]
-    refine (card_nsmul_le_sum _ (fun x ↦ (#{l | flip x l ∈ F} : ℝ)) _ h₂).trans ?_
+    refine (card_nsmul_le_sum _ (fun x ↦ (#{l | toggle x l ∈ F} : ℝ)) _ h₂).trans ?_
     refine (sum_le_sum_of_subset_of_nonneg (subset_univ _)
       fun _ _ _ ↦ Nat.cast_nonneg _).trans ?_
     exact_mod_cast h₁
@@ -399,7 +399,7 @@ theorem exists_component (hq : 0 < q) (hq₁ : q ≤ 1) (hm : 2 ≤ m)
     have h₆ : 3 * (6 * κ * T / m) = 18 * κ * (T / m) := by ring
     have h₇ := mul_le_mul_of_nonneg_left hF hq.le
     linarith
-  obtain ⟨x, hx, h⟩ := exists_class (G := F \ B) (r := CubeJoined (F \ B)) (fun _ ↦ .refl)
+  obtain ⟨x, hx, h⟩ := exists_class (G := F \ B) (r := CubeJoined (F \ B)) (fun _ _ ↦ .refl)
     (fun _ _ _ ↦ Relation.ReflTransGen.trans) (ε := 6 * κ * T / m) (fun U _ hc ↦
       (card_or_card_le hm fun u hu i hi ↦ hc u hu _ hi (.single ⟨hi, i, rfl⟩)).imp
         (·.trans hε) (·.trans hε)) hG

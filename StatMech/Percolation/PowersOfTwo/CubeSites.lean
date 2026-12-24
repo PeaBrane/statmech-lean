@@ -134,10 +134,10 @@ theorem measurableSet_sites (hA : ∀ x, MeasurableSet (A x))
 
 /-- The three points reached from `y` by changes of the digits `l`, `i`, `j`. -/
 def triple (y : Fin m → Bool) (i j l : Fin m) : Finset (Fin m → Bool) :=
-  {flip y l, flip (flip y l) i, flip (flip (flip y l) i) j}
+  {toggle y l, toggle (toggle y l) i, toggle (toggle (toggle y l) i) j}
 
 theorem apply_of_mem_triple {x y : Fin m → Bool} {i j k l : Fin m} (hi : k ≠ i) (hj : k ≠ j)
-    (h : x ∈ triple y i j l) : x k = flip y l k := by
+    (h : x ∈ triple y i j l) : x k = toggle y l k := by
   simp only [triple, mem_insert, mem_singleton] at h
   rcases h with rfl | rfl | rfl
   · rfl
@@ -148,7 +148,7 @@ theorem disjoint_triple (y : Fin m → Bool) {i j l l' : Fin m} (hi : l ≠ i) (
     (h : l ≠ l') : Disjoint (triple y i j l) (triple y i j l') := by
   refine Finset.disjoint_left.mpr fun x h₁ h₂ ↦ ?_
   have h₃ := (apply_of_mem_triple hi hj h₁).symm.trans (apply_of_mem_triple hi hj h₂)
-  rw [flip, flip, Function.update_self, Function.update_of_ne h] at h₃
+  rw [toggle, toggle, Function.update_self, Function.update_of_ne h] at h₃
   simp at h₃
 
 /-- A given triple `(y, i, j)` has few paths with probability at most `exp (-q m)`. -/
