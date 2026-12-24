@@ -8,6 +8,7 @@ public import StatMech.FK.RimAxis
 public import StatMech.FK.SquareDuality
 public import StatMech.FK.SquareOrthogonal
 public import StatMech.FK.Tiles.Cut
+public import StatMech.FK.Tiles.Leaf
 public import StatMech.FK.Tiles.Move
 public import StatMech.FK.Translate
 public import StatMech.Potts.FloodCylinders
