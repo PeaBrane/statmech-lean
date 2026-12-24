@@ -72,7 +72,8 @@ theorem exists_linear_bound [IsProbabilityMeasure P] {ι : Type*} {T : ι → Ω
     exact (mul_nonpos_of_nonneg_of_nonpos hpos.le (sub_nonpos.mpr hs)).trans measureReal_nonneg
   · have h₁ : (min δ 1).toReal ≤ P.real B :=
       ENNReal.toReal_mono (measure_ne_top _ _) ((min_le_left _ _).trans (not_le.mp hle).le)
-    have h₂ : P.real (T i ⁻¹' B) - ε ≤ 1 := by linarith [measureReal_le_one (μ := P) (s := T i ⁻¹' B)]
+    have h₂ : P.real (T i ⁻¹' B) - ε ≤ 1 := by
+      linarith [measureReal_le_one (μ := P) (s := T i ⁻¹' B)]
     exact (mul_le_of_le_one_right hpos.le h₂).trans h₁
 
 /-- The inequality between the counts is violated for large systems. Here `s` is the distance of the
@@ -81,8 +82,8 @@ theorem false_of_counts {k : ℕ} {c s n m d δ ε J : ℝ}
     (hn : 0 < n) (hc : 2 * m * s ^ k ≤ c / 4 * n ^ k) (hε : ε * (m * s ^ k) ≤ c / 4)
     (hδ : 0 < δ) (hJ₀ : 0 ≤ J) (hJ : m * (n * s) ^ k < J * (δ * (c / 2))) (e : ℝ)
     (h : ∀ q : ℕ, 0 < q → J * (δ * ((c * (n * q) ^ k -
-        ((n * (s * q + e)) ^ k - (n * (s * q + e) - 2) ^ k) * d - 2 * ((s * q + e) ^ k * m)) / n ^ k -
-          ε * ((s * q + e) ^ k * m))) ≤
+        ((n * (s * q + e)) ^ k - (n * (s * q + e) - 2) ^ k) * d -
+          2 * ((s * q + e) ^ k * m)) / n ^ k - ε * ((s * q + e) ^ k * m))) ≤
       (n * (s * q + e)) ^ k * m + ((n * (s * q + e) + 2) ^ k - (n * (s * q + e)) ^ k) * d) :
     False := by
   have hlin (a b : ℝ) : Tendsto (fun q : ℕ ↦ (a * q + b) / q) atTop (𝓝 a) := by
@@ -156,7 +157,8 @@ theorem measureReal_trifurcation_slide [Countable Y]
 
 /-- If a tile meets three infinite pieces outside `W`, then it can be opened, and it becomes a
 trifurcation set outside `W`. -/
-theorem trifurcation_tile_ge [IsProbabilityMeasure P] [Countable Y] [H.LocallyFinite] (hle : ∀ ω, G ω ≤ H)
+theorem trifurcation_tile_ge [IsProbabilityMeasure P] [Countable Y] [H.LocallyFinite]
+    (hle : ∀ ω, G ω ≤ H)
     (hm : ∀ x y, MeasurableSet {ω | (G ω).Adj x y}) (hτ : ∀ v, MeasurePreserving (τ v) P P)
     (hG : ∀ v ω x y, (G (τ v ω)).Adj x y ↔ (G ω).Adj (slide v x) (slide v y)) {n : ℕ} {h : Y}
     {T : Ω → Ω} (hmono : ∀ ω, G ω ≤ G (T ω))
@@ -199,7 +201,8 @@ theorem trifurcation_tile_ge [IsProbabilityMeasure P] [Countable Y] [H.LocallyFi
   rw [exterior_comm, hext, exterior_comm]
 
 /-- **No trifurcation sets.** See the header of this file. -/
-theorem ae_twoEnds_of_cuts [IsProbabilityMeasure P] [Countable Y] [H.LocallyFinite] (hk : 0 < k) (hH : Layered H)
+theorem ae_twoEnds_of_cuts [IsProbabilityMeasure P] [Countable Y] [H.LocallyFinite]
+    (hk : 0 < k) (hH : Layered H)
     (hle : ∀ ω, G ω ≤ H) (hm : ∀ x y, MeasurableSet {ω | (G ω).Adj x y})
     (hτ : ∀ v, MeasurePreserving (τ v) P P)
     (hG : ∀ v ω x y, (G (τ v ω)).Adj x y ↔ (G ω).Adj (slide v x) (slide v y))

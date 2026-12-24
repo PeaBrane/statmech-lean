@@ -8,12 +8,12 @@ import Mathlib.Data.Nat.Nth
 /-!
 # At most one infinite cluster in the half-space
 
-Percolation on `ℤ^k × ℕ`, `k ≥ 1`, whose law is invariant under horizontal translations only; nothing
-is assumed about how it depends on the height. Every edge can be open whatever happens elsewhere,
-uniformly for the horizontal edges at infinitely many heights. Then there is almost surely at most
-one infinite cluster. The usual proof counts trifurcation points in large boxes and uses
-translations in all directions. Here the pieces of clusters near the bottom are followed up to each
-of many heights, where they form trifurcation sets again.
+Percolation on `ℤ^k × ℕ`, `k ≥ 1`, whose law is invariant under horizontal translations only;
+nothing is assumed about how it depends on the height. Every edge can be open whatever happens
+elsewhere, uniformly for the horizontal edges at infinitely many heights. Then there is almost
+surely at most one infinite cluster. The usual proof counts trifurcation points in large boxes and
+uses translations in all directions. Here the pieces of clusters near the bottom are followed up to
+each of many heights, where they form trifurcation sets again.
 -/
 
 @[expose] public section

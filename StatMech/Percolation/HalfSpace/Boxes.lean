@@ -11,8 +11,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Boxes and tiles in `ℤ^k × Y`
 
-The horizontal box `[a, b)^k`, horizontal translations of `ℤ^k × Y`, and the tiles of side `n`, which
-are the translates of the horizontal cube `[0, n)^k × {h}`.
+The horizontal box `[a, b)^k`, horizontal translations of `ℤ^k × Y`, and the tiles of side `n`,
+which are the translates of the horizontal cube `[0, n)^k × {h}`.
 -/
 
 @[expose] public section

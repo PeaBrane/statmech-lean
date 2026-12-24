@@ -74,7 +74,8 @@ theorem measurePreserving_relabel (φ : ι ≃ ι) (h : ∀ i, ν (φ i) = ν i)
       Set.pi (s.map φ.toEmbedding) fun i ↦ t (φ.symm i) := by
     ext ω
     simp only [Set.mem_preimage, Set.mem_pi, mem_coe, mem_map_equiv]
-    exact ⟨fun h i hi ↦ by simpa using h _ hi, fun h i hi ↦ by simpa using h (φ i) (by simpa using hi)⟩
+    exact ⟨fun h i hi ↦ by simpa using h _ hi,
+      fun h i hi ↦ by simpa using h (φ i) (by simpa using hi)⟩
   rw [he, Measure.infinitePi_pi ν fun i _ ↦ ht _, prod_map]
   exact prod_congr rfl fun i _ ↦ by simp [h]
 

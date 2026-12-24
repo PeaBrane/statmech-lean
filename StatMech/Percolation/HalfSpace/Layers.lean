@@ -19,7 +19,8 @@ namespace StatMech.HalfSpace
 
 variable {k : ℕ} {Y : Type*} {H : SimpleGraph ((Fin k → ℤ) × Y)} {R : Y → Y → Prop}
 
-/-- An edge is one step in one horizontal direction, or a vertical step given by the relation `R`. -/
+/-- An edge is one step in one horizontal direction, or a vertical step given by the relation
+`R`. -/
 def Steps (H : SimpleGraph ((Fin k → ℤ) × Y)) (R : Y → Y → Prop) : Prop :=
   ∀ x y, H.Adj x y ↔ (x.2 = y.2 ∧ ∑ i, |x.1 i - y.1 i| = 1) ∨ (x.1 = y.1 ∧ R x.2 y.2)
 
@@ -101,7 +102,8 @@ theorem Steps.preconnected (hH : Steps H R) (hR : ∀ h h', Relation.ReflTransGe
     | refl => exact .rfl
     | tail _ hs ih => exact ih.trans (Adj.reachable ((hH _ _).mpr (.inr ⟨rfl, hs⟩)))
   obtain ⟨r, hr⟩ := Packing.bounded {x, y}
-  have hmem {z : Fin k → ℤ} (hz : ∀ i, |z i| ≤ (r : ℤ)) : z ∈ box k (-r) (r + 1) := mem_box.mpr fun i ↦ by
+  have hmem {z : Fin k → ℤ} (hz : ∀ i, |z i| ≤ (r : ℤ)) : z ∈ box k (-r) (r + 1) := by
+    refine mem_box.mpr fun i ↦ ?_
     have := abs_le.mp (hz i)
     omega
   refine hv.trans ((reachable_iff_reflTransGen _ _).mpr

@@ -6,9 +6,9 @@ public import StatMech.Percolation.EncounterDensity
 /-!
 # Trifurcation sets: opening, relabelling, measurability
 
-A finite set `F` is a trifurcation set of a graph if it is connected inside the graph and its removal
-leaves at least three infinite pieces of one component. If `F` meets three infinite components and
-one adds edges at `F` until `F` is connected, then `F` becomes a trifurcation set.
+A finite set `F` is a trifurcation set of a graph if it is connected inside the graph and its
+removal leaves at least three infinite pieces of one component. If `F` meets three infinite
+components and one adds edges at `F` until `F` is connected, then `F` becomes a trifurcation set.
 -/
 
 @[expose] public section
@@ -108,8 +108,8 @@ theorem trifurcation_comap : Trifurcation (G.comap e) F ↔ Trifurcation G (F.ma
   and_congr (connectedInside_comap e) (not_congr (twoEnds_comap e))
 
 theorem meetsThree_comap : MeetsThree (G.comap e) F ↔ MeetsThree G (F.map e.toEmbedding) := by
-  simp only [MeetsThree, reachable_comap, infiniteAt_comap, Finset.mem_map, exists_exists_and_eq_and,
-    Equiv.coe_toEmbedding]
+  simp only [MeetsThree, reachable_comap, infiniteAt_comap, Finset.mem_map,
+    exists_exists_and_eq_and, Equiv.coe_toEmbedding]
 
 end Relabel
 

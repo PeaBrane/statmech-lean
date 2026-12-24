@@ -6,11 +6,11 @@ public import StatMech.Percolation.HalfSpace.Boxes
 /-!
 # Trifurcation sets at the bottom force trifurcation sets at every height: the counting
 
-Deterministic part of the proof that a percolation on `ℤ^k × Y` has at most one infinite cluster. The
-set `W` consists of translates of one finite set `F`. If many of them are trifurcation sets, then the
-removal of `W` leaves many infinite pieces next to `W`. The pieces leave a region `R × D` either
-through its sides or through the cut `C ⊆ D`, so most of them meet `R × C`. Then many tiles at the
-heights in `C` meet at least three pieces. In the other direction, the number of disjoint
+Deterministic part of the proof that a percolation on `ℤ^k × Y` has at most one infinite cluster.
+The set `W` consists of translates of one finite set `F`. If many of them are trifurcation sets,
+then the removal of `W` leaves many infinite pieces next to `W`. The pieces leave a region `R × D`
+either through its sides or through the cut `C ⊆ D`, so most of them meet `R × C`. Then many tiles
+at the heights in `C` meet at least three pieces. In the other direction, the number of disjoint
 trifurcation tiles in the region is at most the size of its boundary.
 -/
 

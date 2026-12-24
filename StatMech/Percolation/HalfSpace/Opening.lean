@@ -64,7 +64,8 @@ theorem off_preimage (e : ι) (B : Set (ι → Bool)) : Off e ((fun ω ↦ updat
   intro ω b
   simp
 
-/-- The configurations that opening `e` maps into `B` and in which `e` is already open are in `B`. -/
+/-- The configurations that opening `e` maps into `B` and in which `e` is already open are in
+`B`. -/
 theorem measure_inter_le (e : ι) (B : Set (ι → Bool)) :
     μ ((fun ω ↦ update ω e true) ⁻¹' B ∩ {ω | ω e = true}) ≤ μ B := by
   refine measure_mono fun ω ⟨hB, he⟩ ↦ ?_
@@ -272,7 +273,8 @@ theorem coalesces_openGraph [H.LocallyFinite] (h : ConnectedInside H F)
   intro x y hx hy
   obtain ⟨u, hu, hux⟩ := hj hx.1
   obtain ⟨v, hv, hvy⟩ := hj hy.1
-  exact hux.symm.trans (((hF u hu v hv ∅ (disjoint_empty_right _)).mono (exterior_le _ _)).trans hvy)
+  exact hux.symm.trans
+    (((hF u hu v hv ∅ (disjoint_empty_right _)).mono (exterior_le _ _)).trans hvy)
 
 end Graph
 
