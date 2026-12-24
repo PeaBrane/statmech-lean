@@ -419,6 +419,50 @@ This is Theorem 1.1 of [Pei, Continuity at the threshold for one-dimensional per
 two](https://doi.org/10.5281/zenodo.25588683). The four statements are Lemmas 3.1, 5.1 and 5.2 and Proposition 4.1 there.
 Theorem 1.2 and Corollary 1.3 of the paper, on regular sequences $2^jJ_{2^j}$, are not formalized.
 
+## One infinite cluster without invariance in one direction
+
+Consider percolation on $\mathbb Z^k\times\mathbb N$ with nearest-neighbour edges, $k\ge1$, and call the last coordinate the
+height. The law of the open edges is invariant under horizontal translations. Nothing is assumed about how it depends on the
+height. If there is $\delta>0$ such that every edge is open with conditional probability at least $\delta$ given all other
+edges, then there is almost surely [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L149). No assumption is made about closing edges.
+
+- **Weaker condition.** It is enough that every edge can be open whatever happens elsewhere, and that this holds
+  [uniformly for the horizontal edges at infinitely many heights](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L135).
+- **Independent edges.** Let the edge $e$ be open with probability $p_e>0$, where $p$ is invariant under horizontal
+  translations. If $p_e\ge\delta>0$ for the horizontal edges at infinitely many heights, then there is
+  [at most one infinite cluster](../StatMech/Percolation/HalfSpace/Uniqueness.lean#L164).
+- **Full space.** On $\mathbb Z^k\times\mathbb Z$ the [same holds](../StatMech/Percolation/HalfSpace/TwoSided.lean#L126) if these heights are unbounded above and below,
+  for example in [layered media](../StatMech/Percolation/HalfSpace/TwoSided.lean#L156).
+- **Other graphs.** The proof works on $\mathbb Z^k\times Y$ for every countable $Y$ with [infinitely many disjoint cuts of bounded
+  size](../StatMech/Percolation/HalfSpace/Cuts.lean#L94).
+
+A finite set is a trifurcation set if it is connected by open edges and its removal leaves at least three infinite pieces of one
+cluster. The main step shows that there are
+[no trifurcation sets](../StatMech/Percolation/HalfSpace/Core.lean#L204), for every random subgraph that is invariant under horizontal translations and in which
+horizontal cubes can be opened uniformly. If trifurcation sets exist near the bottom, then their removal leaves
+[as many infinite pieces](../StatMech/Percolation/HalfSpace/Pieces.lean#L33) as there are disjoint ones. Most of these pieces reach every height, so at each height
+[many cubes meet three of them](../StatMech/Percolation/HalfSpace/Count.lean#L110). After opening, these cubes are trifurcation sets, and over many heights there are more
+of them than [the boundary of the region allows](../StatMech/Percolation/HalfSpace/Count.lean#L171).
+
+```lean
+import StatMech.Percolation.HalfSpace.TwoSided
+
+#check StatMech.HalfSpace.ae_atMostOne
+#check StatMech.HalfSpace.ae_atMostOne_of_heights
+#check StatMech.HalfSpace.ae_atMostOne_independent
+#check StatMech.HalfSpace.TwoSided.ae_atMostOne_of_heights
+#check StatMech.HalfSpace.TwoSided.ae_atMostOne_independent
+#check StatMech.HalfSpace.ae_atMostOne_of_cuts
+#check StatMech.HalfSpace.ae_twoEnds_of_cuts
+```
+
+This is Theorem 1 of [Pei, Uniqueness of the infinite cluster without invariance in one
+direction](https://doi.org/10.5281/zenodo.25604335) for open edges, under the condition on single edges stated there. The last item is
+the nearest-neighbour case of its Theorem 8 for edges. Its results on colours are not formalized. With invariance in all
+directions the theorem is due to [Burton and Keane](https://doi.org/10.1007/BF01217735). For edges it can also be derived from
+[Hutchcroft and Pan](https://arxiv.org/abs/2409.12283) and a count at many heights by
+[Gunaratnam, Panagiotis, Panis and Severo](https://arxiv.org/abs/2501.05353).
+
 ## Minimal cuts and spanning trees of the integer lattice
 
 For $d\ge2$ put
