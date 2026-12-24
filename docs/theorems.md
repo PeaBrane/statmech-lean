@@ -306,9 +306,10 @@ end. Then [few edges of $I$](../StatMech/Percolation/PowersOfTwo/Separate.lean#L
 compares the number of open edges of $I$ that touch $C$ with $p$ times the number of all edges of $I$ that touch $C$.
 
 - **Cube.** For $A\subseteq\{0,1\}^m$ let $h(x)$ be the number of neighbours of $x$ outside $A$. Then
-  [$\sum_{x\in A}\sqrt{h(x)}\ge\sqrt3\,|A|\,(1-|A|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L167).
-- **Neighbours.** At least [$\sqrt{3/m}\,|S|\,(1-|S|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L193) points outside $S\subseteq\{0,1\}^m$ have a
+  [$\sum_{x\in A}\sqrt{h(x)}\ge\sqrt3\,|A|\,(1-|A|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L168).
+- **Neighbours.** At least [$\sqrt{3/m}\,|S|\,(1-|S|/2^m)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L194) points outside $S\subseteq\{0,1\}^m$ have a
   neighbour in $S$, if $m\ge1$.
+- **Edges.** At least [$\tfrac{\sqrt3}2\min(|S|,2^m-|S|)$](../StatMech/Percolation/PowersOfTwo/Cube.lean#L221) edges of the cube join $S$ to its complement.
 
 ```lean
 import StatMech.Percolation.PowersOfTwo.Cube
@@ -319,10 +320,11 @@ import StatMech.Percolation.PowersOfTwo.TwoClusters
 #check StatMech.Excess.Separate.sum_separate_le
 #check StatMech.Excess.sum_sqrt_boundary
 #check StatMech.Excess.vertex_boundary
+#check StatMech.Excess.edge_boundary
 ```
 
 These are Lemmas 2.2 and 2.3 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the powers of
-two](https://doi.org/10.5281/zenodo.25588683). Two more statements of that paper are in the next section. For more general graphs, and if
+two](https://doi.org/10.5281/zenodo.25588683). Its Theorem 1.1 is proved in the next two sections. For more general graphs, and if
 one of the two clusters is finite, the first bound is part of the two-ghost inequality of
 [Hutchcroft](https://doi.org/10.1007/s00440-021-01043-7), whose method goes back to
 [Aizenman, Kesten and Newman](https://doi.org/10.1007/BF01219071). The inequality on the cube is due to
@@ -364,7 +366,58 @@ import StatMech.Percolation.PowersOfTwo.Renormalization
 These are Lemma 4.2 and Corollary 4.3 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the
 powers of two](https://doi.org/10.5281/zenodo.25588683). The proof here uses Chebyshev's inequality where the paper uses Hoeffding's.
 That percolation occurs for large $\beta$ in the second statement is also contained in a criterion of
-[Wang, Li, Chen and Yao](https://arxiv.org/abs/2611.41391). The main theorem of the paper is not formalized.
+[Wang, Li, Chen and Yao](https://arxiv.org/abs/2611.41391).
+
+## Continuity for couplings at the powers of two
+
+Let $J_n\ge0$ with $\sum_nJ_n<\infty$, and open each pair $\{x,y\}$ of integers independently with probability
+$1-e^{-\beta J_{|x-y|}}$. Let $\theta(\beta)$ be the probability that the cluster of $0$ is infinite, let $\beta_c$ be the critical
+point, and put $\Phi(N)=\sum_{n\ge1}\min(n,N)J_n$. Suppose that for some $\alpha,c>0$
+
+- $2^jJ_{2^j}\ge\alpha j^c$ for all large $j$,
+- $\Phi(2^k)\le k^{1+c}/\alpha$ for infinitely many $k$.
+
+Then [$\theta(\beta_c)=0$](../StatMech/Percolation/PowersOfTwo/Main.lean#L76), and $\theta$ is
+[continuous at $\beta_c$](../StatMech/Percolation/PowersOfTwo/Main.lean#L89). The first condition alone gives
+[$\beta_c>0$ and percolation at some $\beta$](../StatMech/Percolation/PowersOfTwo/Main.lean#L61).
+
+- **Percolation below.** If $\theta(\beta)>0$, then [$\theta(\beta')>0$ for some $\beta'<\beta$](../StatMech/Percolation/PowersOfTwo/Main.lean#L49).
+- **Example.** Let $J_{2^j}=(j+1)2^{-j}$, and $J_n=0$ if $n$ is not a power of two. Then
+  [$\beta_c>0$, percolation occurs at some $\beta$, and $\theta(\beta_c)=0$](../StatMech/Percolation/PowersOfTwo/Main.lean#L214). Here
+  [$n^2J_n$ does not tend to infinity](../StatMech/Percolation/PowersOfTwo/Main.lean#L200), so the results above on kernels heavier than the inverse
+  square do not apply.
+
+The proof uses four statements. A point $x$ is rich if its cluster inside $[x-R,x+R]$ has at least $n$ points.
+
+- **Random sites on the cube.** Let $F\subseteq\{0,1\}^m$ contain the points independently, each with probability at least $p_0>0$.
+  With probability at least $1-Ce^{-cm}$, for every $B$ with $|B|\le2^m/m^4$
+  [some component of $F\setminus B$ contains all but $C2^m/m$ points of $F$](../StatMech/Percolation/PowersOfTwo/CubeSites.lean#L226).
+- **One distance.** At rates $K$, the [density of pairs](../StatMech/Percolation/PowersOfTwo/OneDistance.lean#L298) $x,x+d$ in $\{1,\dots,N\}$ that
+  are rich, lie in clusters with at least $M_1$ points, and are not joined inside $\{1,\dots,N\}$ is at most
+  $4MU+11\sqrt{(2+K_d)/(K_dM)}+n_0/N+(c_K(N)-c_K(n_0))/(NU)$, if $1\le d<N$, $0<U\le K_d/2$, $0<M\le M_1$ and $n_0\le N$. Here
+  $c_K(N)=Np_K-q_K(N)$ is the deficit of the excess per vertex, as above.
+- **Window.** The point $0$ is rich with probability [at least $\theta-2n\,\Phi(R)/R$](../StatMech/Percolation/PowersOfTwo/Window.lean#L393).
+- **Criterion.** If $\theta(\beta)>0$ and there are [good scales](../StatMech/Percolation/PowersOfTwo/Criterion.lean#L32) for infinitely many $k$,
+  then [percolation occurs below $\beta$](../StatMech/Percolation/PowersOfTwo/Criterion.lean#L370).
+
+```lean
+import StatMech.Percolation.PowersOfTwo.Main
+
+#check StatMech.Excess.theta_critical_eq_zero_of_dyadic
+#check StatMech.Excess.continuousAt_theta_critical_of_dyadic
+#check StatMech.Excess.critical_pos_of_dyadic
+#check StatMech.Excess.exists_lt_theta_pos_of_dyadic
+#check StatMech.Excess.theta_critical_twoPowers
+#check StatMech.Excess.not_tendsto_twoPowers
+#check StatMech.Excess.exists_component_sites
+#check StatMech.Excess.splitDensity_le
+#check StatMech.Excess.theta_sub_le_rich
+#check StatMech.Excess.exists_lt_theta_pos_of_goodScales
+```
+
+This is Theorem 1.1 of [Pei, Continuity at the threshold for one-dimensional percolation with couplings at the powers of
+two](https://doi.org/10.5281/zenodo.25588683). The four statements are Lemmas 3.1, 5.1 and 5.2 and Proposition 4.1 there.
+Theorem 1.2 and Corollary 1.3 of the paper, on regular sequences $2^jJ_{2^j}$, are not formalized.
 
 ## Minimal cuts and spanning trees of the integer lattice
 

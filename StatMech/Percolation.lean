@@ -11,6 +11,7 @@ public import StatMech.Percolation.JumpCriterion
 public import StatMech.Percolation.MassTransport
 public import StatMech.Percolation.Oriented
 public import StatMech.Percolation.PowersOfTwo.Cube
+public import StatMech.Percolation.PowersOfTwo.Main
 public import StatMech.Percolation.PowersOfTwo.Renormalization
 public import StatMech.Percolation.PowersOfTwo.TwoClusters
 public import StatMech.Percolation.SiteBond
