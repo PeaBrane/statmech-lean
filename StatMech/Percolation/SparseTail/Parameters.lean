@@ -19,7 +19,6 @@ short steps `D i` with `r - digits r < i ≤ r`, once each, and the steps `D i` 
 * `SparseTail.exists_split_le`: the mean number of split pairs is at most `C N / r^4`.
 * `SparseTail.eventually_rate`: the couplings beyond the block, times the number of points of the
   cube.
-* `TailScales.exists_error_lt`: the sum of the errors.
 -/
 @[expose] public section
 noncomputable section
@@ -298,5 +297,98 @@ theorem exists_split_le (h : SparseTail J D g c A) (hJ : Summable J) (hc : 0 < c
   refine (add_le_add h₁ h₃).trans_eq ?_
   ring
 
+/-! ### The couplings beyond the block -/
+
+theorem eventually_next_le (h : SparseTail J D g c A) (hc : 0 < c) (hB : 0 ≤ B) :
+    ∀ᶠ r : ℕ in atTop, ∀ r', Next g A B r r' → g r' ≤ (A + 1) * r := by
+  have hA := h.nonneg hc
+  filter_upwards [eventually_forall_ge_atTop.mpr h.lower, eventually_forall_ge_atTop.mpr
+    (eventually_log_le_sqrt (show 0 < c / (4 * (B + 1) * (A + 1)) by positivity)), h.bounds,
+    tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * A + 1)] with r h₁ h₂ h₃ h₄ r' hn
+  have h₅ := h₁ r' hn.lt.le
+  have hy : 0 ≤ g r' := le_trans (by positivity) h₅
+  set z := g r' / (4 * (A + 1)) with hz
+  have hz₀ : 0 ≤ z := by positivity
+  have hyz : g r' = 4 * (A + 1) * z := by
+    rw [hz]
+    field_simp
+  have h₆ : B * Real.log r' ≤ z := by
+    calc B * Real.log r' ≤ B * (c / (4 * (B + 1) * (A + 1)) * √r') :=
+          mul_le_mul_of_nonneg_left (h₂ r' hn.lt.le) hB
+      _ = B / (B + 1) * (c * √r' / (4 * (A + 1))) := by field_simp
+      _ ≤ 1 * (g r' / (4 * (A + 1))) := by
+          refine mul_le_mul ?_ (div_le_div_of_nonneg_right h₅ (by positivity)) (by positivity)
+            one_pos.le
+          rw [div_le_one (by linarith)]
+          linarith
+      _ = z := one_mul _
+  have h₇ : 3 * z ≤ r + 1 := by
+    have h₈ : (A + 1) * (3 * z) ≤ (A + 1) * (r + 1) := by
+      linarith [hn.upper, h₃.2, mul_nonneg hA hz₀, Nat.cast_nonneg (α := ℝ) r]
+    exact le_of_mul_le_mul_left h₈ (by linarith)
+  linarith [hn.upper, h₃.2]
+
+/-- **The couplings beyond the block.** The number of points of the cube is large enough. -/
+theorem eventually_rate (h : SparseTail J D g c A) (hc : 0 < c) (hB : 0 ≤ B) (hβ : 0 < β)
+    (hb : 0 < b) (G : ℝ) (i₀ : ℕ) : ∀ᶠ r : ℕ in atTop, ∀ r', Next g A B r r' →
+      ∀ β' : ℝ≥0, (β : ℝ) / 2 ≤ β' → ∀ t : ℕ, ∀ x : ℝ,
+        Real.exp ((A + 2) * (r + 1 - i₀ : ℕ)) ≤ x →
+          G * Real.exp (-(A * t)) ≤ ((β' • J) (D (r' + 1 + t)) : ℝ) * (b / 4 * x) := by
+  have hA := h.nonneg hc
+  have hβ' : (0 : ℝ) < β := NNReal.coe_pos.mpr hβ
+  obtain ⟨i₁, hi₁⟩ := eventually_atTop.mp (h.coupling.and h.step)
+  filter_upwards [h.eventually_next_le hc hB, eventually_ge_atTop i₀, eventually_ge_atTop i₁,
+    tendsto_natCast_atTop_atTop.eventually_ge_atTop ((A + 2) * i₀ + 8 * G / (β * b))]
+    with r h₁ h₂ h₃ h₄ r' hn β' hβ₂ t x hx
+  have h₅ := le_add_of_step (fun i hi ↦ (hi₁ i hi).2) (h₃.trans hn.lt.le) (1 + t)
+  rw [← add_assoc] at h₅
+  push_cast at h₅
+  have h₆ := (hi₁ (r' + 1 + t) (by have := hn.lt; omega)).1
+  have h₇ : ((r + 1 - i₀ : ℕ) : ℝ) = r + 1 - i₀ := by
+    rw [Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  rw [h₇] at hx
+  set u : ℝ := r - (A + 2) * i₀ with hu
+  have h₈ : G ≤ β / 2 * (b / 4) * Real.exp u := by
+    have h₉ : 8 * G / (β * b) ≤ Real.exp u := by linarith [Real.add_one_le_exp u]
+    rw [div_le_iff₀ (by positivity)] at h₉
+    linarith
+  calc G * Real.exp (-(A * t)) ≤ β / 2 * (b / 4) * Real.exp u * Real.exp (-(A * t)) :=
+        mul_le_mul_of_nonneg_right h₈ (Real.exp_pos _).le
+    _ = β / 2 * Real.exp (-((A + 1) * r + (1 + t) * A)) *
+          (b / 4 * Real.exp ((A + 1) * r + (1 + t) * A + u - A * t)) := by
+        rw [mul_assoc, ← Real.exp_add, mul_mul_mul_comm, ← Real.exp_add]
+        congr 2
+        ring
+    _ ≤ β' * Real.exp (-g (r' + 1 + t)) * (b / 4 * x) := by
+        refine mul_le_mul (mul_le_mul hβ₂ (Real.exp_le_exp.mpr (neg_le_neg ?_))
+          (Real.exp_pos _).le β'.2) (mul_le_mul_of_nonneg_left (le_trans ?_ hx) (by positivity))
+          (by positivity) (mul_nonneg β'.2 (Real.exp_pos _).le)
+        · linarith [h₁ r' hn]
+        · refine Real.exp_le_exp.mpr ?_
+          rw [hu]
+          linarith
+    _ = _ := by rw [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, h₆]
+
+/-- The number of points of the cube, divided by the bound for the number at the same place. -/
+theorem exp_le_card_div (hw : Real.exp (2 * (A + 2)) ≤ 2 * w + 1) (p m : ℕ) :
+    Real.exp ((A + 2) * p) ≤ 2 ^ (p * (2 * w)) * 2 ^ m / (2 ^ m * (w.centralBinom : ℝ) ^ p) := by
+  have hb : (0 : ℝ) < w.centralBinom := Nat.cast_pos.mpr w.centralBinom_pos
+  have h₁ : Real.exp (A + 2) ≤ 4 ^ w / w.centralBinom := by
+    rw [le_div_iff₀ hb, mul_comm]
+    refine le_trans (mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le (le_trans (le_of_eq ?_) hw))
+      hb.le) (centralBinom_mul_sqrt_le w)
+    rw [← Real.exp_nat_mul]
+    norm_cast
+  have h₂ : (2 : ℝ) ^ (p * (2 * w)) * 2 ^ m / (2 ^ m * (w.centralBinom : ℝ) ^ p) =
+      (4 ^ w / w.centralBinom) ^ p := by
+    rw [div_pow, ← pow_mul, show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul,
+      show 2 * (w * p) = p * (2 * w) by ring]
+    field_simp
+  rw [h₂, mul_comm, Real.exp_nat_mul]
+  exact pow_le_pow_left₀ (Real.exp_pos _).le h₁ p
+
 end SparseTail
+
 end StatMech.Excess
