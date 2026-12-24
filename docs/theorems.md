@@ -419,6 +419,37 @@ This is Theorem 1.1 of [Pei, Continuity at the threshold for one-dimensional per
 two](https://doi.org/10.5281/zenodo.25588683). The four statements are Lemmas 3.1, 5.1 and 5.2 and Proposition 4.1 there.
 Theorem 1.2 and Corollary 1.3 of the paper, on regular sequences $2^jJ_{2^j}$, are not formalized.
 
+## Random sites on the cube, with a larger set removed
+
+Let $F\subseteq\{0,1\}^m$ contain the points independently, each with probability at least $p_0>0$, and let $\delta>0$. There are
+$\tau>0$ and $m_0$ such that for $m\ge m_0$, with probability at least $1-\exp(-2^{m/2})$, for every $B$ with $|B|\le\tau2^m/m$
+[some component of $F\setminus B$ contains all but $\delta2^m$ points of $F$](../StatMech/Percolation/SparseTail/CubeSites.lean#L200).
+The set $B$ may depend on $F$, and the probabilities of the points may be different.
+
+A set of a proportion of order $1/m$ cannot cut the cube into two large pieces: about $2^m$ edges have to be destroyed for this, and
+a point has only $m$ edges. In the lemma of the last section only $|B|\le2^m/m^4$ is allowed, and the exceptional probability is
+$Ce^{-cm}$.
+
+- **McDiarmid's inequality.** Let $x_i$ be independent random variables with values in any measurable spaces, for $i$ in a finite set,
+  and let $f(x)$ change by at most $c_i$ if $x_i$ is changed. Then
+  [$P(f\ge Ef+t)\le\exp(-2t^2/\sum_ic_i^2)$](../StatMech/Probability/BoundedDifferences.lean#L223) for $t\ge0$. The [exponential moments](../StatMech/Probability/BoundedDifferences.lean#L184) of $f-Ef$ are
+  bounded as well.
+- **Sets that are not random.** The lemma follows from [a statement about two sets $F$ and $B$](../StatMech/Percolation/SparseTail/CubeCut.lean#L321): it is enough that for all but
+  $\tau2^m/m$ points $v$ and all pairs of neighbours of $v$ many paths of length four in $F$ join the two neighbours around $v$.
+
+```lean
+import StatMech.Percolation.SparseTail.CubeSites
+
+#check StatMech.Excess.exists_component_sites_of_card_le_div
+#check StatMech.Excess.CubeCut.exists_component
+#check StatMech.hasSubgaussianMGF_of_bounded_differences
+#check StatMech.real_mean_add_le_of_bounded_differences
+```
+
+This is Lemma 2.5 of [Pei, Percolation on the integers with regular couplings at the powers of
+two](https://doi.org/10.5281/zenodo.25595369). The inequality is due to
+[McDiarmid](https://doi.org/10.1017/CBO9781107359949.008).
+
 ## One infinite cluster without invariance in one direction
 
 Consider percolation on $\mathbb Z^k\times\mathbb N$ with nearest-neighbour edges, $k\ge1$, and call the last coordinate the
