@@ -100,6 +100,14 @@ theorem real_defective (K : ℕ → ℝ≥0) (R n M x : ℕ) :
   simp only [Defective, Set.mem_ofPred_eq, Renorm.seenFrom_mem_rich, zero_add,
     OneDistance.encard_seenFrom, h₀]
 
+/-- There is no percolation at `β = 0`. -/
+theorem pos_of_theta_pos (hθ : 0 < theta (β • J)) : 0 < β := by
+  refine pos_iff_ne_zero.mpr fun h ↦ ?_
+  have h₀ : β • J = (0 : ℝ≥0) • (0 : ℕ → ℝ≥0) := by rw [h, zero_smul, smul_zero]
+  have hz : Summable (0 : ℕ → ℝ≥0) := summable_zero
+  rw [h₀, theta_smul hz, Peapods.LongRange.Kernel.theta_eq_zero _ (by simp)] at hθ
+  exact lt_irrefl _ hθ
+
 /-! ### The number of digits -/
 
 theorem digits_le (h : 2 ^ (l + m) ≤ k ^ b * 2 ^ l) :
@@ -365,12 +373,7 @@ theorem exists_lt_theta_pos_of_goodScales {θ₀ : ℝ} (hθ₀ : 0 < θ₀) : �
       ∃ β' < β, 0 < theta (β' • J) := by
   obtain ⟨b₀, hb₀⟩ := exists_first_block hθ₀
   refine ⟨b₀, fun J β q b C₀ hb hθ hfreq ↦ ?_⟩
-  have hβ : 0 < β := by
-    refine pos_iff_ne_zero.mpr fun h ↦ ?_
-    have h₀ : β • J = (0 : ℝ≥0) • (0 : ℕ → ℝ≥0) := by rw [h, zero_smul, smul_zero]
-    have hz : Summable (0 : ℕ → ℝ≥0) := summable_zero
-    rw [h₀, theta_smul hz, Peapods.LongRange.Kernel.theta_eq_zero _ (by simp)] at hθ
-    exact hθ.not_gt hθ₀
+  have hβ : 0 < β := pos_of_theta_pos (hθ₀.trans_le hθ)
   have hC₀ : 0 < C₀ := by
     obtain ⟨k, s, l, d₀, e, n, M, h⟩ := hfreq.exists
     have h₁ := h.coupling (max s 2) (le_max_left _ _)
