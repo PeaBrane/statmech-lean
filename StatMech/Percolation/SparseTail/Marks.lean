@@ -88,6 +88,11 @@ structure Placed (O : Finset ℕ) (V : ℕ) : Prop where
   le : ∀ o ∈ O, o + B.size ≤ V
   sep : ∀ o ∈ O, ∀ o' ∈ O, o ≠ o' → o + B.size ≤ o' ∨ o' + B.size ≤ o
 
+omit [Fintype I] in
+theorem placed_zero : B.Placed {0} B.size :=
+  ⟨fun o ho ↦ by rw [mem_singleton.mp ho, zero_add], fun o ho o' ho' hne ↦
+    (hne ((mem_singleton.mp ho).trans (mem_singleton.mp ho').symm)).elim⟩
+
 /-! ### Independence -/
 
 /-- Events of two disjoint blocks are independent. -/

@@ -234,8 +234,7 @@ theorem Start.q_le (h : B.Start K D a q A G s j₀ f) : 16 * q ≤ 1 / 4 := by
 
 theorem Start.zero (h : B.Start K D a q A G s j₀ f) :
     B.Level K D a A (16 * q + Real.exp A / G) s j₀ 0 B.size {0} where
-  placed := ⟨fun o ho ↦ by rw [mem_singleton.mp ho, zero_add], fun o ho o' ho' hne ↦
-    (hne ((mem_singleton.mp ho).trans (mem_singleton.mp ho').symm)).elim⟩
+  placed := B.placed_zero
   nonempty := singleton_nonempty 0
   le := h.size_le
   card := by simpa using h.small
