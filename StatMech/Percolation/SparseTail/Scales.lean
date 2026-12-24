@@ -7,10 +7,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # The choice of the scale
 
 Let `g` be nondecreasing with `g i ≥ c √i` and `g (i + 1) ≤ g i + A` for large `i`. For a large `r`
-let `r'` be the next index with `g r' ≥ g r + B log r'`. The cluster sizes between `small r`, which
-is about `exp (g r)` divided by a power of `r`, and `large r = r^8 exp (g r)` lie below `small r'`.
-So the probabilities `ρ r` that the size of the cluster of `0` lies in these ranges, along the
-sequence `r, r', …`, have a sum of at most `1`.
+let `r'` be the next index with `g r' ≥ g r + B log r'`. The size `lowerSize r` is about `exp (g r)`
+divided by a power of `r`, and `upperSize r` is `r^8 exp (g r)`. The cluster sizes between them lie
+below `lowerSize r'`. So the probabilities `ρ r` that the size of the cluster of `0` lies in these
+ranges, along the sequence `r, r', …`, have a sum of at most `1`.
 
 On the other hand, `log (log (log (g r'))) - log (log (log (g r)))` is at most a constant times
 `1 / (√r digits r)`, where `digits r` is of order `log (log r)`. These differences have an infinite
@@ -284,22 +284,23 @@ theorem le_add_of_step {i₁ : ℕ} (hs : ∀ i ≥ i₁, g (i + 1) ≤ g i + A)
     linarith
 
 /-- The smaller cluster size. -/
-def small (g : ℕ → ℝ) (A : ℝ) (r : ℕ) : ℕ :=
+def lowerSize (g : ℕ → ℝ) (A : ℝ) (r : ℕ) : ℕ :=
   ⌈Real.exp (g (r - digits r) - (A + 1) * Real.log r)⌉₊
 
 /-- The larger cluster size. -/
-def large (g : ℕ → ℝ) (r : ℕ) : ℕ := ⌈Real.exp (g r + 8 * Real.log r)⌉₊
+def upperSize (g : ℕ → ℝ) (r : ℕ) : ℕ := ⌈Real.exp (g r + 8 * Real.log r)⌉₊
 
-theorem small_le_large (hA : 0 ≤ A) (hg : Monotone g) (r : ℕ) : small g A r ≤ large g r := by
+theorem lowerSize_le_upperSize (hA : 0 ≤ A) (hg : Monotone g) (r : ℕ) :
+    lowerSize g A r ≤ upperSize g r := by
   refine Nat.ceil_mono (Real.exp_le_exp.mpr ?_)
   have h₁ := hg (Nat.sub_le r (digits r))
   have h₂ := mul_nonneg (by linarith : 0 ≤ A + 9) (Real.log_natCast_nonneg r)
   linarith
 
 /-- The ranges of cluster sizes along the sequence of indices do not overlap. -/
-theorem eventually_large_le_small (hA : 0 ≤ A) (hB : 2 * A + 9 ≤ B)
+theorem eventually_upperSize_le_lowerSize (hA : 0 ≤ A) (hB : 2 * A + 9 ≤ B)
     (hs : ∀ᶠ i : ℕ in atTop, g (i + 1) ≤ g i + A) :
-    ∀ᶠ r : ℕ in atTop, ∀ r', Next g A B r r' → large g r ≤ small g A r' := by
+    ∀ᶠ r : ℕ in atTop, ∀ r', Next g A B r r' → upperSize g r ≤ lowerSize g A r' := by
   obtain ⟨i₁, hi₁⟩ := eventually_atTop.mp hs
   filter_upwards [eventually_forall_ge_atTop.mpr (tendsto_sub_digits.eventually_ge_atTop i₁),
     eventually_forall_ge_atTop.mpr eventually_two_mul_digits_le,
@@ -330,24 +331,25 @@ theorem frequently_scale (K : ℕ → ℝ≥0) (hc : 0 < c) (hA : 0 ≤ A) (hB :
     (hg : Monotone g) (hb : ∀ᶠ i : ℕ in atTop, c * √i ≤ g i)
     (hs : ∀ᶠ i : ℕ in atTop, g (i + 1) ≤ g i + A) (hκ : 0 < κ) :
     ∃ᶠ r : ℕ in atTop, ∃ r', Next g A B r r' ∧
-      (lineLaw K).real (AtLeast (small g A r) \ AtLeast (large g r)) ≤ κ / (√r * digits r) := by
+      (lineLaw K).real (AtLeast (lowerSize g A r) \ AtLeast (upperSize g r)) ≤
+        κ / (√r * digits r) := by
   intro hno
   have hB₀ : 0 ≤ B := by linarith
   obtain ⟨c₃, hc₃, hpot⟩ := exists_potential_le hc hA hB₀ hg hb
-  let Q (r : ℕ) : ℝ := (lineLaw K).real (AtLeast (small g A r))
+  let Q (r : ℕ) : ℝ := (lineLaw K).real (AtLeast (lowerSize g A r))
   obtain ⟨r₀, hr₀⟩ := eventually_atTop.mp (hno.and (hpot.and
-    ((exists_next hc hB₀ hb hs).and (eventually_large_le_small hA hB hs))))
+    ((exists_next hc hB₀ hb hs).and (eventually_upperSize_le_lowerSize hA hB hs))))
   have hstep (r : ℕ) (hr : r₀ ≤ r) : ∃ r' > r, Q r' + κ * c₃ * potential (g r') ≤
       Q r + κ * c₃ * potential (g r) := by
     obtain ⟨h₁, h₂, ⟨r', h⟩, h₃⟩ := hr₀ r hr
     refine ⟨r', h.lt, ?_⟩
     have h₄ : κ / (√r * digits r) <
-        (lineLaw K).real (AtLeast (small g A r) \ AtLeast (large g r)) := by
+        (lineLaw K).real (AtLeast (lowerSize g A r) \ AtLeast (upperSize g r)) := by
       by_contra hle
       exact h₁ ⟨r', h, not_lt.mp hle⟩
-    rw [measureReal_sdiff (atLeast_anti (small_le_large hA hg r))
+    rw [measureReal_sdiff (atLeast_anti (lowerSize_le_upperSize hA hg r))
       (OneDistance.measurableSet_le_encard _ _)] at h₄
-    have h₅ : Q r' ≤ (lineLaw K).real (AtLeast (large g r)) :=
+    have h₅ : Q r' ≤ (lineLaw K).real (AtLeast (upperSize g r)) :=
       measureReal_mono (atLeast_anti (h₃ r' h))
     have h₆ := mul_le_mul_of_nonneg_left (h₂ r' h) hκ.le
     rw [mul_one_div] at h₆
