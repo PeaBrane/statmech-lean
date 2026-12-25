@@ -835,6 +835,10 @@ and let $\beta_c$ be [the infimum of all $\beta$ with $\theta^1(\beta)>0$](../St
 
 - **Critical point.** [$\theta^1(\beta_c)=0$](../StatMech/FK/Continuity/Critical.lean#L124), and therefore [$\theta^0(\beta_c)=0$](../StatMech/FK/Continuity/Critical.lean#L135).
 - **Continuity.** $\theta^1$ is [continuous at $\beta_c$](../StatMech/FK/Continuity/Critical.lean#L147).
+- **Existence of the transition.** For every $q\ge1$ and $d\ge2$ the critical point is [positive](../StatMech/FK/Continuity/Interval.lean#L133) and [finite](../StatMech/FK/Continuity/Interval.lean#L114), and
+  $\theta^1(\beta)>0$ [for every $\beta>\beta_c$](../StatMech/FK/Continuity/Interval.lean#L153). The proof compares with independent percolation. Couplings that connect the
+  lattice are positive for [two linearly independent vectors](../StatMech/FK/Continuity/Interval.lean#L55), and the edges along them
+  [contain a planar percolation](../StatMech/Percolation/LongRange/Directions.lean#L118).
 - **From below.** If $\theta^1(\beta')=0$ for all $\beta'<\beta$, then [$\theta^1(\beta)=0$](../StatMech/FK/Continuity/Critical.lean#L49).
 - **Nearest neighbors.** For the edge parameter $p=1-e^{-\beta}$ the critical value satisfies $0<p_c<1$, and $\theta^1$
   [vanishes and is continuous at $p_c$](../StatMech/FK/Continuity/Nearest.lean#L274). For every $q\ge1$ and $d\ge2$ the critical point is
@@ -872,7 +876,7 @@ $(\mathbb Z/N)^d$, so no infinite-volume measure occurs.
   [first leaves a smaller one](../StatMech/FK/Continuity/Boxes.lean#L193). This gives $\theta^1(\beta_c)\le(1-\eta)\,\theta^1(\beta_c)$ with $\eta>0$.
 
 ```lean
-import StatMech.FK.Continuity.Nearest
+import StatMech.FK.Continuity.Interval
 
 open StatMech.Network
 #check wiredTheta_critical_eq_zero
@@ -881,6 +885,8 @@ open StatMech.Network
 #check wiredTheta_eq_zero_of_forall_lt
 #check edgeTheta_critical
 #check wiredCritical_nearest_pos
+#check wiredCritical_pos
+#check wiredTheta_pos_of_critical_lt
 #check wiredTheta_one
 #check sum_twoLarge_le
 #check wiredArm_le_mul
@@ -899,7 +905,7 @@ lattice. No reflection or rotation symmetry is assumed.
 
 For the lattice $\mathbb Z^2$, the first item is part of Theorem 2 of [*The critical random-cluster model on transitive graphs with cluster weight below
 two*](https://doi.org/10.5281/zenodo.25620835), and the last item is Theorem 21 there. Theorem 2 also says that $0<\beta_c<\infty$ and that the free and the
-wired measure are equal at $\beta_c$. The first is proved here only for nearest neighbors, and the second is not proved here. The proof starts from
+wired measure are equal at $\beta_c$. The first is [proved here too](../StatMech/FK/Continuity/Interval.lean#L133), and the second is not. The proof starts from
 $\theta^1(\beta)>0$ and finds an infinite cluster at a smaller parameter. It uses probabilities in finite volumes only.
 
 - **Arms and uniqueness.** By an inequality of Wu and Yang, a large box is likely to be joined to [the boundary of every finite domain around

@@ -1,5 +1,6 @@
 module
 
+public import StatMech.FK.Continuity.Interval
 public import StatMech.FK.Continuity.Nearest
 public import StatMech.FK.Domains.Crossing
 public import StatMech.FK.Domains.Disjoint
