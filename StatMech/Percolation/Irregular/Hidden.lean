@@ -35,6 +35,11 @@ variable {u : E → ℝ≥0} {P Q : (E → Bool) → Prop}
 omit [Fintype E] in
 theorem rates_nonneg (u : E → ℝ≥0) : (0 : E → ℝ) ≤ fun e ↦ (u e : ℝ) := fun e ↦ (u e).2
 
+theorem bitMean_ite (u : E → ℝ≥0) (P : (E → Bool) → Prop) [DecidablePred P] :
+    bitMean (fun e ↦ (u e : ℝ)) (fun ω ↦ if P ω then 1 else 0) = prob u P := by
+  unfold prob
+  congr!
+
 theorem prob_nonneg (u : E → ℝ≥0) (P : (E → Bool) → Prop) : 0 ≤ prob u P :=
   bitMean_nonneg (rates_nonneg u) fun ω ↦ by split_ifs <;> norm_num
 

@@ -191,6 +191,11 @@ theorem mem_between {X Y : Finset V} {e : E} : e ∈ between G X Y ↔
     (G.src e ∈ X ∧ G.dst e ∈ Y) ∨ (G.src e ∈ Y ∧ G.dst e ∈ X) := by
   simp [between]
 
+theorem touch_subset (v : V) :
+    ({e | G.src e = v ∨ G.dst e = v} : Finset E) ⊆ between G {v} univ := fun e he ↦ by
+  rw [mem_between]
+  simpa using (mem_filter.mp he).2
+
 theorem star_subset (v : V) : star G v ⊆ between G {v} {v}ᶜ := fun e he ↦ by
   have he := (mem_filter.mp he).2
   rw [mem_between]
@@ -245,14 +250,11 @@ theorem prob_cut_le (H : Finset V) (Q : Finset V → Prop) {w : ℝ}
 variable {ν : V → ℝ} {κ t r : ℝ}
 
 /-- **Two clusters of large weight.** Suppose that the edges at `v` have total probability at most
-`κ ν v`, and the edges between any two clusters of weight at least `t` at least `r`. -/
+`κ ν v`, and the edges between two sets of weight at least `t` at least `r`. -/
 theorem prob_two_le (hν : ∀ v, 0 ≤ ν v) (ht : 0 < t) (hκt : 1 ≤ κ * t)
     (hκ : ∀ v, ∑ e with G.src e = v ∨ G.dst e = v, (openProb (u e) : ℝ) ≤ κ * ν v) (hr : 0 < r)
-    (hcut : ∀ (ω : E → Bool) x y, ¬G.Linked (openBonds ω) x y → t ≤ mass G ν (openBonds ω) x →
-      t ≤ mass G ν (openBonds ω) y → r ≤ ∑ e with
-        (G.Linked (openBonds ω) x (G.src e) ∧ G.Linked (openBonds ω) y (G.dst e)) ∨
-        (G.Linked (openBonds ω) y (G.src e) ∧ G.Linked (openBonds ω) x (G.dst e)),
-          (openProb (u e) : ℝ)) :
+    (hcut : ∀ S S' : Finset V, Disjoint S S' → t ≤ ∑ v ∈ S, ν v → t ≤ ∑ v ∈ S', ν v →
+      r ≤ ∑ e ∈ between G S S', (openProb (u e) : ℝ)) :
     prob u (fun ω ↦ ∃ x y, ¬G.Linked (openBonds ω) x y ∧ t ≤ mass G ν (openBonds ω) x ∧
       t ≤ mass G ν (openBonds ω) y) ≤ (∑ v, ν v) * (9 * √(κ / t)) / r := by
   have hh : 0 < 1 / t := one_div_pos.mpr ht
@@ -275,14 +277,20 @@ theorem prob_two_le (hν : ∀ v, 0 ≤ ν v) (ht : 0 < t) (hκt : 1 ≤ κ * t)
     rw [← bitMean_sum]
     refine prob_le_div (fun ω ↦ sum_nonneg fun e _ ↦ mul_nonneg (hp₀ e)
       (Weighted.gap_nonneg G hν hh.le _ e)) (by positivity) fun ω ⟨x, y, hxy, hx, hy⟩ ↦ ?_
-    refine le_trans (mul_le_mul_of_nonneg_right (hcut ω x y hxy hx hy) (by positivity)) ?_
+    have hd : Disjoint ({z | G.Linked (openBonds ω) x z} : Finset V)
+        ({z | G.Linked (openBonds ω) y z} : Finset V) := disjoint_left.mpr fun z hz hz' ↦ by
+      have h₁ : G.Linked (openBonds ω) x z := (mem_filter.mp hz).2
+      have h₂ : G.Linked (openBonds ω) y z := (mem_filter.mp hz').2
+      exact hxy (h₁.trans h₂.symm)
+    refine le_trans (mul_le_mul_of_nonneg_right (hcut _ _ hd hx hy) (by positivity)) ?_
     rw [sum_mul]
     refine (sum_le_sum fun e he ↦ mul_le_mul_of_nonneg_left (?_ :
       c * c ≤ gap G ν (1 / t) (openBonds ω) e) (hp₀ e)).trans
-      (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun e _ _ ↦ mul_nonneg (hp₀ e)
+      (sum_le_sum_of_subset_of_nonneg (subset_univ _) fun e _ _ ↦ mul_nonneg (hp₀ e)
         (Weighted.gap_nonneg G hν hh.le _ e))
     have hc₀ : 0 ≤ c := by linarith
-    rcases (mem_filter.mp he).2 with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    rcases (mem_between G).mp he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+      replace h₁ := (mem_filter.mp h₁).2 <;> replace h₂ := (mem_filter.mp h₂).2
     · have hn : ¬G.Linked (openBonds ω) (G.src e) (G.dst e) :=
         fun h ↦ hxy ((h₁.trans h).trans h₂.symm)
       rw [gap, ite_eq_right hn,

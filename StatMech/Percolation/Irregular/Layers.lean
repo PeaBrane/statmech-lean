@@ -210,6 +210,10 @@ variable {K : ℕ → ℝ≥0} {β : ℝ≥0} {L : ℕ} {n h o : Fin Γ → ℕ}
 def inside {W : Type*} (φ : Fin N → W) (F : Finset (Fin N)) (S : Finset W) (o n : ℕ) :
     Finset (Fin N) := (F ∩ ({x | φ x ∈ S} : Finset (Fin N))) ∩ seg N o n
 
+/-- The number of points of `F` in the block that lie in the piece `π`. -/
+def weightIn {W : Type*} (φ : Fin N → W) (F : Finset (Fin N)) (o n : ℕ) (π : W) : ℝ :=
+  cnt (F ∩ ({x | φ x = π} : Finset (Fin N))) o n
+
 theorem mem_inside {W : Type*} {φ : Fin N → W} {S : Finset W} {o n : ℕ} {x : Fin N} :
     x ∈ inside φ F S o n ↔ (x ∈ F ∧ φ x ∈ S) ∧ x ∈ seg N o n := by
   simp only [inside, mem_inter, mem_filter, mem_univ, true_and]
@@ -222,8 +226,8 @@ theorem inside_eq {W : Type*} [Fintype W] {φ : Fin N → W} {S : Finset W} {A :
   · rw [mem_inside, mem_compl, h, mem_inter, mem_sdiff]
 
 theorem sum_cnt {W : Type*} (φ : Fin N → W) (S : Finset W) (o n : ℕ) :
-    ∑ π ∈ S, cnt (F ∩ ({x | φ x = π} : Finset (Fin N))) o n = #(inside φ F S o n) := by
-  simp only [cnt]
+    ∑ π ∈ S, weightIn φ F o n π = #(inside φ F S o n) := by
+  simp only [weightIn, cnt]
   rw [← Nat.cast_sum]
   congr 1
   rw [card_eq_sum_card_fiberwise (s := inside φ F S o n) (f := φ) (t := S)
@@ -318,12 +322,12 @@ theorem given_eq {E : Type*} [Fintype E] (u : E → ℝ≥0) (T : Finset E) (P :
 /-- The weights of the pieces in the two halves of the blocks. -/
 def share {W : Type*} (φ : Fin N → W) (F : Finset (Fin N)) (o h : Fin Γ → ℕ) (b : Fin Γ) (c : Bool)
     (π : W) : ℝ :=
-  cnt (F ∩ ({x | φ x = π} : Finset (Fin N))) (o b + if c then h b else 0) (h b) / h b
+  weightIn φ F (o b + if c then h b else 0) (h b) π / h b
 
 theorem half_share {W : Type*} (φ : Fin N → W) (b : Fin Γ) (π : W) :
     half (share φ F o h) b π =
-      cnt (F ∩ ({x | φ x = π} : Finset (Fin N))) (o b) (h b + h b) / (h b + h b : ℕ) := by
-  rw [half, share, share, cnt_add, ← add_div, div_div]
+      weightIn φ F (o b) (h b + h b) π / (h b + h b : ℕ) := by
+  rw [half, share, share, weightIn, weightIn, weightIn, cnt_add, ← add_div, div_div]
   simp only [Bool.false_eq_true, ite_false, ite_true, add_zero]
   push_cast
   ring
