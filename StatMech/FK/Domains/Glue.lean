@@ -40,32 +40,36 @@ def Chain {V : Type*} (J : Sym2 V → ℝ≥0) (S : Set V) : V → V → Prop :=
 
 /-- **Gluing in a finite set.** Let `𝓟` be an event that forces the cluster of `A₀` in `DA` to come
 close to every chain in `DB` from `B₁` to `B₂`. If `𝓟` is likely, then it is unlikely that `B₁` and
-`B₂` are joined in `DB` while `A₀` and `B₁` are not joined in `D`. -/
+`B₂` are joined in `DB` while `A₀` and `B₁` are not joined in `DS`. The set `DS` contains `DA`, `DB`
+and all points near `DA`. -/
 theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c : ℕ) :
     ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 ∧ ∀ {V : Type u} [PseudoMetricSpace V] {J : Sym2 V → ℝ≥0} {l R : ℝ},
-      Local J a b c l R → ∀ {D : Finset V} {DA DB A₀ B₁ B₂ : Set V}, A₀ ⊆ DA → B₁ ⊆ DB →
-      (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ D → DB ⊆ D →
-      (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ D) → ∀ {𝓟 : Finset (Sym2 V) → Prop},
+      Local J a b c l R → ∀ {D : Finset V} {DA DB DS A₀ B₁ B₂ : Set V}, A₀ ⊆ DA → B₁ ⊆ DB →
+      (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ DS →
+      DB ⊆ DS → DS ⊆ D → (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ DS) → ∀ {𝓟 : Finset (Sym2 V) → Prop},
       (∀ ω : Finset (Sym2 V), (∀ e ∈ ω, e ∈ D.sym2 ∧ J e ≠ 0) → 𝓟 ω → ∀ Y ⊆ DB, ∀ x ∈ B₁, ∀ y ∈ B₂,
         x ∈ Y → y ∈ Y → Chain J Y x y →
         ∃ x' ∈ A₀, ∃ z, Conn DA ω x' z ∧ ∃ y' ∈ Y, dist z y' ≤ l) →
       pr J hq D (fun ω ↦ (∃ x ∈ B₁, ∃ y ∈ B₂, Conn DB ω x y) ∧
-          ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn D ω x y) ≤ 4 * pr J hq D (fun ω ↦ ¬ 𝓟 ω) ^ κ := by
+          ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn DS ω x y) ≤ 4 * pr J hq D (fun ω ↦ ¬ 𝓟 ω) ^ κ := by
   obtain ⟨κ, h₀, h₁, h⟩ := exists_gluing_le.{u, u} (b := b) hq ha c
   refine ⟨κ, h₀, h₁, ?_⟩
-  intro V _ J l R hJ D DA DB A₀ B₁ B₂ hA hB hAB hBA hDA hDB hball 𝓟 hP
+  intro V _ J l R hJ D DA DB DS A₀ B₁ B₂ hA hB hAB hBA hDA' hDB' hDS hball' 𝓟 hP
+  have hDA := hDA'.trans hDS
+  have hDB := hDB'.trans hDS
+  have hball : ∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ D := fun x hx y h ↦ hDS (hball' x hx y h)
   have hact {e : Sym2 V} (h : Real.exp (J e) - 1 ≠ 0) : J e ≠ 0 := fun h' ↦ h (by
     rw [h', NNReal.coe_zero, Real.exp_zero, sub_self])
   have hdist (e : D.sym2) (h : Real.exp (J e) - 1 ≠ 0) :
       dist ((boxNet D).src e).val ((boxNet D).dst e).val ≤ l :=
     hJ.length_le _ _ (by rw [ends_val]; exact hact h)
   have hG : (boxNet D).Gluing (fun e ↦ Real.exp (J e) - 1) a b c l R {x : D | x.val ∈ DA}
-      {x : D | x.val ∈ DB} {x : D | x.val ∈ (D : Set V)} {x : D | x.val ∈ A₀} {x : D | x.val ∈ B₁}
+      {x : D | x.val ∈ DB} {x : D | x.val ∈ DS} {x : D | x.val ∈ A₀} {x : D | x.val ∈ B₁}
       {x : D | x.val ∈ B₂} := by
     refine ⟨fun e ↦ hJ.act_le e, hJ.nonneg, hdist, fun x ↦ ?_, fun x hx y hy hxy ↦ ?_,
       fun x hx ↦ hA hx, fun x hx ↦ hB hx, fun x hx y hy ↦ hAB x hx y hy,
-      fun x hx y hy ↦ hBA x hx y hy, fun x hx ↦ hDA hx, fun x hx ↦ hDB hx,
-      fun x _ y _ ↦ y.property⟩
+      fun x hx y hy ↦ hBA x hx y hy, fun x hx ↦ hDA' hx, fun x hx ↦ hDB' hx,
+      fun x hx y hxy ↦ hball' x hx y hxy⟩
     · rw [← card_map ⟨Subtype.val, Subtype.val_injective⟩]
       refine hJ.card_le x _ fun e he ↦ ?_
       obtain ⟨e, he', rfl⟩ := mem_map.mp he
@@ -117,7 +121,7 @@ theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c
   · refine chance_mono _ fun A ⟨⟨x, hx, y, hy, h₁⟩, h₂⟩ ↦ ⟨⟨⟨x, hBD x hx⟩, hx,
       ⟨y, hDB (h₁.mem (hB hx))⟩, hy, (linked_iff fun e ↦ ?_).mpr h₁⟩, fun h₃ ↦ h₂ ?_⟩
     · simp [mem_within]
-    · exact (hj A₀ B₁ D hAD hBD A _ fun e ↦ by simp [mem_within]).mp h₃
+    · exact (hj A₀ B₁ DS hAD hBD A _ fun e ↦ by simp [mem_within]).mp h₃
   · rintro A hA' hPA Y hY ⟨x, ⟨hx, hxY⟩, y, ⟨hy, hyY⟩, hl⟩
     have hch : ∀ (B : Finset D.sym2), (∀ e ∈ B, e ∈ (boxNet D).within Y ∧
         e ∈ ({e | Real.exp (J e) - 1 ≠ 0} : Finset D.sym2)) → ∀ z : D, (boxNet D).Linked B x z →
@@ -147,19 +151,19 @@ theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c
 /-- The conclusion of the gluing lemma for the couplings `J` with the exponent `κ`. -/
 def Glues {V : Type*} [PseudoMetricSpace V] (J : Sym2 V → ℝ≥0) {q : ℝ} (hq : 1 ≤ q) (κ l R : ℝ) :
     Prop :=
-  ∀ (D : Finset V) (DA DB A₀ B₁ B₂ : Set V), A₀ ⊆ DA → B₁ ⊆ DB →
-    (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ D → DB ⊆ D →
-    (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ D) → ∀ 𝓟 : Finset (Sym2 V) → Prop,
+  ∀ (D : Finset V) (DA DB DS A₀ B₁ B₂ : Set V), A₀ ⊆ DA → B₁ ⊆ DB →
+    (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ DS →
+    DB ⊆ DS → DS ⊆ D → (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ DS) → ∀ 𝓟 : Finset (Sym2 V) → Prop,
     (∀ ω : Finset (Sym2 V), (∀ e ∈ ω, e ∈ D.sym2 ∧ J e ≠ 0) → 𝓟 ω → ∀ Y ⊆ DB, ∀ x ∈ B₁, ∀ y ∈ B₂,
       x ∈ Y → y ∈ Y → Chain J Y x y → ∃ x' ∈ A₀, ∃ z, Conn DA ω x' z ∧ ∃ y' ∈ Y, dist z y' ≤ l) →
-    pr J hq D (fun ω ↦ (∃ x ∈ B₁, ∃ y ∈ B₂, Conn DB ω x y) ∧ ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn D ω x y) ≤
+    pr J hq D (fun ω ↦ (∃ x ∈ B₁, ∃ y ∈ B₂, Conn DB ω x y) ∧ ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn DS ω x y) ≤
       4 * pr J hq D (fun ω ↦ ¬ 𝓟 ω) ^ κ
 
 theorem exists_glues {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c : ℕ) :
     ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 ∧ ∀ {V : Type u} [PseudoMetricSpace V] {J : Sym2 V → ℝ≥0} {l R : ℝ},
       Local J a b c l R → Glues J hq κ l R := by
   obtain ⟨κ, h₀, h₁, h⟩ := exists_pr_gluing_le.{u} hq ha b c
-  exact ⟨κ, h₀, h₁, fun hJ D DA DB A₀ B₁ B₂ h₂ h₃ h₄ h₅ h₆ h₇ h₈ 𝓟 h₉ ↦
-    h hJ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉⟩
+  exact ⟨κ, h₀, h₁, fun hJ D DA DB DS A₀ B₁ B₂ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ 𝓟 h' ↦
+    h hJ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h'⟩
 
 end StatMech.FKDomain

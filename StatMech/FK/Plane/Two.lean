@@ -211,10 +211,11 @@ theorem Model.glue_posts (hJ : Model J a b c L R) (hH : H = 27648) (hσ : σ = 1
     change (((0 : ℕ) : ℤ) - (H + 1)) * (n : ℤ) ^ 3 = _
     push_cast
     ring
-  refine hglue (wide H n) (strip H σ n) (Om (8 * n)) (box (post H σ n 0) u) (box 0 u) _
+  refine hglue (wide H n) (strip H σ n) (Om (8 * n)) (wide H n) (box (post H σ n 0) u) (box 0 u)
+    _
     (fun x hx ↦ box_post (by omega) (by omega) hx) (fun x hx ↦ ?_)
     (fun x hx y hy ↦ ?_) (fun x hx y hy ↦ ?_) (fun x hx ↦ strip_subset hσ hx fun i ↦ ?_)
-    (fun x hx ↦ ?_) (fun x hx y hy ↦ strip_subset hσ hx fun i ↦ ?_) _
+    (fun x hx ↦ ?_) subset_rfl (fun x hx y hy ↦ strip_subset hσ hx fun i ↦ ?_) _
     fun ω hω hP Y hY x hx y hy hxY hyY hxy ↦
       hJ.close_of_posts hH hσ huM hn (hJ.short hω) hP hY hx hy.1 hxY hyY hxy
   · have h₁ := abs_le.mp (mem_box.mp hx 0)

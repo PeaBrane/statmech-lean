@@ -202,10 +202,11 @@ theorem glue (h : Placed M u L R m n σ v) (hJ : Model J a b c L R) {q κ : ℝ}
           ¬ Exit L u σ m (Set.Ici t) ω) := pr_mono fun ω _ h ↦ not_and_or.mp h
       _ ≤ _ := pr_or_le.trans (add_le_add ((h₂ _).trans hs) ((h₂ _).trans ht))
       _ = 2 * μ := by ring
-  refine (hglue (Dom n) (Om m) {w | w ∈ Moved n v ∧ w ∉ box 0 (u + 8 * L)} (box 0 u) (box v u) B
+  refine (hglue (Dom n) (Om m) {w | w ∈ Moved n v ∧ w ∉ box 0 (u + 8 * L)} (Dom n) (box 0 u)
+    (box v u) B
     (fun x hx ↦ ?_) (fun x hx ↦ h.box_moved hx) (fun x hx y hy ↦ ?_) (fun x hx y hy ↦ ?_)
     (fun x hx ↦ h.om_subset hx (by rw [dist_self]; positivity)) (fun x hx ↦ h.moved_subset hx.1)
-    (fun x hx y hy ↦ h.om_subset hx hy)
+    subset_rfl (fun x hx y hy ↦ h.om_subset hx hy)
     (fun ω ↦ Exit L u σ m (Set.Iic s) ω ∧ Exit L u σ m (Set.Ici t) ω)
     fun ω hω hP Y hY x hx y hy hxY hyY hxy ↦ ?_).trans
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow pr_nonneg hP hκ) (by norm_num))

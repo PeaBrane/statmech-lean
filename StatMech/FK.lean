@@ -8,9 +8,11 @@ public import StatMech.FK.FluxBasis
 public import StatMech.FK.Gluing.Bound
 public import StatMech.FK.OneArm
 public import StatMech.FK.Plane.Amplify
+public import StatMech.FK.Plane.Constants
 public import StatMech.FK.Plane.Cross
 public import StatMech.FK.Plane.Direction
 public import StatMech.FK.Plane.Events
+public import StatMech.FK.Plane.Legs
 public import StatMech.FK.Plane.Potential
 public import StatMech.FK.Plane.Scales
 public import StatMech.FK.Plane.Two
