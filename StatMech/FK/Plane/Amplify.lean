@@ -40,20 +40,22 @@ theorem Big.chain_down {D : Set Pt} {ω : Finset (Sym2 Pt)} (hω : Short L ω) (
 
 /-- A chain of connections, in terms of probabilities. -/
 theorem Model.not_big_chain_le (hJ : Model J a b c L R) (huM : u ≤ M) {D : Finset Pt}
-    {z : ℕ → Pt} {η ε : ℝ} (hM : ∀ i, box (z i) M ⊆ D)
-    (h : ∀ i, pr J hq D (fun ω ↦ ¬ Big M u D (z i) (z (i + 1)) ω) ≤ η)
-    (hU : ∀ i, pr J hq D (fun ω ↦ ¬ Uniq L (z i) u M ω) ≤ ε) {Q : ℕ} (hQ : 1 ≤ Q) :
+    {z : ℕ → Pt} {η ε : ℝ} {Q : ℕ} (hM : ∀ i ≤ Q, box (z i) M ⊆ D)
+    (h : ∀ i < Q, pr J hq D (fun ω ↦ ¬ Big M u D (z i) (z (i + 1)) ω) ≤ η)
+    (hU : ∀ i ≤ Q, pr J hq D (fun ω ↦ ¬ Uniq L (z i) u M ω) ≤ ε) (hQ : 1 ≤ Q) :
     pr J hq D (fun ω ↦ ¬ Big M u D (z 0) (z Q) ω) ≤ Q * (η + ε) := by
-  have hε : 0 ≤ ε := pr_nonneg.trans (hU 0)
+  have hε : 0 ≤ ε := pr_nonneg.trans (hU 0 (zero_le))
   induction Q, hQ using Nat.le_induction with
   | base =>
     rw [Nat.cast_one, one_mul]
-    exact (h 0).trans (le_add_of_nonneg_right hε)
+    exact (h 0 one_pos).trans (le_add_of_nonneg_right hε)
   | succ Q hQ ih =>
-    refine (pr_mono fun ω hω h' ↦ ?_).trans (pr_or_le.trans (add_le_add ih
-      (pr_or_le.trans (add_le_add (h Q) (hU Q))))) |>.trans_eq (by push_cast; ring)
+    refine (pr_mono fun ω hω h' ↦ ?_).trans (pr_or_le.trans (add_le_add
+      (ih (fun i hi ↦ hM i (by omega)) (fun i hi ↦ h i (by omega)) fun i hi ↦ hU i (by omega))
+        (pr_or_le.trans (add_le_add (h Q (by omega)) (hU Q (by omega)))))) |>.trans_eq
+          (by push_cast; ring)
     by_contra! h''
-    exact h' (h''.1.trans (hJ.short hω) le_rfl huM (hM Q) h''.2.2 h''.2.1)
+    exact h' (h''.1.trans (hJ.short hω) le_rfl huM (hM Q (by omega)) h''.2.2 h''.2.1)
 
 /-- The point at the height `y` above the origin. -/
 def up (y : ℕ) : Pt := ![0, y]
@@ -239,7 +241,8 @@ theorem Model.amplify_sum (hJ : Model J a b c L R) {ν n₁ lam Q y : ℕ} {v : 
     fin_cases i <;> rfl
   have hzQ : up (p Q) = up y := congrArg up (min_eq_right hy)
   have key := hJ.not_big_chain_le (hq := hq) (D := Om n₁) (z := fun i ↦ up (p i)) huM
-    (η := (1 / 2) ^ ν + 10 * ν * (ψ + ε)) (ε := ε) (fun i ↦ ?_) (fun i ↦ ?_) (fun i ↦ hU _ _ ?_) hQ
+    (η := (1 / 2) ^ ν + 10 * ν * (ψ + ε)) (ε := ε) (fun i _ ↦ ?_) (fun i _ ↦ ?_)
+      (fun i _ ↦ hU _ _ ?_) hQ
   · simp only [hz₀, hzQ] at key
     exact key
   · refine (box_mono (hMM.trans hMn)).trans fun x hx ↦ ?_
