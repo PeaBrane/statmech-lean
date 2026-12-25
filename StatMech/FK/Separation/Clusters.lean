@@ -46,7 +46,8 @@ def merge {V : Type*} (C : Finset (Finset V)) (K L : Finset V) : Finset (Finset 
   insert (K ∪ L) ((C.erase K).erase L)
 
 /-- A merge does not change the partition if the two cells are the same. -/
-theorem merge_self {V : Type*} {C : Finset (Finset V)} {K : Finset V} (hK : K ∈ C) : merge C K K = C := by
+theorem merge_self {V : Type*} {C : Finset (Finset V)} {K : Finset V} (hK : K ∈ C) :
+    merge C K K = C := by
   rw [merge, union_self, erase_eq_of_notMem (notMem_erase K C), insert_erase hK]
 
 theorem prod_merge {V : Type*} {C : Finset (Finset V)} {c : V → Finset V} (h : IsCells C c)

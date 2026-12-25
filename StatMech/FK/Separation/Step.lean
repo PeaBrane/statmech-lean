@@ -1,6 +1,6 @@
 module
 
-public import StatMech.FK.Separation.Sums
+public import StatMech.FK.Separation.Shift
 public import StatMech.FK.Separation.Scalar
 
 /-!

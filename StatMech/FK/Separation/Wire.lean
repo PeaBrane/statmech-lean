@@ -101,9 +101,10 @@ theorem prod_addTwo (g : Finset (V ⊕ Bool) → ℝ) : ∏ K ∈ G.addTwo.clust
 /-- The set `K` meets `T`. -/
 def Meets (T : Set V) (K : Finset V) : Prop := ∃ x ∈ K, x ∈ T
 
+variable (G) in
 omit [Fintype V] in
 /-- The network in which all vertices of `T` are identified. They become the vertex `none`. -/
-def wire (G : Network V E) (T : Set V) : Network (Option {x // x ∉ T}) E where
+def wire (T : Set V) : Network (Option {x // x ∉ T}) E where
   src e := if h : G.src e ∈ T then none else some ⟨G.src e, h⟩
   dst e := if h : G.dst e ∈ T then none else some ⟨G.dst e, h⟩
 
