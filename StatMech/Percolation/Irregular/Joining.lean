@@ -187,6 +187,30 @@ def between (X Y : Finset V) : Finset E :=
   {e | (G.src e ∈ X ∧ G.dst e ∈ Y) ∨ (G.src e ∈ Y ∧ G.dst e ∈ X)}
 
 omit [Fintype V] in
+theorem mem_between {X Y : Finset V} {e : E} : e ∈ between G X Y ↔
+    (G.src e ∈ X ∧ G.dst e ∈ Y) ∨ (G.src e ∈ Y ∧ G.dst e ∈ X) := by
+  simp [between]
+
+theorem star_subset (v : V) : star G v ⊆ between G {v} {v}ᶜ := fun e he ↦ by
+  have he := (mem_filter.mp he).2
+  rw [mem_between]
+  simpa only [mem_singleton, mem_compl, and_comm (a := G.dst e = v)] using he
+
+omit [Fintype V] in
+theorem star_inter_subset {v w : V} (h : v ≠ w) :
+    star G v ∩ star G w ⊆ between G {v} {w} := fun e he ↦ by
+  obtain ⟨h₁, h₂⟩ := mem_inter.mp he
+  have h₁ := (mem_filter.mp h₁).2
+  have h₂ := (mem_filter.mp h₂).2
+  rw [mem_between]
+  simp only [mem_singleton]
+  rcases h₁ with ⟨h₁, h₃⟩ | ⟨h₁, h₃⟩ <;> rcases h₂ with ⟨h₂, h₄⟩ | ⟨h₂, h₄⟩
+  · exact absurd (h₁.symm.trans h₂) h
+  · exact .inl ⟨h₁, h₂⟩
+  · exact .inr ⟨h₂, h₁⟩
+  · exact absurd (h₁.symm.trans h₂) h
+
+omit [Fintype V] in
 /-- **Heavy vertices.** Suppose that at least `w` edges on average cross every division of `H` into
 `S` and `H \ S` with the property `Q`. Then no union of clusters divides `H` in this way, up to a
 probability of at most `2 ^ |H| exp (-w)`. -/
