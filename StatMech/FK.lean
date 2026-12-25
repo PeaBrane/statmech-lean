@@ -5,6 +5,7 @@ public import StatMech.FK.OneArm
 public import StatMech.FK.Reflection
 public import StatMech.FK.Relabel
 public import StatMech.FK.RimAxis
+public import StatMech.FK.Separation
 public import StatMech.FK.SquareDuality
 public import StatMech.FK.SquareOrthogonal
 public import StatMech.FK.Tiles.MixedDifference
