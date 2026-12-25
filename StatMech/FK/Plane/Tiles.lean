@@ -61,6 +61,49 @@ theorem pr_split (S T : Set Pt) : pr J hq D (Split m D S T) =
     exact ⟨x, hx, y, hy, x.property, y.property, large_iff.mp h₁, large_iff.mp h₂,
       fun h ↦ h₃ (linked_iff_conn.mpr h)⟩
 
+/-- A long connection has many points. -/
+theorem wide_of_conn {L n : ℕ} {ω : Finset (Sym2 Pt)} (hω : Short L ω) (hL : 1 ≤ L) {x x' : Pt}
+    (h : Conn D ω x x') (hx : x ∈ D) {i : Fin 2} (hi : (n * L : ℤ) ≤ |x' i - x i|) :
+    Wide n D x ω := by
+  obtain ⟨σ, hσ, hi⟩ : ∃ σ : ℤ, (σ = 1 ∨ σ = -1) ∧ (n * L : ℤ) ≤ σ * (x' i - x i) := by
+    rcases abs_cases (x' i - x i) with h₁ | h₁
+    · exact ⟨1, .inl rfl, by omega⟩
+    · exact ⟨-1, .inr rfl, by omega⟩
+  let T : Finset Pt := {y ∈ D | Conn D ω x y}
+  have hL₀ : (0 : ℤ) < L := by exact_mod_cast hL
+  have key : range n ⊆ T.image fun y ↦ (σ * (y i - x i) / L).toNat := by
+    intro j hj
+    have hj : (j : ℤ) + 1 ≤ n := by exact_mod_cast mem_range.mp hj
+    obtain ⟨y, hy, h₁, h₂⟩ : ∃ y, Conn D ω x y ∧ (j * L : ℤ) ≤ σ * (y i - x i) ∧
+        σ * (y i - x i) < j * L + L := by
+      rcases Nat.eq_zero_or_pos j with rfl | hj₀
+      · refine ⟨x, .refl, ?_, ?_⟩ <;> rw [sub_self, mul_zero] <;> push_cast <;> omega
+      · have hj₁ : (0 : ℤ) < j * L := by positivity
+        have h₃ : (j * L : ℤ) + L ≤ n * L := by nlinarith
+        rcases h.exists_exit (S' := {y | σ * (y i - x i) < j * L})
+          (by change σ * (x i - x i) < j * L; rw [sub_self, mul_zero]; exact hj₁) with
+          h₄ | ⟨a, b, h₄, ha, hb, hb', hab⟩
+        · have h₅ : σ * (x' i - x i) < j * L := (h₄.mem ⟨hx, by
+            change σ * (x i - x i) < j * L
+            rw [sub_self, mul_zero]
+            exact hj₁⟩).2
+          omega
+        · have h₈ := h₄.mem ⟨hx, by
+            change σ * (x i - x i) < j * L
+            rw [sub_self, mul_zero]
+            exact hj₁⟩
+          have h₅ : σ * (a i - x i) < j * L := h₈.2
+          have h₆ : (j * L : ℤ) ≤ σ * (b i - x i) := not_lt.mp hb'
+          have h₇ := abs_le.mp (hω a b hab i)
+          refine ⟨b, (h₄.mono Set.inter_subset_left subset_rfl).tail ⟨h₈.1, hb, hab⟩, h₆, ?_⟩
+          rcases hσ with rfl | rfl <;> omega
+    refine mem_image.mpr ⟨y, mem_filter.mpr ⟨hy.mem hx, hy⟩, ?_⟩
+    have h₃ : σ * (y i - x i) / L = j := by
+      rw [Int.ediv_eq_iff_of_pos hL₀]
+      constructor <;> linarith
+    rw [h₃, Int.toNat_natCast]
+  exact (card_range n).symm.trans_le ((card_le_card key).trans card_image_le)
+
 theorem exists_lower (hF : FiniteRange J F) :
     ∃ j₀ : ℝ≥0, 0 < j₀ ∧ ∀ x y, J s(x, y) ≠ 0 → j₀ ≤ J s(x, y) := by
   rcases (F.filter fun u ↦ J s(0, u) ≠ 0).eq_empty_or_nonempty with h | h

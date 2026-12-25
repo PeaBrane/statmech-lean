@@ -316,6 +316,65 @@ theorem freeTheta_le_wiredTheta (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ
   have : Nonempty {Δ : Finset V // Λ.val ⊆ Δ} := ⟨⟨Λ.val, Subset.rfl⟩⟩
   exact ciSup_le fun Δ ↦ freeArm_le_wiredArm hJ hq Λ.property Δ.property
 
+/-- Let the free box `Δ` contain all neighbors of `Λ`. After the outside of `Λ` is wired, the arms
+from `K` have the same probability as in the wired box `Λ`. -/
+theorem chance_wire_free (hq₀ : 0 < q) (h : Λ ⊆ Δ) (hnb : ∀ y ∈ Λ, ∀ z, 0 < J s(y, z) → z ∈ Δ)
+    {K : Set V} (hK : K ⊆ Λ) :
+    chance (((wiredBoxNet Δ).wireSet (outBox Λ Δ)).fk (boxAct J (fun _ ↦ 0) Δ)
+      (boxAct_nonneg fun _ ↦ le_rfl) q hq₀) ((wiredBoxNet Δ).Joined
+        {o | ∃ y : Δ, y.val ∈ K ∧ o = some y} (outBox Λ Δ)) =
+      chance (wiredBox J q hq₀ Λ) fun A ↦
+        ∃ y : Λ, y.val ∈ K ∧ (wiredBoxNet Λ).Linked A (some y) none := by
+  have h₀ : ∀ y : V, (0 : ℝ) ≤ (fun _ ↦ 0 : V → ℝ) y := fun _ ↦ le_rfl
+  have h₂ := (lumps_wired Λ Δ).chance_eq (boxAct_nonneg (J := J) h₀) hq₀ fun A ↦
+    ∃ y : Λ, y.val ∈ K ∧ (wiredBoxNet Λ).Linked A (some y) none
+  have hact : boxAct J (fun y ↦ 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ)) Λ =
+      boxAct J (fun y ↦ ∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ)) Λ := by
+    have hw : ∀ y ∈ Λ, 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ) =
+        ∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ) := by
+      intro y hy
+      rw [zero_add]
+      symm
+      have hz : ∀ z ∉ Δ, (J s(y, z) : ℝ) = 0 := fun z hz ↦ by
+        rw [NNReal.coe_eq_zero]
+        by_contra hne
+        exact hz (hnb y hy z (pos_of_ne_zero hne))
+      rw [tsum_eq_sum (s := (Δ \ Λ).subtype (· ∉ Λ)) fun z hz' ↦ hz _ fun hzΔ ↦
+        hz' (mem_subtype.mpr (mem_sdiff.mpr ⟨hzΔ, z.property⟩))]
+      exact sum_subtype_of_mem (fun z ↦ (J s(y, z) : ℝ)) fun z hz ↦ (mem_sdiff.mp hz).2
+    exact le_antisymm (boxAct_mono fun y hy ↦ (hw y hy).le) (boxAct_mono fun y hy ↦ (hw y hy).ge)
+  simp only [lumpAct_wired h, hact] at h₂
+  refine Eq.trans (congrArg _ (funext fun A ↦ propext ?_)) h₂
+  constructor
+  · rintro ⟨_, ⟨y, hy, rfl⟩, hz⟩
+    obtain ⟨a, ha, hl⟩ := (toOutside_lump (hK hy) h A).mpr ⟨_, rfl, hz⟩
+    exact ⟨a, ha ▸ hy, hl⟩
+  · rintro ⟨y, hy, hl⟩
+    obtain ⟨_, rfl, hz⟩ := (toOutside_lump y.property h A).mp ⟨y, rfl, hl⟩
+    exact ⟨_, ⟨⟨y.val, h y.property⟩, hy, rfl⟩, hz⟩
+
+/-- An arm from a set in a free box is at most as likely as in a smaller wired box. -/
+theorem free_le_wired (hq : 1 ≤ q) (h : Λ ⊆ Δ) (hnb : ∀ y ∈ Λ, ∀ z, 0 < J s(y, z) → z ∈ Δ)
+    {K : Set V} (hK : K ⊆ Λ) :
+    chance (freeBox J q (zero_lt_one.trans_le hq) Δ)
+        (fun A ↦ ∃ y z : Δ, y.val ∈ K ∧ z.val ∉ Λ ∧ (boxNet Δ).Linked A y z) ≤
+      chance (wiredBox J q (zero_lt_one.trans_le hq) Λ) fun A ↦
+        ∃ y : Λ, y.val ∈ K ∧ (wiredBoxNet Λ).Linked A (some y) none := by
+  have hq₀ := zero_lt_one.trans_le hq
+  have h₀ : ∀ y : V, (0 : ℝ) ≤ (fun _ ↦ 0 : V → ℝ) y := fun _ ↦ le_rfl
+  let S : Set (Option Δ) := {o | ∃ y : Δ, y.val ∈ K ∧ o = some y}
+  have hP : Monotone ((wiredBoxNet Δ).Joined S (outBox Λ Δ)) :=
+    fun A B hAB ⟨y, hy, z, hz, hl⟩ ↦ ⟨y, hy, z, hz, linked_mono _ _ hAB hl⟩
+  have hL := lumps_free Δ
+  have h₁ := hL.chance_eq (fun e ↦ sub_nonneg.mpr (Real.one_le_exp (J e.val).coe_nonneg)) hq₀
+    ((wiredBoxNet Δ).Joined S (outBox Λ Δ))
+  simp only [lumpAct_free] at h₁
+  rw [← chance_wire_free hq₀ h hnb hK]
+  refine le_trans ?_ (chance_le_wire (boxAct_nonneg h₀) hq (outBox Λ Δ) hP)
+  rw [← h₁]
+  exact chance_mono _ fun A ⟨y, z, hy, hz, hl⟩ ↦
+    ⟨some y, ⟨y, hy, rfl⟩, some z, inBox_some_of_not hz, hL.linked_of hl⟩
+
 /-- Lemma 2.1 of Wu and Yang for a box: a wired box `Λ` inside a free box `Δ` that contains all
 neighbors of `Λ`, and arms that start in a set `K`. -/
 theorem free_apart_le (hq : 1 ≤ q) (hq₂ : q < 2) (h : Λ ⊆ Δ)
@@ -349,35 +408,7 @@ theorem free_apart_le (hq : 1 ≤ q) (hq₂ : q < 2) (h : Λ ⊆ Δ)
       have hz : inBox Λ (some z) = none := hz
       rw [inBox_some hzΛ] at hz
       exact absurd hz (by simp)
-  have hwire : chance ((N.wireSet W).fk (boxAct J (fun _ ↦ 0) Δ) (boxAct_nonneg h₀) q hq₀)
-      (N.Joined S W) = chance (wiredBox J q hq₀ Λ) fun A ↦
-        ∃ y : Λ, y.val ∈ K ∧ (wiredBoxNet Λ).Linked A (some y) none := by
-    have h₂ := (lumps_wired Λ Δ).chance_eq (boxAct_nonneg (J := J) h₀) hq₀ fun A ↦
-      ∃ y : Λ, y.val ∈ K ∧ (wiredBoxNet Λ).Linked A (some y) none
-    have hact : boxAct J (fun y ↦ 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ)) Λ =
-        boxAct J (fun y ↦ ∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ)) Λ := by
-      have hw : ∀ y ∈ Λ, 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ) =
-          ∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ) := by
-        intro y hy
-        rw [zero_add]
-        symm
-        have hz : ∀ z ∉ Δ, (J s(y, z) : ℝ) = 0 := fun z hz ↦ by
-          rw [NNReal.coe_eq_zero]
-          by_contra hne
-          exact hz (hnb y hy z (pos_of_ne_zero hne))
-        rw [tsum_eq_sum (s := (Δ \ Λ).subtype (· ∉ Λ)) fun z hz' ↦ hz _ fun hzΔ ↦
-          hz' (mem_subtype.mpr (mem_sdiff.mpr ⟨hzΔ, z.property⟩))]
-        exact sum_subtype_of_mem (fun z ↦ (J s(y, z) : ℝ)) fun z hz ↦ (mem_sdiff.mp hz).2
-      exact le_antisymm (boxAct_mono fun y hy ↦ (hw y hy).le) (boxAct_mono fun y hy ↦ (hw y hy).ge)
-    simp only [lumpAct_wired h, hact] at h₂
-    refine Eq.trans (congrArg _ (funext fun A ↦ propext ?_)) h₂
-    constructor
-    · rintro ⟨_, ⟨y, hy, rfl⟩, hz⟩
-      obtain ⟨a, ha, hl⟩ := (toOutside_lump (hK hy) h A).mpr ⟨_, rfl, hz⟩
-      exact ⟨a, ha ▸ hy, hl⟩
-    · rintro ⟨y, hy, hl⟩
-      obtain ⟨_, rfl, hz⟩ := (toOutside_lump y.property h A).mp ⟨y, rfl, hl⟩
-      exact ⟨_, ⟨⟨y.val, h y.property⟩, hy, rfl⟩, hz⟩
+  have hwire := chance_wire_free (J := J) hq₀ h hnb hK
   have key := N.fk_apart_le (boxAct_nonneg (J := J) h₀) hq hq₂ S W
   rw [chance_not, chance_not, hwire] at key
   linarith

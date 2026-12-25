@@ -36,48 +36,6 @@ theorem exists_near_sup {f : Finset Pt → ℝ} (hf : ∀ D, f D ≤ 1) {δ : �
   obtain ⟨D₀, h⟩ := exists_lt_of_lt_ciSup (show (⨆ D, f D) - δ < ⨆ D, f D by linarith)
   exact ⟨D₀, fun D ↦ by linarith [le_ciSup hb D]⟩
 
-/-- A long connection has many points. -/
-theorem wide_of_conn (hω : Short L ω) (hL : 1 ≤ L) {x x' : Pt} (h : Conn D ω x x') (hx : x ∈ D)
-    {i : Fin 2} (hi : (n * L : ℤ) ≤ |x' i - x i|) : Wide n D x ω := by
-  obtain ⟨σ, hσ, hi⟩ : ∃ σ : ℤ, (σ = 1 ∨ σ = -1) ∧ (n * L : ℤ) ≤ σ * (x' i - x i) := by
-    rcases abs_cases (x' i - x i) with h₁ | h₁
-    · exact ⟨1, .inl rfl, by omega⟩
-    · exact ⟨-1, .inr rfl, by omega⟩
-  let T : Finset Pt := {y ∈ D | Conn D ω x y}
-  have hL₀ : (0 : ℤ) < L := by exact_mod_cast hL
-  have key : range n ⊆ T.image fun y ↦ (σ * (y i - x i) / L).toNat := by
-    intro j hj
-    have hj : (j : ℤ) + 1 ≤ n := by exact_mod_cast mem_range.mp hj
-    obtain ⟨y, hy, h₁, h₂⟩ : ∃ y, Conn D ω x y ∧ (j * L : ℤ) ≤ σ * (y i - x i) ∧
-        σ * (y i - x i) < j * L + L := by
-      rcases Nat.eq_zero_or_pos j with rfl | hj₀
-      · refine ⟨x, .refl, ?_, ?_⟩ <;> rw [sub_self, mul_zero] <;> push_cast <;> omega
-      · have hj₁ : (0 : ℤ) < j * L := by positivity
-        have h₃ : (j * L : ℤ) + L ≤ n * L := by nlinarith
-        rcases h.exists_exit (S' := {y | σ * (y i - x i) < j * L})
-          (by change σ * (x i - x i) < j * L; rw [sub_self, mul_zero]; exact hj₁) with
-          h₄ | ⟨a, b, h₄, ha, hb, hb', hab⟩
-        · have h₅ : σ * (x' i - x i) < j * L := (h₄.mem ⟨hx, by
-            change σ * (x i - x i) < j * L
-            rw [sub_self, mul_zero]
-            exact hj₁⟩).2
-          omega
-        · have h₈ := h₄.mem ⟨hx, by
-            change σ * (x i - x i) < j * L
-            rw [sub_self, mul_zero]
-            exact hj₁⟩
-          have h₅ : σ * (a i - x i) < j * L := h₈.2
-          have h₆ : (j * L : ℤ) ≤ σ * (b i - x i) := not_lt.mp hb'
-          have h₇ := abs_le.mp (hω a b hab i)
-          refine ⟨b, (h₄.mono Set.inter_subset_left subset_rfl).tail ⟨h₈.1, hb, hab⟩, h₆, ?_⟩
-          rcases hσ with rfl | rfl <;> omega
-    refine mem_image.mpr ⟨y, mem_filter.mpr ⟨hy.mem hx, hy⟩, ?_⟩
-    have h₃ : σ * (y i - x i) / L = j := by
-      rw [Int.ediv_eq_iff_of_pos hL₀]
-      constructor <;> linarith
-    rw [h₃, Int.toNat_natCast]
-  exact (card_range n).symm.trans_le ((card_le_card key).trans card_image_le)
-
 /-- The cluster of `x` in the box of radius `m` around `z` comes close to the boundary. -/
 def Reach (L : ℕ) (z : Pt) (m : ℕ) (x : Pt) (ω : Finset (Sym2 Pt)) : Prop :=
   ∃ x', (∃ i, m < |x' i - z i| + L) ∧ Conn (box z m) ω x x'
