@@ -328,7 +328,7 @@ theorem rc_separation (hq : 1 ≤ q) (hq₂ : q < 2) {ν : V → ℝ} (hν : ∀
 theorem rc_apart_le_of_exponent (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (h₁ : 100 * t ≤ 2 - q)
     (h₂ : 1000 * (q - 1) * t ≤ q * (2 - q)) (S T : Set V) :
     chance (G.rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ≤
-      chance ((G.wire T).rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ^
+      chance ((G.wireSet T).rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ^
         (t ^ 2) := by
   have hv := activity_nonneg hp
   have hq₀ : 0 < q := zero_lt_one.trans_le hq
@@ -348,14 +348,14 @@ theorem rc_apart_le_of_exponent (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (h₁ : 10
     exacts [(pow_pos hq₀ _).le, le_rfl]
   -- The wired law, with the additional cluster divided out.
   have w₁ : total (activity p) (sure p) (unsure p)
-      ((G.wire T).eventMass q fun A ↦ ¬ G.Joined S T A) = q * N := by
+      ((G.wireSet T).eventMass q fun A ↦ ¬ G.Joined S T A) = q * N := by
     rw [← total_const_mul]
     refine total_congr fun X _ ↦ ?_
-    rw [eventMass_eq (not_joined_iff (G := G)), count_wire, pow_succ', mul_ite, mul_zero]
+    rw [eventMass_eq (not_joined_iff (G := G)), count_wireSet, pow_succ', mul_ite, mul_zero]
     rfl
-  have w₂ : total (activity p) (sure p) (unsure p) (fun X ↦ q ^ (G.wire T).count X) = q * W := by
+  have w₂ : total (activity p) (sure p) (unsure p) (fun X ↦ q ^ (G.wireSet T).count X) = q * W := by
     rw [← total_const_mul]
-    exact total_congr fun X _ ↦ by rw [count_wire, pow_succ', Separation.wiredWeight]
+    exact total_congr fun X _ ↦ by rw [count_wireSet, pow_succ', Separation.wiredWeight]
   rw [rc_chance, rc_chance, w₁, w₂, mul_div_mul_left _ _ hq₀.ne', Real.div_rpow hN hW.le,
     div_le_div_iff₀ hZ (Real.rpow_pos_of_pos hW _)]
   linarith
@@ -363,7 +363,7 @@ theorem rc_apart_le_of_exponent (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (h₁ : 10
 /-- Lemma 2.1 of Wu and Yang. -/
 theorem rc_apart_le (hq : 1 ≤ q) (hq₂ : q < 2) (S T : Set V) :
     chance (G.rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ≤
-      chance ((G.wire T).rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ^
+      chance ((G.wireSet T).rc p hp q (zero_lt_one.trans_le hq)) (fun A ↦ ¬ G.Joined S T A) ^
         (((2 - q) / 500) ^ 2) := by
   obtain ⟨ht, h₁, h₂⟩ := exponent_mem hq₂
   exact G.rc_apart_le_of_exponent hp hq ht h₁ h₂ S T
@@ -372,11 +372,11 @@ theorem rc_apart_le (hq : 1 ≤ q) (hq₂ : q < 2) (S T : Set V) :
 factor. -/
 theorem rc_joined_ge_of_exponent (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (h₁ : 100 * t ≤ 2 - q)
     (h₂ : 1000 * (q - 1) * t ≤ q * (2 - q)) (S T : Set V) :
-    t ^ 2 * chance ((G.wire T).rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T) ≤
+    t ^ 2 * chance ((G.wireSet T).rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T) ≤
       chance (G.rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T) := by
   have key := G.rc_apart_le_of_exponent hp hq ht h₁ h₂ S T
   rw [chance_not, chance_not] at key
-  set x := chance ((G.wire T).rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T)
+  set x := chance ((G.wireSet T).rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T)
   have hx : x ≤ 1 := chance_le_one _ _
   have h := rpow_one_add_le_one_add_mul_self (s := -x) (p := t ^ 2) (by linarith)
     (sq_nonneg t) (by nlinarith)
@@ -385,7 +385,7 @@ theorem rc_joined_ge_of_exponent (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (h₁ : 1
 
 /-- The second form of Lemma 2.1 of Wu and Yang. -/
 theorem rc_joined_ge (hq : 1 ≤ q) (hq₂ : q < 2) (S T : Set V) :
-    ((2 - q) / 500) ^ 2 * chance ((G.wire T).rc p hp q (zero_lt_one.trans_le hq))
+    ((2 - q) / 500) ^ 2 * chance ((G.wireSet T).rc p hp q (zero_lt_one.trans_le hq))
         (G.Joined S T) ≤
       chance (G.rc p hp q (zero_lt_one.trans_le hq)) (G.Joined S T) := by
   obtain ⟨ht, h₁, h₂⟩ := exponent_mem hq₂

@@ -104,13 +104,13 @@ def Meets (T : Set V) (K : Finset V) : Prop := ∃ x ∈ K, x ∈ T
 variable (G) in
 omit [Fintype V] in
 /-- The network in which all vertices of `T` are identified. They become the vertex `none`. -/
-def wire (T : Set V) : Network (Option {x // x ∉ T}) E where
+def wireSet (T : Set V) : Network (Option {x // x ∉ T}) E where
   src e := if h : G.src e ∈ T then none else some ⟨G.src e, h⟩
   dst e := if h : G.dst e ∈ T then none else some ⟨G.dst e, h⟩
 
 /-- The clusters of the wired graph are those that do not meet `T`, and one more. -/
-theorem count_wire (T : Set V) (A : Finset E) :
-    (G.wire T).count A = #{K ∈ G.clusters A | ¬ Meets T K} + 1 := by
+theorem count_wireSet (T : Set V) (A : Finset E) :
+    (G.wireSet T).count A = #{K ∈ G.clusters A | ¬ Meets T K} + 1 := by
   let π : V → Option {x // x ∉ T} := fun x ↦ if h : x ∈ T then none else some ⟨x, h⟩
   let ι : Finset V → Finset (Option {x // x ∉ T}) := fun K ↦
     univ.filter fun o ↦ ∃ y ∈ K, π y = o ∧ y ∉ T
@@ -129,11 +129,11 @@ theorem count_wire (T : Set V) (A : Finset E) :
     obtain ⟨y, -, hy, hyT⟩ := (mem_filter.mp h).2
     rw [hπ hyT] at hy
     exact absurd hy (by simp)
-  have hmap : ∀ {x y}, G.Linked A x y → (G.wire T).Linked A (π x) (π y) := fun h ↦
+  have hmap : ∀ {x y}, G.Linked A x y → (G.wireSet T).Linked A (π x) (π y) := fun h ↦
     linked_map (f := π) (fun _ ↦ rfl) (fun _ ↦ rfl) h
   -- A cluster that does not meet `T` stays a cluster.
   have hfree : ∀ {x} (h : x ∉ T), ¬ Meets T (G.cluster A x) →
-      (G.wire T).cluster A (some ⟨x, h⟩) = ι (G.cluster A x) := by
+      (G.wireSet T).cluster A (some ⟨x, h⟩) = ι (G.cluster A x) := by
     intro x h hx
     have hK : ∀ z, some z ∈ ι (G.cluster A x) ↔ z.val ∈ G.cluster A x := fun z ↦ hι z.property
     have hπK : ∀ z, π z ∈ ι (G.cluster A x) ↔ z ∈ G.cluster A x := by
@@ -146,7 +146,7 @@ theorem count_wire (T : Set V) (A : Finset E) :
     rw [mem_cluster]
     constructor
     · intro ho
-      have := (G.wire T).eq_of_compatible A (σ := fun o ↦ o ∈ ι (G.cluster A x))
+      have := (G.wireSet T).eq_of_compatible A (σ := fun o ↦ o ∈ ι (G.cluster A x))
         (fun e he ↦ propext ?_) ho
       · exact this.mp ((hι h).mpr ((G.isCells A).self x))
       · change π _ ∈ _ ↔ π _ ∈ _
@@ -157,7 +157,7 @@ theorem count_wire (T : Set V) (A : Finset E) :
       · exact absurd ho (hnone _)
       · have := hmap (mem_cluster.mp ((hK z).mp ho))
         rwa [hπ h, hπ z.property] at this
-  have hset : (G.wire T).clusters A = insert ((G.wire T).cluster A none)
+  have hset : (G.wireSet T).clusters A = insert ((G.wireSet T).cluster A none)
       ({K ∈ G.clusters A | ¬ Meets T K}.image ι) := by
     ext K
     rw [mem_insert, mem_image]
@@ -173,12 +173,12 @@ theorem count_wire (T : Set V) (A : Finset E) :
         exact .inl (cluster_eq this)
       · exact .inr ⟨_, mem_filter.mpr ⟨(G.isCells A).mem x, hm⟩, (hfree hx hm).symm⟩
     · rintro (rfl | ⟨L, hL, rfl⟩)
-      · exact ((G.wire T).isCells A).mem _
+      · exact ((G.wireSet T).isCells A).mem _
       · obtain ⟨hL, hm⟩ := mem_filter.mp hL
         obtain ⟨x, rfl⟩ := (mem_clusters _ _).mp hL
         have hx : x ∉ T := fun hx ↦ hm ⟨x, (G.isCells A).self x, hx⟩
         rw [← hfree hx hm]
-        exact ((G.wire T).isCells A).mem _
+        exact ((G.wireSet T).isCells A).mem _
   rw [← card_clusters, hset, card_insert_of_notMem, card_image_of_injOn]
   · intro K hK L hL h
     have key : ∀ {K L}, ¬ Meets T K → ι K = ι L → K ⊆ L := fun hK h x hx ↦
@@ -187,7 +187,7 @@ theorem count_wire (T : Set V) (A : Finset E) :
     exact (key (mem_filter.mp hK).2 h).antisymm (key (mem_filter.mp hL).2 h.symm)
   · intro h
     obtain ⟨K, -, hK⟩ := mem_image.mp h
-    exact hnone K (hK ▸ ((G.wire T).isCells A).self none)
+    exact hnone K (hK ▸ ((G.wireSet T).isCells A).self none)
 
 end StatMech.Network
 
