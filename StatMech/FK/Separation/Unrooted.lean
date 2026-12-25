@@ -222,7 +222,6 @@ theorem slope_ge (h : d.Valid) (hv : ∀ e, 0 ≤ v e) {C R : Finset E} {i : V} 
 
 /-- The generating function at the larger field is bounded by the sum over `D`. -/
 theorem colorSum_le (h : d.Valid) (hv : ∀ e, 0 ≤ v e) {C R : Finset E}
-    (hD : 0 < cellSum v G C R d.sepWeight)
     (hi : ∀ i, 0 < d.B i → ∀ r, 0 ≤ r →
       (d.atRoot {i} (fun x ↦ r * d.B x) i).Holds v G C R) :
     cellSum v G C R d.sepWeight * ((d.t / d.enlarge) ^ 2 *
@@ -337,7 +336,7 @@ theorem holds_of_roots (h : d.Valid) (hroot : d.root = none) (hv : ∀ e, 0 ≤ 
     rw [hz, Real.zero_rpow (by positivity)]
   obtain ⟨hlow, p₄, p₅⟩ := lower_bound h hroot hv hD
   have hup := upper_bound (v := v) (G := G) h hroot hv (C := C) (R := R)
-  have hmid := le_of_mul_le_mul_left ((colorSum_le h hv hD hi).trans hlow) hD
+  have hmid := le_of_mul_le_mul_left ((colorSum_le h hv hi).trans hlow) hD
   have hlog := Real.log_le_log (mul_pos h₁ hpow) h₀
   rw [Real.log_mul h₁.ne' hpow.ne', Real.log_rpow p₃, Real.log_mul hD.ne' (by positivity),
     Real.log_rpow hM] at hlog
