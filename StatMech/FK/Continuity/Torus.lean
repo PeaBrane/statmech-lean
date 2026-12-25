@@ -194,25 +194,27 @@ theorem chance_box_le [NeZero N] {q : ℝ} (hq : 1 ≤ q)
       chance (pairLaw (wrap J F N) q (zero_lt_one.trans_le hq)) P :=
   chance_box_le_pair hΛN (fun x _ y _ ↦ hF.le_wrap x y) hq hP
 
+/-- The wired law is invariant under translations. -/
+theorem wiredArm_add {q : ℝ} (hq : 0 < q) {Λ : Finset (Fin d → ℤ)} {x : Fin d → ℤ}
+    (a : Fin d → ℤ) (hx : x ∈ Λ) :
+    wiredArm J q hq (x + a) (Λ.image (· + a)) = wiredArm J q hq x Λ := by
+  refine wiredArm_image (ψ := (· + a)) (add_left_injective a).injOn
+    (fun x _ y _ ↦ hF.inv a x y) (fun x _ ↦ ?_) hq hx
+  have h₁ := (hF.summable x).sum_add_tsum_subtype_compl Λ
+  have h₂ := (hF.summable (x + a)).sum_add_tsum_subtype_compl (Λ.image (· + a))
+  rw [sum_image (add_left_injective a).injOn, sum_congr rfl fun y _ ↦
+    congrArg NNReal.toReal (hF.inv a x y), (hF.hasSum _).tsum_eq] at h₂
+  rw [(hF.hasSum x).tsum_eq] at h₁
+  linarith
+
 /-- The probability of an infinite cluster is the same at all vertices. -/
 theorem wiredTheta_add {q : ℝ} (hq : 0 < q) (x a : Fin d → ℤ) :
     wiredTheta J q hq (x + a) = wiredTheta J q hq x := by
-  have harm : ∀ {Λ : Finset (Fin d → ℤ)} {x : Fin d → ℤ} (a : Fin d → ℤ), x ∈ Λ →
-      wiredArm J q hq (x + a) (Λ.image (· + a)) = wiredArm J q hq x Λ := by
-    intro Λ x a hx
-    refine wiredArm_image (ψ := (· + a)) (add_left_injective a).injOn
-      (fun x _ y _ ↦ hF.inv a x y) (fun x _ ↦ ?_) hq hx
-    have h₁ := (hF.summable x).sum_add_tsum_subtype_compl Λ
-    have h₂ := (hF.summable (x + a)).sum_add_tsum_subtype_compl (Λ.image (· + a))
-    rw [sum_image (add_left_injective a).injOn, sum_congr rfl fun y _ ↦
-      congrArg NNReal.toReal (hF.inv a x y), (hF.hasSum _).tsum_eq] at h₂
-    rw [(hF.hasSum x).tsum_eq] at h₁
-    linarith
   have hle : ∀ x a : Fin d → ℤ, wiredTheta J q hq (x + a) ≤ wiredTheta J q hq x := by
     intro x a
     have : Nonempty {Λ : Finset (Fin d → ℤ) // x ∈ Λ} := ⟨⟨{x}, mem_singleton_self x⟩⟩
     refine le_ciInf fun Λ ↦ ?_
-    rw [← harm a Λ.property]
+    rw [← hF.wiredArm_add hq a Λ.property]
     exact ciInf_le (f := fun Λ : {Λ : Finset (Fin d → ℤ) // x + a ∈ Λ} ↦
       wiredArm J q hq (x + a) Λ.val) ⟨0, Set.forall_mem_range.mpr fun Λ ↦ chance_nonneg _ _⟩
         ⟨Λ.val.image (· + a), mem_image_of_mem _ Λ.property⟩
