@@ -56,6 +56,7 @@ theorem sum_Ico_sqrt_le {n K : ℕ} (hn : 0 < n) (h : n ≤ K) :
     have : 1 + 2 * s * u ≤ 2 * u ^ 2 := by nlinarith [sq_nonneg (u - s)]
     nlinarith
 
+section Tiles
 variable {V E ι : Type*} [Fintype V] {G : Network V E} {H : ι → Finset V} {T : ι → Finset E}
   {A : Finset E} {v : E → ℝ} {q : ℝ}
 
@@ -256,14 +257,18 @@ theorem expect_share_mul_le (hv : ∀ e, 0 ≤ v e) (hq : 1 ≤ q)
   gcongr
   norm_num
 
-omit [LinearOrder ι] in
+end Tiles
+
+section Finite
+variable {V E : Type*} [Fintype V] [Fintype E] (G : Network V E)
+
 /-- **Two large clusters in one tile** (Lemma 3.1 of Wu and Yang, on a finite graph). Let `H i` be
 disjoint sets of vertices, each connected by a set `T i` of edges inside it. Sum over `i` the
 probability that two distinct clusters with at least `n` vertices meet `H i`, times a lower bound
 for the conditional probability that all edges of `T i` are open. The sum is at most `2 / √n` times
 the number of vertices. -/
-theorem sum_twoLarge_le (G : Network V E) {v : E → ℝ} (hv : ∀ e, 0 ≤ v e) {q : ℝ} (hq : 1 ≤ q)
-    {H : ι → Finset V} {T : ι → Finset E}
+theorem sum_twoLarge_le {v : E → ℝ} (hv : ∀ e, 0 ≤ v e) {q : ℝ} (hq : 1 ≤ q) {ι : Type*}
+    [Fintype ι] {H : ι → Finset V} {T : ι → Finset E}
     (hH : Pairwise fun i j ↦ Disjoint (H i) (H j))
     (hT : ∀ i, ∀ e ∈ T i, G.src e ∈ H i ∧ G.dst e ∈ H i)
     (hc : ∀ i, ∀ x ∈ H i, ∀ y ∈ H i, G.Linked (T i) x y) {n : ℕ} (hn : 0 < n) :
@@ -296,5 +301,7 @@ theorem sum_twoLarge_le (G : Network V E) {v : E → ℝ} (hv : ∀ e, 0 ≤ v e
   rw [expect_sum]
   refine (sum_le_sum fun z _ ↦ expect_share_mul_le hv hq hH hT z hn).trans ?_
   rw [sum_const, nsmul_eq_mul, card_univ]
+
+end Finite
 
 end StatMech.Network
