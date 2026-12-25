@@ -888,6 +888,46 @@ open StatMech.Network
 
 Couplings of infinite range are not treated, and neither is uniqueness of the infinite-volume measure at $\beta_c$.
 
+### Two dimensions
+
+For $d=2$ and $1\le q<2$ the same holds for all couplings on $\mathbb Z^2$ that are invariant under translations, of finite range, and connect the
+lattice. No reflection or rotation symmetry is assumed.
+
+- **Critical point.** [$\theta^1(\beta_c)=0$](../StatMech/FK/Plane/Critical.lean#L53), and therefore [$\theta^0(\beta_c)=0$](../StatMech/FK/Plane/Critical.lean#L67).
+- **Continuity.** $\theta^1$ is [continuous at $\beta_c$](../StatMech/FK/Plane/Critical.lean#L79).
+- **Percolation below.** If $\theta^1(\beta)>0$, then [$\theta^0(\beta')>0$ for some $\beta'<\beta$](../StatMech/FK/Plane/Critical.lean#L31).
+
+For the lattice $\mathbb Z^2$, the first item is part of Theorem 2 of [*The critical random-cluster model on transitive graphs with cluster weight below
+two*](https://doi.org/10.5281/zenodo.25620835), and the last item is Theorem 21 there. Theorem 2 also says that $0<\beta_c<\infty$ and that the free and the
+wired measure are equal at $\beta_c$. The first is proved here only for nearest neighbors, and the second is not proved here. The proof starts from
+$\theta^1(\beta)>0$ and finds an infinite cluster at a smaller parameter. It uses probabilities in finite volumes only.
+
+- **Arms and uniqueness.** By an inequality of Wu and Yang, a large box is likely to be joined to [the boundary of every finite domain around
+  it](../StatMech/FK/Plane/Arm.lean#L151). Two clusters that leave a much larger box around it are [likely to be joined inside](../StatMech/FK/Plane/Unique.lean#L242).
+- **Domains of polynomial size.** The [separation inequality](../StatMech/FK/Plane/Chain.lean#L43) and the bound for two large clusters near one point give
+  [connections over a distance of at least $2n$](../StatMech/FK/Plane/Chain.lean#L227) in a box of radius $54n^3$. So a large box is likely to be joined to
+  [the left or the right side](../StatMech/FK/Plane/Side.lean#L55) of a rectangle of width $2n$ and height $108n^3$.
+- **Two directions.** Comparing the places of these exits at two scales gives a connection to [a point at a horizontal distance of order
+  $n$](../StatMech/FK/Plane/Direction.lean#L287). Many copies of a domain [amplify](../StatMech/FK/Plane/Amplify.lean#L200) the vertical connections. At infinitely many scales this gives
+  [connections in both directions](../StatMech/FK/Plane/Two.lean#L342).
+- **Crossings.** They give the [crossings of long rectangles](../StatMech/FK/Plane/Start.lean#L169) at one scale. If the crossings at a scale $U$ fail with a small probability
+  $\chi$, then those at the scale $mU$ fail with probability [of order $\chi^2$](../StatMech/FK/Plane/Growth.lean#L162). The crossings at all larger scales form
+  [an infinite staircase](../StatMech/FK/Plane/Staircase.lean#L315).
+- **A smaller parameter.** The condition at the first scale concerns finite graphs, so it [still holds at some
+  $\beta'<\beta$](../StatMech/FK/Plane/Start.lean#L197).
+
+Paths that cross in the plane need not meet, since the edges can be long. The [gluing lemma](../StatMech/FK/Domains/Glue.lean#L162) below joins them.
+
+```lean
+import StatMech.FK.Plane.Critical
+
+open StatMech.Network
+#check exists_lt_freeTheta_pos_two
+#check wiredTheta_critical_eq_zero_two
+#check freeTheta_critical_eq_zero_two
+#check continuousAt_wiredTheta_critical_two
+```
+
 ### Gluing
 
 Let the vertices of a finite graph lie in a metric space. Let $A_0\subseteq D_A$, $B_1\subseteq D_B$ and $B_2$ be sets of vertices, and let

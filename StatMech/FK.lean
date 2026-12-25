@@ -11,6 +11,7 @@ public import StatMech.FK.Plane.Amplify
 public import StatMech.FK.Plane.Arm
 public import StatMech.FK.Plane.Chain
 public import StatMech.FK.Plane.Constants
+public import StatMech.FK.Plane.Critical
 public import StatMech.FK.Plane.Cross
 public import StatMech.FK.Plane.Direction
 public import StatMech.FK.Plane.Events
