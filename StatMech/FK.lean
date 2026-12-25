@@ -7,7 +7,9 @@ public import StatMech.FK.Domains.Glue
 public import StatMech.FK.FluxBasis
 public import StatMech.FK.Gluing.Bound
 public import StatMech.FK.OneArm
+public import StatMech.FK.Plane.Amplify
 public import StatMech.FK.Plane.Cross
+public import StatMech.FK.Plane.Direction
 public import StatMech.FK.Plane.Events
 public import StatMech.FK.Plane.Window
 public import StatMech.FK.Reflection

@@ -144,4 +144,22 @@ theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c
     exact ⟨⟨x', hAD x' hx'⟩, hx', ⟨z, hzD⟩, (linked_iff fun e ↦ by simp [mem_within]).mpr hz,
       y', hy', hzy⟩
 
+/-- The conclusion of the gluing lemma for the couplings `J` with the exponent `κ`. -/
+def Glues {V : Type*} [PseudoMetricSpace V] (J : Sym2 V → ℝ≥0) {q : ℝ} (hq : 1 ≤ q) (κ l R : ℝ) :
+    Prop :=
+  ∀ (D : Finset V) (DA DB A₀ B₁ B₂ : Set V), A₀ ⊆ DA → B₁ ⊆ DB →
+    (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ D → DB ⊆ D →
+    (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ D) → ∀ 𝓟 : Finset (Sym2 V) → Prop,
+    (∀ ω : Finset (Sym2 V), (∀ e ∈ ω, e ∈ D.sym2 ∧ J e ≠ 0) → 𝓟 ω → ∀ Y ⊆ DB, ∀ x ∈ B₁, ∀ y ∈ B₂,
+      x ∈ Y → y ∈ Y → Chain J Y x y → ∃ x' ∈ A₀, ∃ z, Conn DA ω x' z ∧ ∃ y' ∈ Y, dist z y' ≤ l) →
+    pr J hq D (fun ω ↦ (∃ x ∈ B₁, ∃ y ∈ B₂, Conn DB ω x y) ∧ ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn D ω x y) ≤
+      4 * pr J hq D (fun ω ↦ ¬ 𝓟 ω) ^ κ
+
+theorem exists_glues {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c : ℕ) :
+    ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 ∧ ∀ {V : Type u} [PseudoMetricSpace V] {J : Sym2 V → ℝ≥0} {l R : ℝ},
+      Local J a b c l R → Glues J hq κ l R := by
+  obtain ⟨κ, h₀, h₁, h⟩ := exists_pr_gluing_le.{u} hq ha b c
+  exact ⟨κ, h₀, h₁, fun hJ D DA DB A₀ B₁ B₂ h₂ h₃ h₄ h₅ h₆ h₇ h₈ 𝓟 h₉ ↦
+    h hJ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉⟩
+
 end StatMech.FKDomain
