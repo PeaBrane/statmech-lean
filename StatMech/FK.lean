@@ -19,7 +19,9 @@ public import StatMech.FK.Plane.Potential
 public import StatMech.FK.Plane.Scales
 public import StatMech.FK.Plane.Staircase
 public import StatMech.FK.Plane.Start
+public import StatMech.FK.Plane.Tiles
 public import StatMech.FK.Plane.Two
+public import StatMech.FK.Plane.Unique
 public import StatMech.FK.Plane.Window
 public import StatMech.FK.Plane.Zigzag
 public import StatMech.FK.Reflection

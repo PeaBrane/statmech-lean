@@ -26,6 +26,13 @@ theorem card_box (z : Pt) (u : ℕ) : #(box z u) = (2 * u + 1) ^ 2 := by
   rw [box, card_rect, sq]
   congr 1 <;> omega
 
+theorem exists_subset_box (Λ : Finset Pt) : ∃ r : ℕ, Λ ⊆ box 0 r := by
+  refine ⟨Λ.sup fun x ↦ univ.sup fun i ↦ (x i).natAbs, fun x hx ↦ mem_box.mpr fun i ↦ ?_⟩
+  have h₁ := le_sup (f := fun i ↦ (x i).natAbs) (mem_univ i)
+  have h₂ := le_sup (f := fun x : Pt ↦ univ.sup fun i ↦ (x i).natAbs) hx
+  rw [Pi.zero_apply, sub_zero, Int.abs_eq_natAbs]
+  exact_mod_cast h₁.trans h₂
+
 /-- **Large boxes have an arm in the wired law.** -/
 theorem exists_wired_arm (hF : FiniteRange J F) (hL : ∀ x y, J s(x, y) ≠ 0 → ∀ i, |x i - y i| ≤ L)
     (hq : 1 ≤ q) (h : 0 < wiredTheta J q (zero_lt_one.trans_le hq) 0) {δ : ℝ} (hδ : 0 < δ) :
@@ -40,12 +47,7 @@ theorem exists_wired_arm (hF : FiniteRange J F) (hL : ∀ x y, J s(x, y) ≠ 0 �
   set t := min 1 (δ / 6)
   have ht : 0 < t := by positivity
   obtain ⟨Λ₀, h₀, hΛ₀⟩ := exists_wiredArm_lt (J := J) hq₀ (show θ < θ * (1 + t) by nlinarith)
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, Λ₀ ⊆ box 0 r := by
-    refine ⟨Λ₀.sup fun x ↦ univ.sup fun i ↦ (x i).natAbs, fun x hx ↦ mem_box.mpr fun i ↦ ?_⟩
-    have h₁ := le_sup (f := fun i ↦ (x i).natAbs) (mem_univ i)
-    have h₂ := le_sup (f := fun x : Pt ↦ univ.sup fun i ↦ (x i).natAbs) hx
-    rw [Pi.zero_apply, sub_zero, Int.abs_eq_natAbs]
-    exact_mod_cast h₁.trans h₂
+  obtain ⟨r, hr⟩ := exists_subset_box Λ₀
   set K : ℕ := (2 * (2 * r + L) + 1) ^ 2 with hK
   obtain ⟨u₀, hu₀⟩ := exists_nat_ge (2 * K / (θ ^ 2 * δ))
   refine ⟨u₀, r, fun u hu z Δ hΔ ↦ ?_⟩
