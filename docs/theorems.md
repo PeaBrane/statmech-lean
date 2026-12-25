@@ -888,6 +888,28 @@ open StatMech.Network
 
 Couplings of infinite range are not treated, and neither is uniqueness of the infinite-volume measure at $\beta_c$.
 
+### Gluing
+
+Let the vertices of a finite graph lie in a metric space. Let $A_0\subseteq D_A$, $B_1\subseteq D_B$ and $B_2$ be sets of vertices, and let
+$D\supseteq D_A\cup D_B$. Suppose that an event $P$ forces the cluster of $A_0$ in $D_A$ to come within one edge length of every connected set in $D_B$
+that meets $B_1$ and $B_2$. Under [local conditions on the graph](../StatMech/FK/Gluing/Few.lean#L25), for every $q\ge1$,
+
+$$
+\mathbb P\bigl(B_1\leftrightarrow B_2\text{ in }D_B,\ A_0\not\leftrightarrow B_1\text{ in }D\bigr)\le4\,\mathbb P(P^c)^{\kappa} .
+$$
+
+[This](../StatMech/FK/Gluing/Bound.lean#L127) is Lemma 2.2 of [*The critical random-cluster model on transitive graphs with cluster weight below
+two*](https://doi.org/10.5281/zenodo.25620835). The exponent $\kappa>0$ depends only on $q$, on two bounds for the activities, and on the number of edges
+near a vertex.
+
+- **Random order.** Every vertex gets an independent random order of its neighbors. This order selects [one smallest open path](../StatMech/FK/Gluing/Least.lean#L104) from $B_1$ to
+  $B_2$. Let $K$ be the set of the vertices that are joined to $A_0$ in $D_A$ without coming close to this path.
+- **Few links.** If only $n$ vertices of the path can be linked to $K$ nearby, then closing a bounded number of edges for each of them
+  [destroys $P$](../StatMech/FK/Gluing/Few.lean#L325).
+- **Many links.** Otherwise we open $s$ of the links. The smallest path [stays the same](../StatMech/FK/Gluing/Rewire.lean#L207) if we exchange two
+  numbers in the order at some of its vertices. The new configuration [determines the choice of the links](../StatMech/FK/Gluing/Rewire.lean#L226), so
+  [many links are unlikely](../StatMech/FK/Gluing/Many.lean#L145).
+
 ## Zeros of the Ising partition function
 
 Take an Ising model on a finite network with couplings $J_e\ge0$ and complex magnetic fields $h_v$. The partition function
