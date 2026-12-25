@@ -411,29 +411,33 @@ theorem tendsto_chance_box {ι : Type*} {l : Filter ι} {Λ : Finset V} {w : ι 
     (tendsto_finsetSum _ fun A _ ↦ hmass A)
     ((wiredBoxNet Λ).fk (boxAct J w' Λ) (boxAct_nonneg hw') q hq).pos.ne'
 
+/-- The free box inside the graph with one more vertex. -/
+theorem lumps_free (Δ : Finset V) : Lumps (boxNet Δ) (wiredBoxNet Δ) some fun e ↦ some (.inl e) where
+  inj := Option.some_injective _
+  loop e he := absurd he (by simp)
+  ends e e' he := by
+    obtain rfl := Option.some.inj he
+    exact .inl ⟨rfl, rfl⟩
+
+theorem lumpAct_free (Δ : Finset V) : lumpAct (fun e : Δ.sym2 ↦ some (.inl e : Δ.sym2 ⊕ Δ))
+    (fun e ↦ Real.exp (J e) - 1) univ = boxAct J (fun _ ↦ 0) Δ := by
+  funext e'
+  rcases e' with e | y
+  · rw [lumpAct_exp {e} fun f ↦ ?_, sum_singleton]
+    · rfl
+    · rw [mem_singleton, Option.some.injEq, Sum.inl.injEq]
+  · rw [lumpAct_exp ∅ fun f ↦ ?_, sum_empty]
+    · rfl
+    · exact ⟨fun h ↦ absurd h (notMem_empty f), fun h ↦ absurd (Option.some.inj h) (by simp)⟩
+
 /-- The free box is the wired box without couplings to the outside. -/
 theorem chance_le_freeArm {x : V} {Λ Δ : Finset V} (hx : x ∈ Λ) (hΛ : Λ ⊆ Δ) (hq : 0 < q) :
     chance ((wiredBoxNet Δ).fk (boxAct J (fun _ ↦ 0) Δ) (boxAct_nonneg fun _ ↦ le_rfl) q hq)
         ((wiredBoxNet Δ).Joined {some ⟨x, hΛ hx⟩} (outBox Λ Δ)) ≤ freeArm J q hq x Λ Δ := by
-  have hL : Lumps (boxNet Δ) (wiredBoxNet Δ) some fun e ↦ some (.inl e) :=
-    { inj := Option.some_injective _
-      loop := fun e he ↦ absurd he (by simp)
-      ends := fun e e' he ↦ by
-        obtain rfl := Option.some.inj he
-        exact .inl ⟨rfl, rfl⟩ }
-  have hact : lumpAct (fun e : Δ.sym2 ↦ some (.inl e : Δ.sym2 ⊕ Δ))
-      (fun e ↦ Real.exp (J e) - 1) univ = boxAct J (fun _ ↦ 0) Δ := by
-    funext e'
-    rcases e' with e | y
-    · rw [lumpAct_exp {e} fun f ↦ ?_, sum_singleton]
-      · rfl
-      · rw [mem_singleton, Option.some.injEq, Sum.inl.injEq]
-    · rw [lumpAct_exp ∅ fun f ↦ ?_, sum_empty]
-      · rfl
-      · exact ⟨fun h ↦ absurd h (notMem_empty f), fun h ↦ absurd (Option.some.inj h) (by simp)⟩
+  have hL := lumps_free Δ
   have h := hL.chance_eq (fun e ↦ sub_nonneg.mpr (Real.one_le_exp (J e.val).coe_nonneg)) hq
     ((wiredBoxNet Δ).Joined {some ⟨x, hΛ hx⟩} (outBox Λ Δ))
-  simp only [hact] at h
+  simp only [lumpAct_free] at h
   rw [← h]
   refine chance_mono _ fun A ⟨y, hy, z, hz, hl⟩ ↦ ?_
   obtain rfl : y = some ⟨x, hΛ hx⟩ := hy
