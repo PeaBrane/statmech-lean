@@ -8,13 +8,14 @@ public import StatMech.Percolation.Irregular.Divide
 
 The edge between `i < l` has rate `K (l - i)`, and `K d ≥ (4 / 3) β / d ^ 2` for `d ≥ L`. For a
 chain of blocks with lengths `len b` we split the rate of each edge into independent parts: one part
-`β / len b ^ 2` for each `b` with `L ≤ d < len b`, and the rest. The edges of the layer `b` with both
-ends in `F ∩ I b`, for the block `I b` of the chain, are hidden. The clusters without them are the
-pieces.
+`β / len b ^ 2` for each `b` with `L ≤ d < len b`, and the rest. The edges of the layer `b` with
+both ends in `F ∩ I b`, for the block `I b` of the chain, are hidden. The clusters without them are
+the pieces.
 
 * `merge`: the network with layers has the clusters of the interval.
 * `sum_between_le`, `le_sum_between`: the mean number of hidden edges between two sets of pieces is
-  `β` times the product of their proportions in the blocks, up to the pairs at distance less than `L`.
+  `β` times the product of their proportions in the blocks, up to the pairs at distance less than
+  `L`.
 -/
 
 @[expose] public section
@@ -390,8 +391,9 @@ theorem le_sum_between {ε : ℝ} (hε : ∀ b ∈ s, 2 * L ≤ ε * (h b + h b 
 end Bounds
 
 /-- **A set that divides all blocks of a chain**, for the layers of an interval. Suppose that, given
-the edges that are not hidden, each half of a block is good with probability more than one half. Then
-the conditional probability that a union of clusters divides all blocks is exponentially small. -/
+the edges that are not hidden, each half of a block is good with probability more than one half.
+Then the conditional probability that a union of clusters divides all blocks is exponentially
+small. -/
 theorem given_divides_le {τ t ϑ : ℝ} (hh : ∀ b, 0 < h b) (hτ : 0 < τ) (ht : 25 * τ = t)
     (htϑ : t ≤ ϑ)
     (hreg : ∀ b ∈ s, ∀ c : Bool,
@@ -456,7 +458,8 @@ theorem given_divides_le {τ t ϑ : ℝ} (hh : ∀ b, 0 < h b) (hτ : 0 < τ) (h
       (fun b' _ ↦ mul_nonneg (hhalf b π) (hhalf b' π')) hb
   · have h₁ := hgood b hb c
     rw [given_eq, Hidden.prob_not] at h₁
-    refine lt_of_lt_of_le (lt_of_eq_of_lt (by norm_num) (sub_lt_comm.mp h₁)) (Hidden.prob_mono fun ξ ⟨x, hx⟩ ↦ ⟨φ x, ?_⟩)
+    refine lt_of_lt_of_le (lt_of_eq_of_lt (by norm_num) (sub_lt_comm.mp h₁))
+      (Hidden.prob_mono fun ξ ⟨x, hx⟩ ↦ ⟨φ x, ?_⟩)
     rw [htot, Weighted.mass]
     simp only [share]
     rw [← sum_div, sum_cnt, ← mul_div_assoc]
@@ -477,7 +480,8 @@ theorem given_divides_le {τ t ϑ : ℝ} (hh : ∀ b, 0 < h b) (hτ : 0 < τ) (h
     · induction π using Quotient.inductionOn with
       | _ x =>
       induction π' using Quotient.inductionOn with
-      | _ y => exact (hmem x).trans ((hS x y ((linked_join _ T ξ ω x y).mpr hl)).trans (hmem y).symm)
+      | _ y =>
+        exact (hmem x).trans ((hS x y ((linked_join _ T ξ ω x y).mpr hl)).trans (hmem y).symm)
     · have hn : (0 : ℝ) < (h b + h b : ℕ) := Nat.cast_pos.mpr (Nat.add_pos_left (hh b) _)
       obtain ⟨h₁, h₂⟩ := hdiv b hb
       rw [sum_half_share, sum_half_share, le_div_iff₀ hn, le_div_iff₀ hn]

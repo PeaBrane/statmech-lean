@@ -506,8 +506,62 @@ import StatMech.Percolation.SparseTail.Main
 
 This is Theorem 1.3 of [Pei, Continuity for one-dimensional percolation with irregular couplings heavier than the inverse
 square](https://doi.org/10.5281/zenodo.25610510). The first two statements correspond to Lemma 7.3 and Proposition 7.4 there. The
-bound for the pairs is proved with [the bound for two large clusters](../StatMech/Percolation/PowersOfTwo/TwoClusters.lean#L260). Theorems 1.1 and
-1.2 of the paper are not formalized.
+bound for the pairs is proved with [the bound for two large clusters](../StatMech/Percolation/PowersOfTwo/TwoClusters.lean#L260). The next
+section has a case of Theorem 1.2.
+
+## Continuity for irregular couplings
+
+Let $J_n\ge0$ with $\sum_nJ_n<\infty$ and $n^2J_n\to\infty$, and let $\theta(\beta)$, $\beta_c$ and $\Phi(N)=\sum_{n\ge1}\min(n,N)J_n$ be as in the
+section on couplings at the powers of two. Suppose that for some $C$
+
+- $\Phi(N)\le(\log N)^C$ for infinitely many $N$.
+
+Then [$\theta(\beta_c)=0$](../StatMech/Percolation/Irregular/Crossing.lean#L322), and $\theta$ is
+[continuous at $\beta_c$](../StatMech/Percolation/Irregular/Crossing.lean#L338). Nothing is assumed about the regularity of $J$. That
+$0<\beta_c<\infty$ holds [for all heavier kernels](../StatMech/Percolation/HeavierKernels/LayerMain.lean#L31).
+
+- **Percolation below.** If $\theta(\beta)>0$, then [$\theta(\beta')>0$ for some $\beta'<\beta$](../StatMech/Percolation/Irregular/Crossing.lean#L294).
+- **Dense blocks.** If $\theta(\beta)>0$, then at arbitrarily large lengths an interval has
+  [an internal cluster of positive density](../StatMech/Percolation/Irregular/Crossing.lean#L187) with probability bounded below.
+
+If $n^2J_n\le(\log n)^c$ for all large $n$, then $\Phi(N)\le(\log N)^C$ for every $C>c+1$ and all large $N$. This step is not
+formalized.
+
+The proof goes from short blocks to long ones, doubling the length each time. A point $x$ is rich if its cluster inside $[x-R,x+R]$
+has at least $n$ points. The loss of a block is the number of its rich points outside its largest cluster, divided by its length.
+Here clusters are those inside a longer interval around the block.
+
+- **Regular blocks.** Except with a small probability, [all dyadic parts of a block](../StatMech/Percolation/Irregular/Regularity.lean#L186) contain the right number
+  of rich points, up to one percent.
+- **Lowest level.** The mean loss of short blocks is small, because [few pairs of points](../StatMech/Percolation/Irregular/Pairs.lean#L83) lie in different large clusters
+  and few points have a cluster of intermediate size. [The bound](../StatMech/Percolation/Irregular/Base.lean#L143) averages over the positions of the block.
+- **One level.** Let $\delta$ be a bound for the mean loss at the lengths below $2^{i+1}$, except the shortest ones. If $n^2J_n$ is larger than a constant
+  $\beta_0(\varepsilon)$, then the mean loss at the length $2^{i+1}$ is
+  [at most $(1+\varepsilon)\delta$](../StatMech/Percolation/Irregular/Scale.lean#L184), up to an error that does not matter. Two halves with
+  small loss that are not joined give a union of clusters that divides a whole chain of nested blocks, and this is unlikely.
+- **Weighted vertices.** Give the vertices $x$ of a finite network weights $\nu(x)\ge0$, and let $I$ be a set of edges for which the
+  probabilities of the edges at each $x$ add up to at most $\kappa\nu(x)$. For $0<h\le\kappa$, the edges of $I$ between different clusters
+  $A,B$, counted with their probability and the factor $(1-e^{-h\nu(A)})(1-e^{-h\nu(B)})$, have a mean sum
+  [of at most $3\sqrt{\kappa h}\sum_x\nu(x)$](../StatMech/Percolation/Irregular/Weighted.lean#L309).
+
+```lean
+import StatMech.Percolation.Irregular.Crossing
+
+#check StatMech.Excess.theta_critical_eq_zero_of_crossing_le
+#check StatMech.Excess.continuousAt_theta_critical_of_crossing_le
+#check StatMech.Excess.exists_lt_theta_pos_of_crossing_le
+#check StatMech.Excess.Chain.denseBlocks_of_crossing_le
+#check StatMech.Excess.GoodStretches
+#check StatMech.Excess.goodStretches_of_crossing_le
+#check StatMech.Excess.Weighted.sum_gap_le
+#check StatMech.Excess.sum_separate_le_of_degree
+```
+
+This is the case $D=1$ of Theorem 1.2 of [Pei, Continuity for one-dimensional percolation with irregular couplings heavier than
+the inverse square](https://doi.org/10.5281/zenodo.25610510). In the paper the lower bound for $n^2J_n$ grows with the scale. Here it is a
+constant that depends on $\theta(\beta)$ and $C$. The [condition of the theorem for general $D$](../StatMech/Percolation/Irregular/Crossing.lean#L391) is defined, and
+[holds in the case above](../StatMech/Percolation/Irregular/Crossing.lean#L397). The theorem for $D>1$ is not formalized, and neither is Theorem 1.1 of
+the paper.
 
 ## One infinite cluster without invariance in one direction
 

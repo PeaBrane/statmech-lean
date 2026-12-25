@@ -8,9 +8,9 @@ public import StatMech.Percolation.Irregular.Split
 Let `P` be a block of length `len m Γ 0` with halves `B` and `B'`. A block is bad if no cluster has
 almost all its points of `F`. If no cluster has more than half of `F` in both `B` and `B'`, then a
 union of clusters divides `P`, and so it divides all blocks of a chain. For each chain there is a
-first length at which the conditional probability of a bad half, given the edges that are not hidden,
-is at least one half. Up to there the division has an exponentially small probability, and the
-event that it stops has at most twice the probability of a bad half (`prob_revealed_le`).
+first length at which the conditional probability of a bad half, given the edges that are not
+hidden, is at least one half. Up to there the division has an exponentially small probability, and
+the event that it stops has at most twice the probability of a bad half (`prob_revealed_le`).
 -/
 
 @[expose] public section
@@ -162,7 +162,8 @@ theorem revealed_congr {a : ℕ} {w' : ℕ → Fin 3} (h : ∀ i, i + 1 < a → 
   have hb := (mem_filter.mp hb).2
   rw [start_congr fun i hi ↦ h i (by omega), veil_congr h]
 
-theorem given_splice {a a' : ℕ} (ha : a' ≤ a) (P : (Option (Fin Γ) × IntervalEdge N → Bool) → Prop) :
+theorem given_splice {a a' : ℕ} (ha : a' ≤ a)
+    (P : (Option (Fin Γ) × IntervalEdge N → Bool) → Prop) :
     given (chainRate K β L m Γ) (veil m c L Fs w a (splice (veil m c L Fs w a' ω) ω' ω)) P
       (splice (veil m c L Fs w a' ω) ω' ω) =
       given (chainRate K β L m Γ) (veil m c L Fs w a ω) P ω := by

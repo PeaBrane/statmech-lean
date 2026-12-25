@@ -204,7 +204,8 @@ theorem prob_not_regular_le (hL : 2 * R < L) {c Γ : ℕ} (h₁ : R ≤ c)
     · exact fun ⟨hj, hr⟩ ↦ ⟨j, by omega, r, hr, rfl, rfl⟩
   have hcard : (#s : ℝ) ≤ (Γ + 1) * 2 ^ (Γ + 1) := by
     have : #s ≤ (Γ + 1) * 2 ^ (Γ + 1) := by
-      refine card_biUnion_le.trans ((sum_le_sum (g := fun _ ↦ 2 ^ (Γ + 1)) fun j _ ↦ ?_).trans_eq ?_)
+      refine card_biUnion_le.trans
+        ((sum_le_sum (g := fun _ ↦ 2 ^ (Γ + 1)) fun j _ ↦ ?_).trans_eq ?_)
       · rw [card_map, card_range]
         exact Nat.pow_le_pow_right two_pos (Nat.sub_le _ _)
       · rw [sum_const, card_range, smul_eq_mul]

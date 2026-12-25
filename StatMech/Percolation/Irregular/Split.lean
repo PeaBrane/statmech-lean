@@ -90,7 +90,8 @@ theorem loss_le {o h : ℕ} (hh : 0 < h) {μ : ℝ} (hμ : 0 ≤ μ) :
     loss G A F o (h + h) ≤ (loss G A F o h + loss G A F (o + h) h) / 2 +
       if Joint G A F o h then 0 else μ + if Twofold G A F μ o (h + h) then 1 else 0 := by
   have hh' : (0 : ℝ) < h := Nat.cast_pos.mpr hh
-  have hR : 0 ≤ if Joint G A F o h then 0 else μ + if Twofold G A F μ o (h + h) then (1 : ℝ) else 0 := by
+  have hR : 0 ≤ if Joint G A F o h then 0 else
+      μ + if Twofold G A F μ o (h + h) then (1 : ℝ) else 0 := by
     split_ifs <;> linarith
   rcases isEmpty_or_nonempty (Fin N) with hN | hN
   · have h₀ : loss G A F o (h + h) = 0 := by

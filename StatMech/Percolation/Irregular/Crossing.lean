@@ -18,6 +18,11 @@ there is an infinite cluster at `β J`, then long intervals have clusters of pos
   the mean loss of the largest blocks at this scale.
 * `GoodStretches`: the condition for general couplings, which holds here with `D = 1`
   (`goodStretches_of_crossing_le`).
+
+This is the case `D = 1` of Theorem 1.2 of Y. R. Pei, *Continuity for one-dimensional percolation
+with irregular couplings heavier than the inverse square*,
+<https://doi.org/10.5281/zenodo.25610510>. In the paper the lower bound for `d² K d` grows with the
+scale. Here it is a constant that is large enough for the density of the infinite cluster and `C`.
 -/
 
 @[expose] public section
@@ -32,7 +37,8 @@ open Jump (crossing_mono crossing_nonneg)
 
 variable {K : ℕ → ℝ≥0}
 
-/-- **One scale.** The hypotheses on `k` hold for all large `k`. -/
+/-- **One scale.** The hypotheses on `β`, `μ` and `ε` hold for suitable constants, and those on `k`
+for infinitely many `k`. -/
 theorem one_scale (hK : Summable K) {Λ μ ε : ℝ} {β : ℝ≥0} {a k d₀ : ℕ} (hθ : 0 < theta K)
     (hΦ : crossing K (2 ^ k) ≤ Λ * ((k : ℝ) + 1) ^ a)
     (c₁ : 64 * Joining.cutoff (theta K / 50) ^ 2 ≤ β)
@@ -298,7 +304,8 @@ theorem exists_lt_theta_pos_of_crossing_le (hJ : Summable J)
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
     ring
   have hdense : DenseBlocks (β • J) := by
-    refine denseBlocks_of_crossing_le (hJ.const_smul β) ?_ hθ (Λ := β) (a := a) (ha.mono fun k hk ↦ ?_)
+    refine denseBlocks_of_crossing_le (hJ.const_smul β) ?_ hθ (Λ := β) (a := a)
+      (ha.mono fun k hk ↦ ?_)
     · refine (hheavy.const_mul_atTop hβ').congr fun d ↦ ?_
       simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
       ring

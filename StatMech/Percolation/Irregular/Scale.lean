@@ -276,7 +276,8 @@ theorem away_le : away K (2 ^ (s - 2)) (2 ^ (s - q)) (2 ^ (s + 6 * q)) (2 ^ (s +
   have hq := H.one_le
   have hδ : 0 ≤ rough (richness K (2 ^ (s - 2)) (2 ^ (s - q))) s q + (1 / 2 : ℝ) ^ q :=
     add_nonneg (rough_nonneg _ _ _) (by positivity)
-  have key := recursion_le (x := fun i ↦ away K (2 ^ (s - 2)) (2 ^ (s - q)) (2 ^ (s + 6 * q)) (2 ^ i))
+  have key := recursion_le
+    (x := fun i ↦ away K (2 ^ (s - 2)) (2 ^ (s - q)) (2 ^ (s + 6 * q)) (2 ^ i))
     (i₀ := s + q) (i₁ := s + 2 * q) H.base_nonneg hδ H.ε_nonneg (fun i ↦ H.away_le_base) (4 * q + 1)
     (fun i h₁ h₂ X hX ↦ H.away_succ_le h₁ (by omega) hX) (s + 6 * q + 1) (by omega) (by omega)
   refine key.trans (mul_le_mul (pow_le_pow_right₀ (by linarith [H.ε_nonneg]) (by omega))

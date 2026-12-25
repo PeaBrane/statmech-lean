@@ -6,10 +6,10 @@ public import StatMech.Percolation.Irregular.Pairs
 # The lowest level
 
 For a block of length `n` consider the block of the same length at distance `2 n` to its right. Each
-point of `F` in the second block has a cluster, and the points of `F` in the first block outside this
-cluster are at least as many as those outside the largest cluster. So the loss of the block is at
-most a multiple of the number of pairs of `F` in different clusters, with one point in each of the
-two blocks (`loss_mul_le`). The mean over all positions of the blocks in an interval counts each
+point of `F` in the second block has a cluster, and the points of `F` in the first block outside
+this cluster are at least as many as those outside the largest cluster. So the loss of the block is
+at most a multiple of the number of pairs of `F` in different clusters, with one point in each of
+the two blocks (`loss_mul_le`). The mean over all positions of the blocks in an interval counts each
 pair at most `n` times, and there are few such pairs (`away_base_le`).
 -/
 
@@ -138,8 +138,8 @@ theorem card_split_le (A : Finset (IntervalEdge N)) (F : Finset (Fin N)) (n M : 
   push_cast
   rw [mul_comm (#s : ℝ)]
 
-/-- **The lowest level.** The mean loss of a block of length `n`, if most of the points of `F` lie in
-clusters with at least `M` points, and `n / (β M)` is small. -/
+/-- **The lowest level.** The mean loss of a block of length `n`, if most of the points of `F` lie
+in clusters with at least `M` points, and `n / (β M)` is small. -/
 theorem away_base_le {M' R' W : ℕ} {ν Q : ℝ} (hRR : R ≤ R') (hL : 0 < L) (hLn : L ≤ n)
     (hβ : 0 < β) (hβn : (β : ℝ) ≤ n) (hM : 0 < M)
     (hK : ∀ d, L ≤ d → 4 / 3 * β / (d : ℝ) ^ 2 ≤ K d) (hnM : (2 * n : ℝ) ≤ β * M) (hν : 0 < ν)
