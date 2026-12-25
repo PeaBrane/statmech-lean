@@ -158,7 +158,8 @@ theorem chance_pair_le_wiredArm (K : Sym2 U → ℝ≥0) (hq : 1 ≤ q) {Λ : Fi
     exact ⟨fun h ↦ Subtype.ext h, fun h ↦ congrArg Subtype.val h⟩
   simp only [hact] at h
   refine le_trans ?_ h.le
-  exact chance_mono _ fun A ⟨z, hz, hl⟩ ↦ ⟨⟨a, mem_univ a⟩, ⟨z, mem_univ z⟩, rfl, hz, hL.linked_of hl⟩
+  exact chance_mono _ fun A ⟨z, hz, hl⟩ ↦
+    ⟨⟨a, mem_univ a⟩, ⟨z, mem_univ z⟩, rfl, hz, hL.linked_of hl⟩
 
 /-! ## The image of a wired box -/
 
@@ -176,7 +177,8 @@ theorem map_mem_sym2 {e : Sym2 V} (he : e ∈ Λ.sym2) : e.map ψ ∈ (Λ.image 
     exact mk_mem_sym2_iff.mpr ⟨mem_image_of_mem ψ ha, mem_image_of_mem ψ hb⟩
 
 /-- The image of an edge of the wired box. -/
-def imageEdge (ψ : V → V') (Λ : Finset V) : Λ.sym2 ⊕ Λ → (Λ.image ψ).sym2 ⊕ (Λ.image ψ : Finset V') :=
+def imageEdge (ψ : V → V') (Λ : Finset V) :
+    Λ.sym2 ⊕ Λ → (Λ.image ψ).sym2 ⊕ (Λ.image ψ : Finset V') :=
   Sum.map (fun e ↦ ⟨e.val.map ψ, map_mem_sym2 e.property⟩) (imageVertex ψ Λ)
 
 theorem lumps_image (hψ : Set.InjOn ψ Λ) : Lumps (wiredBoxNet Λ) (wiredBoxNet (Λ.image ψ))

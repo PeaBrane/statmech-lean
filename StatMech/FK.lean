@@ -1,5 +1,6 @@
 module
 
+public import StatMech.FK.Continuity.Nearest
 public import StatMech.FK.FluxBasis
 public import StatMech.FK.OneArm
 public import StatMech.FK.Reflection

@@ -12,9 +12,11 @@ transition for the random-cluster model with 1 < q < 2* (arXiv:2612.37386). Here
 translation invariant, of finite range and connect the lattice, and `q = 1` is included. As in
 `wiredTheta`, the probability of an infinite cluster is defined through finite volumes.
 
-The proof follows theirs with one change. They work with the free measure in infinite volume below
-the critical point. Here the argument runs on finite tori, so neither the existence nor the
-invariance of an infinite-volume measure is used.
+The theorem and the method are due to Wu and Yang. The formal proof differs from theirs in the
+following points. They work with the free measure in infinite volume below the critical point. Here
+the argument runs on finite tori, so neither the existence nor the invariance of an infinite-volume
+measure is used. Their estimate for two large clusters in one tile is proved here for all tiles of a
+finite graph at once, and without a conditional FKG inequality.
 -/
 
 @[expose] public section

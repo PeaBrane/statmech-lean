@@ -200,7 +200,8 @@ theorem card_first_le (k : ℕ) : #(G.first H A z k) ≤ k := by
     (fun j hj ↦ mem_coe.mpr (mem_range.mpr (mem_first.mp (mem_coe.mp hj)).2)) fun i hi j hj hij ↦ ?_
   · rwa [card_range] at this
   · by_contra hne
-    rcases before_or (mem_first.mp (mem_coe.mp hi)).1 (mem_first.mp (mem_coe.mp hj)).1 hne with h | h
+    rcases before_or (mem_first.mp (mem_coe.mp hi)).1 (mem_first.mp (mem_coe.mp hj)).1 hne with
+      h | h
     · exact h.rank_lt.ne hij
     · exact h.rank_lt.ne' hij
 

@@ -83,7 +83,8 @@ theorem wiredTheta_zero (x : V) : wiredTheta ((0 : ℝ≥0) • J) q hq x = 0 :=
     rcases e with e | y
     · change Real.exp ((0 * J e : ℝ≥0) : ℝ) - 1 = 0
       simp
-    · change Real.exp (∑' z : {z // z ∉ ({x} : Finset V)}, ((0 * J s(y.val, z.val) : ℝ≥0) : ℝ)) - 1 = 0
+    · change Real.exp (∑' z : {z // z ∉ ({x} : Finset V)},
+        ((0 * J s(y.val, z.val) : ℝ≥0) : ℝ)) - 1 = 0
       simp
 
 end Volumes

@@ -13,8 +13,8 @@ the separation inequality, the probability that two distinct large clusters meet
 distance `2 ^ j` is then at most `(5 / 2) ^ j` times the probability for translates at distance one.
 A second-moment estimate bounds the probability that the largest cluster at `K` has between `7 ^ j`
 and `7 ^ (j + 1)` vertices. In dimension three and higher these bounds are summable, so the
-probability of a large cluster falls below `1 - δ / 2` at a scale that does not depend on the size of
-the torus. This is Section 4 of W. Wu and S. Yang (arXiv:2612.37386), on the torus.
+probability of a large cluster falls below `1 - δ / 2` at a scale that does not depend on the size
+of the torus. This is Section 4 of W. Wu and S. Yang (arXiv:2612.37386), on the torus.
 -/
 
 @[expose] public section
@@ -178,8 +178,8 @@ theorem pairProb_le (hF : FiniteRange J F) (hq : 1 ≤ q) (hq₂ : q < 2) {n : �
       change |(x i + y i) / 2 - y i| ≤ 2 ^ j
       rw [abs_le] at this ⊢
       omega
-    have key := (pairNet (Fin d → ZMod N)).chance_twoLarge_le (pairAct_nonneg (wrap J F N)) hq hq₂ hn
-      (tile N K x : Finset _) (tile N K y : Finset _) (tile N K z : Finset _)
+    have key := (pairNet (Fin d → ZMod N)).chance_twoLarge_le (pairAct_nonneg (wrap J F N)) hq hq₂
+      hn (tile N K x : Finset _) (tile N K y : Finset _) (tile N K z : Finset _)
     have hz := hF.chance_someLarge (K := K) (N := N) hq₀ n z
     have hD : 0 ≤ pairProb J F q hq₀ N K n x y := chance_nonneg _ _
     have key : pairProb J F q hq₀ N K n x y ≤ pairProb J F q hq₀ N K n x y *
@@ -363,8 +363,8 @@ theorem sq_increment_le (hd : 3 ≤ d) (hF : FiniteRange J F) (hq : 1 ≤ q) (hq
     _ = _ := by ring
 
 /-- **A uniform scale.** If the clusters are finite at the inverse temperature `β`, then the
-probability of a cluster with `7 ^ j₀` vertices at `K` is at most `1 - δ / 2` on large tori. Here `δ`
-depends only on `q`, and `j₀` does not depend on `β ≥ β₁`. -/
+probability of a cluster with `7 ^ j₀` vertices at `K` is at most `1 - δ / 2` on large tori. Here
+`δ` depends only on `q`, and `j₀` does not depend on `β ≥ β₁`. -/
 theorem exists_scale (hd : 3 ≤ d) (hF : FiniteRange J F)
     (hconn : ∀ x y, Relation.ReflTransGen (fun a b ↦ 0 < J s(a, b)) x y) (hq : 1 ≤ q)
     (hq₂ : q < 2) : ∃ δ : ℝ, 0 < δ ∧ ∀ {β₁ : ℝ≥0}, 0 < β₁ → ∀ K : Finset (Fin d → ℤ), ∃ j₀ : ℕ,

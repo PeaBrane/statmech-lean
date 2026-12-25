@@ -800,6 +800,68 @@ rules out a finite, nonempty equivariant set of marks in an infinite class.
 The CMR uniqueness proof uses the encounter count directly, so this tool
 is available independently.
 
+## Random clusters with cluster weight below two
+
+Let $d\ge3$ and $1\le q<2$. Let the couplings $J(x,y)\ge0$ on $\mathbb Z^d$ be invariant under translations and of finite range, and
+suppose that they connect the lattice. In the random-cluster measure at $\beta$ the edge $xy$ has the activity $e^{\beta J(x,y)}-1$. Let
+$\theta^1(\beta)$ and $\theta^0(\beta)$ be the probabilities of an infinite cluster at a given vertex in the wired and in the free measure,
+and let $\beta_c$ be [the infimum of all $\beta$ with $\theta^1(\beta)>0$](../StatMech/FK/Continuity/Critical.lean#L33).
+
+- **Critical point.** [$\theta^1(\beta_c)=0$](../StatMech/FK/Continuity/Critical.lean#L124), and therefore [$\theta^0(\beta_c)=0$](../StatMech/FK/Continuity/Critical.lean#L135).
+- **Continuity.** $\theta^1$ is [continuous at $\beta_c$](../StatMech/FK/Continuity/Critical.lean#L147).
+- **From below.** If $\theta^1(\beta')=0$ for all $\beta'<\beta$, then [$\theta^1(\beta)=0$](../StatMech/FK/Continuity/Critical.lean#L49).
+- **Nearest neighbors.** For the edge parameter $p=1-e^{-\beta}$ the critical value satisfies $0<p_c<1$, and $\theta^1$
+  [vanishes and is continuous at $p_c$](../StatMech/FK/Continuity/Nearest.lean#L274). For every $q\ge1$ and $d\ge2$ the critical point is
+  [positive and finite](../StatMech/FK/Continuity/Nearest.lean#L207).
+
+For nearest neighbors and $1<q<2$ this is Theorem 1.1 of W. Wu and S. Yang, [*Continuity of the phase transition for the
+random-cluster model with 1 < q < 2*](https://arxiv.org/abs/2612.37386), and the method is theirs. For independent percolation, $q=1$,
+[`Kernel.main`](../StatMech/Percolation/LongRange/Main.lean#L53) gives $\theta(\beta_c)=0$ for nearest neighbors in every dimension $d\ge2$ by a different
+method.
+
+Both probabilities are [defined through finite volumes](../StatMech/FK/Separation/Volume.lean#L76). That they equal the probabilities in the infinite-volume
+measures is standard. It is proved here only [for $q=1$](../StatMech/FK/Continuity/Independent.lean#L222), where $\theta^1(\beta)$ is the probability of an infinite cluster in
+independent percolation, for every summable kernel.
+
+Wu and Yang work with the free measure in infinite volume below the critical point. The proof here runs on the tori
+$(\mathbb Z/N)^d$, so no infinite-volume measure occurs.
+
+- **Tori and boxes.** For large $N$ the law on the torus [dominates the free law on a given box](../StatMech/FK/Continuity/Torus.lean#L190). An arm from $x$ to the
+  outside of the box is on the torus [at most as likely as in the wired box](../StatMech/FK/Continuity/Torus.lean#L179).
+- **Two large clusters in one tile.** Let $H_1,\dots,H_m$ be disjoint sets of vertices of a finite graph $(V,E)$, each connected by a set $T_i$ of
+  edges inside it. Let $v_e$ be the activities, $n\ge1$, and let $D_i$ be the event that two distinct clusters with at least $n$ vertices
+  meet $H_i$. For every $q\ge1$,
+
+  $$
+  \sum_i\mathbb P(D_i)\prod_{e\in T_i}\frac{v_e}{v_e+q}\le\frac{2|V|}{\sqrt n} .
+  $$
+
+  [This](../StatMech/FK/Continuity/TwoLarge.lean#L271) is a form of their Lemma 3.1 for all tiles at once. Its proof replaces the conditional FKG inequality by an
+  [exact identity](../StatMech/FK/Continuity/Resample.lean#L198) for the effect of opening all edges of $T_i$.
+- **Scales.** The [separation inequality](../StatMech/FK/Separation.lean#L317) carries this bound from neighboring tiles to tiles
+  [at distances up to $2^j$](../StatMech/FK/Continuity/Scales.lean#L154). In dimension $d\ge3$ the errors are summable over the scales. So below $\beta_c$ the probability that a cluster with $n_0$
+  vertices meets a given set is [at most $1-\delta/2$](../StatMech/FK/Continuity/Scales.lean#L368), where $\delta$ depends only on $q$, and $n_0$ does not
+  depend on $\beta\in[\beta_c/2,\beta_c)$. This holds for all large $N$.
+- **The critical point.** This passes to $\beta_c$ in finite boxes by continuity. A cluster that reaches the outside of a large box
+  [first leaves a smaller one](../StatMech/FK/Continuity/Boxes.lean#L193). This gives $\theta^1(\beta_c)\le(1-\eta)\,\theta^1(\beta_c)$ with $\eta>0$.
+
+```lean
+import StatMech.FK.Continuity.Nearest
+
+open StatMech.Network
+#check wiredTheta_critical_eq_zero
+#check freeTheta_critical_eq_zero
+#check continuousAt_wiredTheta_critical
+#check wiredTheta_eq_zero_of_forall_lt
+#check edgeTheta_critical
+#check wiredCritical_nearest_pos
+#check wiredTheta_one
+#check sum_twoLarge_le
+#check wiredArm_le_mul
+```
+
+Couplings of infinite range are not treated, and neither is uniqueness of the infinite-volume measure at $\beta_c$.
+
 ## Zeros of the Ising partition function
 
 Take an Ising model on a finite network with couplings $J_e\ge0$ and complex magnetic fields $h_v$. The partition function

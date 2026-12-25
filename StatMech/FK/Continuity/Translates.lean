@@ -103,7 +103,8 @@ theorem large_pairImage (σ : U ≃ U) {n : ℕ} {A : Finset (Sym2 U)} {x : U} :
     (pairNet U).Large (fun _ ↦ 1) n (pairImage σ A) (σ x) ↔
       (pairNet U).Large (fun _ ↦ 1) n A x := by
   rw [large_iff, large_iff]
-  have : (pairNet U).cluster (pairImage σ A) (σ x) = ((pairNet U).cluster A x).map σ.toEmbedding := by
+  have : (pairNet U).cluster (pairImage σ A) (σ x) =
+      ((pairNet U).cluster A x).map σ.toEmbedding := by
     ext y
     rw [mem_cluster, mem_map]
     constructor
@@ -208,7 +209,8 @@ theorem prod_le_prod_image {α β : Type*} [DecidableEq β] (s : Finset α) (φ 
 
 variable {J : Sym2 (Fin d → ℤ) → ℝ≥0} {F : Finset (Fin d → ℤ)} {q : ℝ}
 
-theorem div_add_mono {x y : ℝ} (hq : 0 < q) (hx : 0 ≤ x) (h : x ≤ y) : x / (x + q) ≤ y / (y + q) := by
+theorem div_add_mono {x y : ℝ} (hq : 0 < q) (hx : 0 ≤ x) (h : x ≤ y) :
+    x / (x + q) ≤ y / (y + q) := by
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 

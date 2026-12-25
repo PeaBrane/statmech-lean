@@ -412,7 +412,8 @@ theorem tendsto_chance_box {ι : Type*} {l : Filter ι} {Λ : Finset V} {w : ι 
     ((wiredBoxNet Λ).fk (boxAct J w' Λ) (boxAct_nonneg hw') q hq).pos.ne'
 
 /-- The free box inside the graph with one more vertex. -/
-theorem lumps_free (Δ : Finset V) : Lumps (boxNet Δ) (wiredBoxNet Δ) some fun e ↦ some (.inl e) where
+theorem lumps_free (Δ : Finset V) :
+    Lumps (boxNet Δ) (wiredBoxNet Δ) some fun e ↦ some (.inl e) where
   inj := Option.some_injective _
   loop e he := absurd he (by simp)
   ends e e' he := by
@@ -463,27 +464,20 @@ theorem mul_wiredArm_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq :
         chance ((wiredBoxNet Δ).fk (boxAct J (fun _ ↦ 0) Δ) (boxAct_nonneg fun _ ↦ le_rfl) q hq)
           ((wiredBoxNet Δ).Joined {some ⟨x, hΛ hx⟩} (outBox Λ Δ))) :
     c * wiredArm J q hq x Λ ≤ ⨆ Δ : {Δ : Finset V // Λ ⊆ Δ}, freeArm J q hq x Λ Δ.val := by
-  have hbdd : BddAbove (Set.range fun Δ : {Δ : Finset V // Λ ⊆ Δ} ↦ freeArm J q hq x Λ Δ.val) :=
-    ⟨1, Set.forall_mem_range.mpr fun Δ ↦ chance_le_one _ _⟩
   -- The couplings to the outside inside a large box.
   let w : Finset V → V → ℝ := fun Δ y ↦ 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ)
-  have hw : ∀ Δ y, 0 ≤ w Δ y := fun Δ y ↦
-    add_nonneg le_rfl (sum_nonneg fun _ _ ↦ NNReal.coe_nonneg _)
-  have hlim : ∀ y, Tendsto (w · y) atTop (𝓝 (∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ))) := by
-    intro y
-    have h₁ : Tendsto (fun Δ : Finset V ↦ ∑ z ∈ Δ, (J s(y, z) : ℝ) - ∑ z ∈ Λ, (J s(y, z) : ℝ))
-        atTop (𝓝 (∑' z, (J s(y, z) : ℝ) - ∑ z ∈ Λ, (J s(y, z) : ℝ))) :=
-      (hJ y).hasSum.sub_const _
-    have h₂ := (hJ y).sum_add_tsum_subtype_compl Λ
-    rw [← h₂, add_sub_cancel_left] at h₁
+  have hlim (y) : Tendsto (w · y) atTop (𝓝 (∑' z : {z // z ∉ Λ}, (J s(y, z.val) : ℝ))) := by
+    have h₁ := Tendsto.sub_const (hJ y).hasSum (∑ z ∈ Λ, (J s(y, z) : ℝ))
+    rw [← (hJ y).sum_add_tsum_subtype_compl Λ, add_sub_cancel_left] at h₁
     refine h₁.congr' (eventually_atTop.mpr ⟨Λ, fun Δ hΔ ↦ ?_⟩)
-    have h₃ := sum_sdiff (f := fun z ↦ (J s(y, z) : ℝ)) hΔ
     change _ = 0 + _
-    linarith
-  have hT := (tendsto_chance_box (J := J) hw (fun y ↦ tsum_nonneg fun _ ↦ NNReal.coe_nonneg _)
-    hlim hq (ToOutside x Λ)).const_mul c
+    linarith [sum_sdiff (f := fun z ↦ (J s(y, z) : ℝ)) hΔ]
+  have hT := (tendsto_chance_box (J := J) (w := w)
+    (fun _ _ ↦ add_nonneg le_rfl (sum_nonneg fun _ _ ↦ NNReal.coe_nonneg _))
+    (fun _ ↦ tsum_nonneg fun _ ↦ NNReal.coe_nonneg _) hlim hq (ToOutside x Λ)).const_mul c
   refine le_of_tendsto hT (eventually_atTop.mpr ⟨Λ, fun Δ hΔ ↦ ?_⟩)
-  refine le_trans ?_ (le_ciSup hbdd ⟨Δ, hΔ⟩)
+  refine le_trans ?_ (le_ciSup (f := fun Δ : {Δ : Finset V // Λ ⊆ Δ} ↦ freeArm J q hq x Λ Δ.val)
+    ⟨1, Set.forall_mem_range.mpr fun _ ↦ chance_le_one _ _⟩ ⟨Δ, hΔ⟩)
   refine le_trans ?_ (chance_le_freeArm hx hΔ hq)
   rw [← chance_wire_box hx hΔ (fun _ ↦ le_rfl) hq]
   exact h Δ hΔ
@@ -495,14 +489,11 @@ theorem wiredTheta_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq : 1
     ((2 - q) / 500) ^ 2 * wiredTheta J q (zero_lt_one.trans_le hq) x ≤
       freeTheta J q (zero_lt_one.trans_le hq) x := by
   have hq₀ := zero_lt_one.trans_le hq
-  set t := (2 - q) / 500
-  have ht : 0 ≤ t ^ 2 := sq_nonneg t
-  have hbelow : BddBelow (Set.range fun Λ : {Λ : Finset V // x ∈ Λ} ↦ wiredArm J q hq₀ x Λ.val) :=
-    ⟨0, Set.forall_mem_range.mpr fun Λ ↦ chance_nonneg _ _⟩
   have : Nonempty {Λ : Finset V // x ∈ Λ} := ⟨⟨{x}, mem_singleton_self x⟩⟩
   refine le_ciInf fun ⟨Λ, hx⟩ ↦ ?_
-  refine (mul_le_mul_of_nonneg_left (ciInf_le hbelow ⟨Λ, hx⟩) ht).trans ?_
-  exact mul_wiredArm_le hJ hq₀ hx fun Δ _ ↦
-    fk_joined_ge (boxAct_nonneg fun _ ↦ le_rfl) hq hq₂ _ _
+  have h := ciInf_le (f := fun Λ : {Λ : Finset V // x ∈ Λ} ↦ wiredArm J q hq₀ x Λ.val)
+    ⟨0, Set.forall_mem_range.mpr fun _ ↦ chance_nonneg _ _⟩ ⟨Λ, hx⟩
+  exact (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans (mul_wiredArm_le hJ hq₀ hx fun Δ _ ↦
+    fk_joined_ge (boxAct_nonneg fun _ ↦ le_rfl) hq hq₂ _ _)
 
 end StatMech.Network

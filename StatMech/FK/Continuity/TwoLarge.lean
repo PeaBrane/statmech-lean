@@ -9,10 +9,11 @@ public import Mathlib.Analysis.Real.Sqrt
 On a finite graph with disjoint connected tiles, the sum over all tiles of the probability that two
 distinct clusters with at least `n` vertices meet the tile is of order `1 / √n` times the number of
 vertices. This is Lemma 3.1 of W. Wu and S. Yang (arXiv:2612.37386), who follow Aizenman, Kesten and
-Newman, and Hutchcroft. Their lemma concerns one tile in an infinite-volume measure that is invariant
-under translations. Here the graph is finite, the sum runs over all tiles, and no invariance is
-needed. The event for a tile is that all edges of a given connecting set are open. Opening these
-edges merges all clusters that meet the tile, and this replaces the conditional FKG inequality.
+Newman, and Hutchcroft. Their lemma concerns one tile in an infinite-volume measure that is
+invariant under translations. Here the graph is finite, the sum runs over all tiles, and no
+invariance is needed. The event for a tile is that all edges of a given connecting set are open.
+Opening these edges merges all clusters that meet the tile, and this replaces the conditional FKG
+inequality.
 -/
 
 @[expose] public section
