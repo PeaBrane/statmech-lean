@@ -453,24 +453,18 @@ theorem chance_le_freeArm {x : V} {Λ Δ : Finset V} (hx : x ∈ Λ) (hΛ : Λ �
     rw [inBox_some hzΛ] at hz
     exact absurd hz (by simp)
 
-/-- On every graph with summable couplings, percolation in the wired measure implies percolation
-in the free measure, with a constant that depends only on `q < 2`. -/
-theorem wiredTheta_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq : 1 ≤ q) (hq₂ : q < 2)
-    (x : V) :
-    ((2 - q) / 500) ^ 2 * wiredTheta J q (zero_lt_one.trans_le hq) x ≤
-      freeTheta J q (zero_lt_one.trans_le hq) x := by
-  have hq₀ := zero_lt_one.trans_le hq
-  set t := (2 - q) / 500
-  have ht : 0 ≤ t ^ 2 := sq_nonneg t
-  have hbdd : ∀ Λ, BddAbove (Set.range fun Δ : {Δ : Finset V // Λ ⊆ Δ} ↦
-      freeArm J q hq₀ x Λ Δ.val) := fun Λ ↦
+/-- An arm in the wired box `Λ` is a limit of arms in large free boxes with the outside of `Λ`
+wired. So a comparison of free and wired boundary conditions passes to the limit. -/
+theorem mul_wiredArm_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq : 0 < q) {x : V}
+    {Λ : Finset V} (hx : x ∈ Λ) {c : ℝ} (h : ∀ Δ (hΛ : Λ ⊆ Δ),
+      c * chance (((wiredBoxNet Δ).wireSet (outBox Λ Δ)).fk (boxAct J (fun _ ↦ 0) Δ)
+          (boxAct_nonneg fun _ ↦ le_rfl) q hq)
+            ((wiredBoxNet Δ).Joined {some ⟨x, hΛ hx⟩} (outBox Λ Δ)) ≤
+        chance ((wiredBoxNet Δ).fk (boxAct J (fun _ ↦ 0) Δ) (boxAct_nonneg fun _ ↦ le_rfl) q hq)
+          ((wiredBoxNet Δ).Joined {some ⟨x, hΛ hx⟩} (outBox Λ Δ))) :
+    c * wiredArm J q hq x Λ ≤ ⨆ Δ : {Δ : Finset V // Λ ⊆ Δ}, freeArm J q hq x Λ Δ.val := by
+  have hbdd : BddAbove (Set.range fun Δ : {Δ : Finset V // Λ ⊆ Δ} ↦ freeArm J q hq x Λ Δ.val) :=
     ⟨1, Set.forall_mem_range.mpr fun Δ ↦ chance_le_one _ _⟩
-  have hbelow : BddBelow (Set.range fun Λ : {Λ : Finset V // x ∈ Λ} ↦ wiredArm J q hq₀ x Λ.val) :=
-    ⟨0, Set.forall_mem_range.mpr fun Λ ↦ chance_nonneg _ _⟩
-  have : Nonempty {Λ : Finset V // x ∈ Λ} := ⟨⟨{x}, mem_singleton_self x⟩⟩
-  refine le_ciInf fun ⟨Λ, hx⟩ ↦ ?_
-  refine (mul_le_mul_of_nonneg_left (ciInf_le hbelow ⟨Λ, hx⟩) ht).trans ?_
-  change t ^ 2 * wiredArm J q hq₀ x Λ ≤ ⨆ Δ : {Δ : Finset V // Λ ⊆ Δ}, freeArm J q hq₀ x Λ Δ.val
   -- The couplings to the outside inside a large box.
   let w : Finset V → V → ℝ := fun Δ y ↦ 0 + ∑ z ∈ Δ \ Λ, (J s(y, z) : ℝ)
   have hw : ∀ Δ y, 0 ≤ w Δ y := fun Δ y ↦
@@ -487,11 +481,28 @@ theorem wiredTheta_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq : 1
     change _ = 0 + _
     linarith
   have hT := (tendsto_chance_box (J := J) hw (fun y ↦ tsum_nonneg fun _ ↦ NNReal.coe_nonneg _)
-    hlim hq₀ (ToOutside x Λ)).const_mul (t ^ 2)
+    hlim hq (ToOutside x Λ)).const_mul c
   refine le_of_tendsto hT (eventually_atTop.mpr ⟨Λ, fun Δ hΔ ↦ ?_⟩)
-  refine le_trans ?_ (le_ciSup (hbdd Λ) ⟨Δ, hΔ⟩)
-  refine le_trans ?_ (chance_le_freeArm hx hΔ hq₀)
-  rw [← chance_wire_box hx hΔ (fun _ ↦ le_rfl) hq₀]
-  exact fk_joined_ge (boxAct_nonneg fun _ ↦ le_rfl) hq hq₂ _ _
+  refine le_trans ?_ (le_ciSup hbdd ⟨Δ, hΔ⟩)
+  refine le_trans ?_ (chance_le_freeArm hx hΔ hq)
+  rw [← chance_wire_box hx hΔ (fun _ ↦ le_rfl) hq]
+  exact h Δ hΔ
+
+/-- On every graph with summable couplings, percolation in the wired measure implies percolation
+in the free measure, with a constant that depends only on `q < 2`. -/
+theorem wiredTheta_le (hJ : ∀ x, Summable fun y ↦ (J s(x, y) : ℝ)) (hq : 1 ≤ q) (hq₂ : q < 2)
+    (x : V) :
+    ((2 - q) / 500) ^ 2 * wiredTheta J q (zero_lt_one.trans_le hq) x ≤
+      freeTheta J q (zero_lt_one.trans_le hq) x := by
+  have hq₀ := zero_lt_one.trans_le hq
+  set t := (2 - q) / 500
+  have ht : 0 ≤ t ^ 2 := sq_nonneg t
+  have hbelow : BddBelow (Set.range fun Λ : {Λ : Finset V // x ∈ Λ} ↦ wiredArm J q hq₀ x Λ.val) :=
+    ⟨0, Set.forall_mem_range.mpr fun Λ ↦ chance_nonneg _ _⟩
+  have : Nonempty {Λ : Finset V // x ∈ Λ} := ⟨⟨{x}, mem_singleton_self x⟩⟩
+  refine le_ciInf fun ⟨Λ, hx⟩ ↦ ?_
+  refine (mul_le_mul_of_nonneg_left (ciInf_le hbelow ⟨Λ, hx⟩) ht).trans ?_
+  exact mul_wiredArm_le hJ hq₀ hx fun Δ _ ↦
+    fk_joined_ge (boxAct_nonneg fun _ ↦ le_rfl) hq hq₂ _ _
 
 end StatMech.Network
