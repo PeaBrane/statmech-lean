@@ -34,9 +34,9 @@ structure Local {V : Type*} [PseudoMetricSpace V] (J : Sym2 V → ℝ≥0) (a b 
   link : ∀ x y, dist x y ≤ 2 * l → Relation.ReflTransGen
     (fun z z' ↦ dist z x ≤ R ∧ dist z' x ≤ R ∧ a ≤ Real.exp (J s(z, z')) - 1) x y
 
-/-- The points `x` and `y` are joined in `S` by steps of length at most `l`. -/
-def Chain {V : Type*} [PseudoMetricSpace V] (l : ℝ) (S : Set V) : V → V → Prop :=
-  Relation.ReflTransGen fun x y ↦ x ∈ S ∧ y ∈ S ∧ dist x y ≤ l
+/-- The points `x` and `y` are joined in `S` by pairs with a coupling. -/
+def Chain {V : Type*} (J : Sym2 V → ℝ≥0) (S : Set V) : V → V → Prop :=
+  Relation.ReflTransGen fun x y ↦ x ∈ S ∧ y ∈ S ∧ J s(x, y) ≠ 0
 
 /-- **Gluing in a finite set.** Let `𝓟` be an event that forces the cluster of `A₀` in `DA` to come
 close to every chain in `DB` from `B₁` to `B₂`. If `𝓟` is likely, then it is unlikely that `B₁` and
@@ -47,7 +47,7 @@ theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c
       (∀ x ∈ A₀, ∀ y ∈ DB, l < dist x y) → (∀ x ∈ DA, ∀ y ∈ B₁, R < dist x y) → DA ⊆ D → DB ⊆ D →
       (∀ x ∈ DA, ∀ y, dist y x ≤ R → y ∈ D) → ∀ {𝓟 : Finset (Sym2 V) → Prop},
       (∀ ω : Finset (Sym2 V), (∀ e ∈ ω, e ∈ D.sym2 ∧ J e ≠ 0) → 𝓟 ω → ∀ Y ⊆ DB, ∀ x ∈ B₁, ∀ y ∈ B₂,
-        x ∈ Y → y ∈ Y → Chain l Y x y →
+        x ∈ Y → y ∈ Y → Chain J Y x y →
         ∃ x' ∈ A₀, ∃ z, Conn DA ω x' z ∧ ∃ y' ∈ Y, dist z y' ≤ l) →
       pr J hq D (fun ω ↦ (∃ x ∈ B₁, ∃ y ∈ B₂, Conn DB ω x y) ∧
           ¬ ∃ x ∈ A₀, ∃ y ∈ B₁, Conn D ω x y) ≤ 4 * pr J hq D (fun ω ↦ ¬ 𝓟 ω) ^ κ := by
@@ -121,16 +121,18 @@ theorem exists_pr_gluing_le {q a : ℝ} (hq : 1 ≤ q) (ha : 0 < a) (b : ℝ) (c
   · rintro A hA' hPA Y hY ⟨x, ⟨hx, hxY⟩, y, ⟨hy, hyY⟩, hl⟩
     have hch : ∀ (B : Finset D.sym2), (∀ e ∈ B, e ∈ (boxNet D).within Y ∧
         e ∈ ({e | Real.exp (J e) - 1 ≠ 0} : Finset D.sym2)) → ∀ z : D, (boxNet D).Linked B x z →
-        Chain l (Subtype.val '' Y) x.val z.val := by
+        Chain J (Subtype.val '' Y) x.val z.val := by
       intro B hB z hz
-      refine mem_of_linked (S := {z : D | Chain l (Subtype.val '' Y) x.val z.val})
+      refine mem_of_linked (S := {z : D | Chain J (Subtype.val '' Y) x.val z.val})
         (fun p p' ⟨e, he, hee⟩ hp ↦ ?_) hz Relation.ReflTransGen.refl
       obtain ⟨h₁, h₂⟩ := hB e he
       obtain ⟨h₃, h₄⟩ := mem_within.mp h₁
-      have h₅ := hdist e (mem_filter.mp h₂).2
+      have h₅ : J s(((boxNet D).src e).val, ((boxNet D).dst e).val) ≠ 0 := by
+        rw [ends_val]
+        exact hact (mem_filter.mp h₂).2
       obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := hee
       · exact Relation.ReflTransGen.tail hp ⟨⟨_, h₃, rfl⟩, ⟨_, h₄, rfl⟩, h₅⟩
-      · exact Relation.ReflTransGen.tail hp ⟨⟨_, h₄, rfl⟩, ⟨_, h₃, rfl⟩, by rwa [dist_comm]⟩
+      · exact Relation.ReflTransGen.tail hp ⟨⟨_, h₄, rfl⟩, ⟨_, h₃, rfl⟩, by rwa [Sym2.eq_swap]⟩
     obtain ⟨C, hC, hl⟩ := exists_linked_of_inter hl
     have hA'' : ∀ e ∈ toPairs A, e ∈ D.sym2 ∧ J e ≠ 0 := fun e he ↦ by
       obtain ⟨h₁, h₂⟩ := mem_toPairs.mp he
