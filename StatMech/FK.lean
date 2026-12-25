@@ -11,6 +11,8 @@ public import StatMech.FK.Plane.Amplify
 public import StatMech.FK.Plane.Cross
 public import StatMech.FK.Plane.Direction
 public import StatMech.FK.Plane.Events
+public import StatMech.FK.Plane.Potential
+public import StatMech.FK.Plane.Scales
 public import StatMech.FK.Plane.Window
 public import StatMech.FK.Reflection
 public import StatMech.FK.Relabel
