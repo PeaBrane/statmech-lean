@@ -55,7 +55,8 @@ theorem integral_mul_eq_zero (hF : Local W F) (h₀ : ∫ ω, F ω ∂lineLaw K 
 theorem integral_sq_sum_le (hF : Local W F) (hb : ∀ ω, |F ω| ≤ 1)
     (h₀ : ∫ ω, F ω ∂lineLaw K = 0) (T : ℕ) :
     ∫ ω, (∑ t ∈ range T, F (seenFrom t ω)) ^ 2 ∂lineLaw K ≤ T * (2 * W) := by
-  have hm (t : ℕ) : Measurable fun ω ↦ F (seenFrom t ω) := hF.measurable.comp (measurable_seenFrom t)
+  have hm (t : ℕ) : Measurable fun ω ↦ F (seenFrom t ω) :=
+    hF.measurable.comp (measurable_seenFrom t)
   have hb' (s t : ℕ) (ω : Config 1) : |F (seenFrom s ω) * F (seenFrom t ω)| ≤ 1 := by
     rw [abs_mul]
     exact (mul_le_mul (hb _) (hb _) (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
@@ -192,7 +193,8 @@ theorem real_few_le (hD : 0 < D) (hL : L₀ ≤ Z) (hϑ : 0 < richness K L₀ m�
     simp only [P, seenFrom_seenFrom, seenFrom_mem_rich]
     rw [show (L₀ : ℤ) + 1 + (i + (Z - L₀) : ℕ) = (i + Z : ℕ) + 1 by omega]
   let B (i : ℕ) : Set (Config 1) := Rich L₀ m₀ ((i + Z : ℕ) + 1) \ Rich Z M ((i + Z : ℕ) + 1)
-  have hB (i : ℕ) : MeasurableSet (B i) := (measurableSet_rich _ _ _).diff (measurableSet_rich _ _ _)
+  have hB (i : ℕ) : MeasurableSet (B i) :=
+    (measurableSet_rich _ _ _).diff (measurableSet_rich _ _ _)
   have h₁ : (lineLaw K).real {ω | (#{i ∈ range D | P (seenFrom i (seenFrom (Z - L₀) ω))} : ℝ) ≤
       ϑ * D - ϑ / 2 * D} ≤ 8 * (2 * L₀ + 1) / (ϑ ^ 2 * D) := by
     have h := real_count_le_le (K := K) hP D (r := ϑ / 2 * D) (by positivity)
@@ -232,7 +234,8 @@ theorem real_few_le (hD : 0 < D) (hL : L₀ ≤ Z) (hϑ : 0 < richness K L₀ m�
     simp only [← hf, f]
     refine le_of_mul_le_mul_left (h.trans_eq ?_) (show 0 < ϑ / 4 * D by positivity)
     field_simp
-  refine (measureReal_mono fun ω hω ↦ ?_).trans ((measureReal_union_le _ _).trans (add_le_add h₁ h₂))
+  refine (measureReal_mono fun ω hω ↦ ?_).trans
+    ((measureReal_union_le _ _).trans (add_le_add h₁ h₂))
   have hω : #{i ∈ range D | ω ∈ Rich Z M ((i + Z : ℕ) + 1)} < m := hω
   by_contra hno
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le, hs] at hno

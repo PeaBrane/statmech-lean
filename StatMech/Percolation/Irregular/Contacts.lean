@@ -135,7 +135,8 @@ theorem sum_prob_near_le (hD : 0 < D) (hM : 0 < M) (hm : 0 < m) (hDM : 4 * D ≤
 /-! ### Short open edges at these points -/
 
 /-- An open edge is no more likely than the edge itself and the event after its opening. -/
-theorem prob_open_and_le {E : Type*} [Fintype E] [DecidableEq E] (u : E → ℝ≥0) (e : E) (P : Finset E → Prop) :
+theorem prob_open_and_le {E : Type*} [Fintype E] [DecidableEq E] (u : E → ℝ≥0) (e : E)
+    (P : Finset E → Prop) :
     prob u (fun ω ↦ ω e = true ∧ P (openBonds ω)) ≤
       u e * prob u (fun ω ↦ P (insert e (openBonds ω))) := by
   have h : prob u (fun ω ↦ ω e = true ∧ P (openBonds ω)) =

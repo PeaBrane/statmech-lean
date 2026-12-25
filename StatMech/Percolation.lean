@@ -9,7 +9,7 @@ public import StatMech.Percolation.HalfSpace.AllColours
 public import StatMech.Percolation.HalfSpace.TwoSided
 public import StatMech.Percolation.HeavierKernels
 public import StatMech.Percolation.InfiniteCuts
-public import StatMech.Percolation.Irregular.Crossing
+public import StatMech.Percolation.Irregular.Examples
 public import StatMech.Percolation.JumpCriterion
 public import StatMech.Percolation.MassTransport
 public import StatMech.Percolation.Oriented

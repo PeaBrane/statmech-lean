@@ -406,8 +406,8 @@ variable {J : ℕ → ℝ≥0}
 
 /-! ### Percolation below, and the critical point -/
 
-/-- **Percolation below.** Let `J` be summable with `d² J d → ∞` and with good stretches. If there
-is an infinite cluster at `β J`, then also at `β' J` for some `β' < β`. -/
+/-- **Percolation below.** If there is an infinite cluster at `β J`, then also at `β' J` for some
+`β' < β`. -/
 theorem exists_lt_theta_pos_of_goodStretches (hJ : Summable J)
     (hheavy : Tendsto (fun d : ℕ ↦ (d : ℝ) ^ 2 * J d) atTop atTop) {C ε : ℝ} (hε : 0 < ε)
     (h : GoodStretches J C ε) {β : ℝ≥0} (hθ : 0 < theta (β • J)) :
@@ -426,8 +426,7 @@ theorem exists_lt_theta_pos_of_goodStretches (hJ : Summable J)
     exact hrβ
   · rwa [theta_smul hJ, Real.coe_toNNReal r hr]
 
-/-- **No infinite cluster at the critical point**, if `J` is summable with `d² J d → ∞` and with
-good stretches. -/
+/-- **No infinite cluster at the critical point.** -/
 theorem theta_critical_eq_zero_of_goodStretches (hJ : Summable J)
     (hheavy : Tendsto (fun d : ℕ ↦ (d : ℝ) ^ 2 * J d) atTop atTop) {C ε : ℝ} (hε : 0 < ε)
     (h : GoodStretches J C ε) : (kernel J hJ).theta (kernel J hJ).critical = 0 := by
