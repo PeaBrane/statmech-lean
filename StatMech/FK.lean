@@ -12,11 +12,14 @@ public import StatMech.FK.Plane.Constants
 public import StatMech.FK.Plane.Cross
 public import StatMech.FK.Plane.Direction
 public import StatMech.FK.Plane.Events
+public import StatMech.FK.Plane.Growth
 public import StatMech.FK.Plane.Legs
 public import StatMech.FK.Plane.Potential
 public import StatMech.FK.Plane.Scales
+public import StatMech.FK.Plane.Staircase
 public import StatMech.FK.Plane.Two
 public import StatMech.FK.Plane.Window
+public import StatMech.FK.Plane.Zigzag
 public import StatMech.FK.Reflection
 public import StatMech.FK.Relabel
 public import StatMech.FK.RimAxis
