@@ -938,7 +938,7 @@ $$
 \mathbb P\bigl(B_1\leftrightarrow B_2\text{ in }D_B,\ A_0\not\leftrightarrow B_1\text{ in }D\bigr)\le4\,\mathbb P(P^c)^{\kappa} .
 $$
 
-[This](../StatMech/FK/Gluing/Bound.lean#L127) is Lemma 2.2 of [*The critical random-cluster model on transitive graphs with cluster weight below
+[This](../StatMech/FK/Gluing/Bound.lean#L127) is Lemma 5 of [*The critical random-cluster model on transitive graphs with cluster weight below
 two*](https://doi.org/10.5281/zenodo.25620835). The exponent $\kappa>0$ depends only on $q$, on two bounds for the activities, and on the number of edges
 near a vertex.
 

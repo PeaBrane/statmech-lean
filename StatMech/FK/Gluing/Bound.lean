@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Let `P` be an event that forces the cluster of `A₀` in `DA` to come close to every connected set in
 `DB` that meets `B₁` and `B₂`. If `P` is likely, then it is unlikely that `B₁` and `B₂` are joined
-in `DB` while `A₀` and `B₁` are not joined in `D` (`exists_gluing_le`). This is Lemma 2.2 of *The
+in `DB` while `A₀` and `B₁` are not joined in `D` (`exists_gluing_le`). This is Lemma 5 of *The
 critical random-cluster model on transitive graphs with cluster weight below two*
 (10.5281/zenodo.25620835), here for all cluster weights `q ≥ 1` and with explicit dependence of the
 exponent on the graph.
