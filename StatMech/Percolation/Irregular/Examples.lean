@@ -24,7 +24,7 @@ noncomputable section
 open Classical NNReal Finset Filter Topology
 namespace StatMech.Excess
 
-/-- The couplings (1.3) of the paper: `u d / d` at the distances `d = 2^(2^i)`, `i ≥ 1`, and
+/-- The couplings (1.2) of the paper: `u d / d` at the distances `d = 2^(2^i)`, `i ≥ 1`, and
 `f d / d²` at all other `d ≥ 3`. The couplings at `d ≤ 2`, which the paper leaves open, are `0`. -/
 def spikes (f u : ℕ → ℝ≥0) (d : ℕ) : ℝ≥0 :=
   if d ≤ 2 then 0

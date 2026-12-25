@@ -12,7 +12,7 @@ apply this twice. In an interval of `D` points usually a positive proportion of 
 large cluster in a window of a fixed radius, and most of these points have a much larger cluster in
 a longer window. So the event `Few`, that an interval of `D` points has few points with a very large
 cluster in the longer window, is unlikely (`real_few_le`), and it occurs at few places of a long
-interval (`prob_dusty_le`).
+interval.
 -/
 
 @[expose] public section

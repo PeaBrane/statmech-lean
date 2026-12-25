@@ -14,8 +14,10 @@ sum. We choose a scale `s` between the two lengths.
 * `exists_scale`: a scale at which few points have a cluster of intermediate size.
 * `one_stretch`: the bound for the mean loss of the largest blocks at such a scale.
 
-This is Section 3 of Y. R. Pei, *Continuity for one-dimensional percolation with irregular couplings
-heavier than the inverse square*, <https://doi.org/10.5281/zenodo.25610510>.
+This is the choice of the scale in Section 4 of Y. R. Pei, *Continuity for one-dimensional
+percolation with irregular couplings heavier than the inverse square*,
+<https://doi.org/10.5281/zenodo.25610510>. It uses the bound of Section 3 in the form
+`exists_real_sdiff_le`.
 -/
 
 @[expose] public section
