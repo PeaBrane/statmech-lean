@@ -93,17 +93,28 @@ The diagonal model requires regularity, the signed chart, wall and point clearan
 matching flux and the other seam conditions. The source and coefficient statements
 alone do not identify the angular operator.
 
-The numerical guarantees above apply once the schedule is placed. In particular one
-must still exhibit a single physical graph for the chosen rounded paths, verify the
-margins and discarded leaves, and iterate the band hypotheses on that graph. The
-geometric cover alone does not supply this graph.
+[CutAddresses](../StatMech/FK/Tiles/CutAddresses.lean) indexes the cut graph by
+bounded words and seed labels. [ScheduleScale](../StatMech/FK/Tiles/ScheduleScale.lean)
+rounds the band width at each mesh before making the diagonal products. It leaves
+the axis entries unchanged. [PhysicalTree](../StatMech/FK/Tiles/PhysicalTree.lean)
+constructs the frame and original price labels at every address. Clearance at
+enabled prefixes and the tests at the entries suffice for all the median descendants.
+[SiteCount](../StatMech/FK/Tiles/SiteCount.lean) bounds sites plus one and the number
+of tips by $\max((8+N)2^{h+d}+1,2k2^{h+d})$ for $N$ distant points, $k$ initial
+slits and depth limits $h,d$.
+
+[TestBudget.scheduledData](../StatMech/FK/Tiles/ScheduledData.lean) combines that
+construction with the polygon exits, the lower comparison and the terminal tests.
+The graph must realize the rounded paths, including the discarded halves that the
+placement tests can request. The common geometry, clearance, legal entries and
+placement across periods still need witnesses for the intended probes.
 
 ## What is checked at a leaf
 
 | Step | Checked reduction | Input still needed |
 | --- | --- | --- |
 | Geometry and baseline | [Polygon](../StatMech/FK/Tiles/Polygon.lean) derives charges, regularity and mark counts. [TagTransport](../StatMech/FK/Tiles/TagTransport.lean) carries original log costs on unused off-wall bases. This leaves the stencil unchanged. [PlacedBand](../StatMech/FK/Tiles/PlacedBand.lean) uses the same diagonals for the physical walls and the labels. | Polygon, paths, intact string patches, matching costs on the actual fragments and the lower bound on the root normalization. |
-| (I1) | [SiteBoxes](../StatMech/FK/Tiles/SiteBoxes.lean) separates the two banks and the distant points from each other and from tip arcs. [SlitComparison](../StatMech/FK/Tiles/SlitComparison.lean) compares both laws with exponent $2+\#\mathrm{tips}+\lfloor\#\mathrm{marked\ banks}/2\rfloor$, independent of wall length. | The requisite conditional density estimate on the induced FK network and its identification with the intended boundary law. |
+| (I1) | [SiteBoxes](../StatMech/FK/Tiles/SiteBoxes.lean) separates the two banks and the distant points from each other and from tip arcs. [SlitComparison](../StatMech/FK/Tiles/SlitComparison.lean) compares both laws with exponent $2+\#\mathrm{tips}+\lfloor\#\mathrm{marked\ banks}/2\rfloor$, independent of wall length. | Two lattice crossing estimates for the upper comparison, the tip comparison and identification of the original law. See below. |
 | (I2) | [BoxSupport](../StatMech/FK/Tiles/BoxSupport.lean) propagates support through axis cuts. [PatchGrid](../StatMech/FK/Tiles/PatchGrid.lean) covers $J$ boxes of radius $Br$ with $J(12B+1)^2+12$ buffered patches, including both winding directions. | Initial support, control of any rerouting in norm children and uniform crossing tails. |
 | (I3)–(I5) | [LeafData](../StatMech/FK/Tiles/LeafData.lean) transfers FK means to the capped law. [FeatureBudget](../StatMech/FK/Tiles/FeatureBudget.lean) chooses constants for the two fixed charge lists and [SignedCopies](../StatMech/FK/Tiles/SignedCopies.lean) tracks both signs. | The one-site, moment, tip and surface estimates and the scalar rectangle, cylinder and strict arm bounds. |
 | (I6) | [AngleBound](../StatMech/FK/Tiles/AngleBound.lean) derives the squared inequality from Gram data and a bound on the combined operator. [PlaneTransfer](../StatMech/FK/Tiles/PlaneTransfer.lean) transfers finitely many reachable steps with slack. | Physical kernel identities, the angular norm estimate and the fixed-mesh limits used by the transfer. |
@@ -118,11 +129,38 @@ tails, mark and point bounds, and the tip and fragment prices.
 and the lower tip estimate from the shell tails, with exponent $\log(2C)/\log 2$
 for shell prefactor $C\ge1$. The raw uniform FK estimates remain inputs.
 
-[BandSurface](../StatMech/FK/Tiles/BandSurface.lean) transports the records of the
-original costs through both kinds of cut. A price identity does not imply the census
-of actual tips and fragments. Distinct multiplicities can have identical total cost,
-even zero. A use of the per-fragment bounds still needs that census and a comparison
-with the original root normalization.
+[SlitCosts](../StatMech/FK/Tiles/SlitCosts.lean) uses the transported census of
+intervals, both tips per interval and the original prices. One budget covers the
+two product inequalities even if their separate losses have different signs.
+This still uses the isolated slit estimates and comparison of the total surface.
+
+### From crossings to density
+
+[OccupationCorners](../StatMech/FK/Tiles/OccupationCorners.lean) applies the
+[extreme odds argument](https://github.com/TheoryLandscape/three-dimensional-ising-model-lean/blob/556d5061f6ba8ddf87e684cc077620ae24f5ca06/UniqueCFT/Analysis/OddsExtreme.lean#L46-L73)
+to the table of **occupied bonds**. Positive association for the FK mass gives
+ordered minors after marginalization. The four extreme entries control all pairs
+of patterns, including incomparable pairs. Only then are occupations converted
+to switches. The argument works for real cluster weights $q=d^2\ge1$.
+
+[ScreenHub](../StatMech/FK/Tiles/ScreenHub.lean) permits one shared vertex between
+the separated parts. Only the path test detaches its incidences. The masses
+keep all their wires. [BankAnnuli](../StatMech/FK/Tiles/BankAnnuli.lean) gives
+a simultaneous upper comparison at all points and marks of a regular capped
+diagram. The two inputs bound the probability of **no ordinary occupied crossing**
+from below by $1/C$ in a checker square annulus and $1/W$ in a half-annulus.
+The mass wires the indicated boundary, including the floor for the half-annulus.
+The cost is at most $\log\max(W,3^{276},C^{68})$. These crossing inputs are
+outside the current Lean proof. For the related critical planar quad estimate
+see [Duminil-Copin, Manolescu and Tassion, Theorem 1.2](https://arxiv.org/pdf/2007.14707v2#page=4).
+
+[PointDensity](../StatMech/FK/Tiles/PointDensity.lean) gives the opposite
+comparison at an original point for $r\ge36$ and cutoffs at most $r$. Passing
+to the cap measure costs three changes of law, giving $d^{3m}C^{68}$ for
+reference exponent $m$. The estimate survives any supplied local limit of
+the original capped laws. [CutoffBaseline](../StatMech/FK/Tiles/CutoffBaseline.lean)
+uses one joint reading of all sites. It still needs the correct original
+normalization, tip densities and single-site lower bounds.
 
 The direct sum of current point costs fails as a general solution to the unrestricted cut
 condition. [Baseline](../StatMech/FK/Tiles/Baseline.lean) exhibits a seam with incompatible
@@ -158,7 +196,9 @@ can be fixed within their rounding windows on a common subsequence. The remainin
 sets with bounded list lengths. A second subsequence fixes all lists simultaneously,
 including repetitions. [sample_of_tree](../StatMech/FK/Tiles/TreeSample.lean) transfers
 the result to the full-sequence root value. It requires a finite graph with the given
-cut histories and lattice data. Only the selected fixed sums need the angular estimate.
+cut histories and lattice data. [sample_of_schedule](../StatMech/FK/Tiles/ScheduledSample.lean) uses the actual
+products of the cut graph for this step. Only the selected fixed sums need the
+angular estimate.
 
 For (I6), [AngularOperator](../StatMech/FK/Tiles/AngularOperator.lean) derives that
 estimate from the two Gram identities, the grouped kernel, a phase bound, available
