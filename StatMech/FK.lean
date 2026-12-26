@@ -35,8 +35,15 @@ public import StatMech.FK.Separation
 public import StatMech.FK.Separation.Volume
 public import StatMech.FK.SquareDuality
 public import StatMech.FK.SquareOrthogonal
+public import StatMech.FK.Tiles.AngleBound
+public import StatMech.FK.Tiles.Baseline
+public import StatMech.FK.Tiles.BranchCuts
+public import StatMech.FK.Tiles.FoldIntervals
+public import StatMech.FK.Tiles.LiftSeams
 public import StatMech.FK.Tiles.MixedDifference
 public import StatMech.FK.Tiles.Move
+public import StatMech.FK.Tiles.PlaneDomination
+public import StatMech.FK.Tiles.PlaneTransfer
 public import StatMech.FK.Translate
 public import StatMech.Potts.FloodCylinders
 public import StatMech.Potts.RingRatios
