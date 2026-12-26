@@ -1,7 +1,7 @@
 module
 
 public import StatMech.FK.Tiles.Boxes
-import StatMech.FK.Tiles.Geometry
+public import StatMech.FK.Tiles.Geometry
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -61,15 +61,19 @@ private theorem same_mark {D E : Diagram M} {lam : ℝ} {v : Tile M} {l : List �
     simp only [mark, h.string, hs]
   · simp only [mark, ite_eq_right (off i c), ite_eq_right (off i' c'), h.source]
 
-private def arity (i : Bool) : ℕ := if i then 3 else 1
+/-- Number of alternatives to the default at each path end. -/
+def arity (i : Bool) : ℕ := if i then 3 else 1
 
-private def unpack : Fin 4 → Fin 2 × Fin 2 := ![(0, 0), (0, 1), (1, 0), (1, 1)]
+/-- Decode the choice of direction and step at the first path end. -/
+def unpack : Fin 4 → Fin 2 × Fin 2 := ![(0, 0), (0, 1), (1, 0), (1, 1)]
 
-private def coeff : ∀ i, Fin (arity i + 1) → ℂ
+/-- The phase is attached only to the first path end. -/
+def coeff : ∀ i, Fin (arity i + 1) → ℂ
   | true, k => Complex.I ^ ((unpack k).1 : ℕ)
   | false, _ => 1
 
-private def boxes (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
+/-- The two independent families in the original order, before any cuts. -/
+def boxes (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
     (a : Fin 2 → ℤ) (b : ℤ) : Boxes M Bool where
   arity := arity
   center i := if i then pathEnd v l else pathEnd v m
@@ -109,13 +113,10 @@ end StencilBoxes
 
 open StencilBoxes
 
-/-- The eight terms of a mixed stencil are a product of two local choices, with their
-coefficients and multiplicities. The centres are the ends of the two common prefixes. -/
-theorem stencil_boxes (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
+/-- Use the specified factors when the same choices are needed at several periods. -/
+theorem StencilBoxes.terms_perm (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
     (a : Fin 2 → ℤ) (b : ℤ) :
-    ∃ p : Boxes M Bool, p.center true = pathEnd v l ∧ p.center false = pathEnd v m ∧
-      (D.stencilTerms lam v l m a b).Perm p.terms := by
-  refine ⟨boxes D lam v l m a b, rfl, rfl, ?_⟩
+    (D.stencilTerms lam v l m a b).Perm (boxes D lam v l m a b).terms := by
   have hc (x : Assignment arity) :
       (∏ i, coeff i (x i)) = Complex.I ^ ((unpack (x true)).1 : ℕ) := by
     rw [Fintype.prod_bool]
@@ -124,5 +125,13 @@ theorem stencil_boxes (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
   refine List.Perm.trans ?_ (choices_perm.map _)
   rw [List.map_map]
   rfl
+
+/-- The eight terms of a mixed stencil are a product of two local choices, with their
+coefficients and multiplicities. The centres are the ends of the two common prefixes. -/
+theorem stencil_boxes (D : Diagram M) (lam : ℝ) (v : Tile M) (l m : List ℤ)
+    (a : Fin 2 → ℤ) (b : ℤ) :
+    ∃ p : Boxes M Bool, p.center true = pathEnd v l ∧ p.center false = pathEnd v m ∧
+      (D.stencilTerms lam v l m a b).Perm p.terms :=
+  ⟨boxes D lam v l m a b, rfl, rfl, terms_perm D lam v l m a b⟩
 
 end StatMech.Tiles.Diagram
