@@ -17,14 +17,15 @@ open Diagram DiamondCover
 
 variable {M r : ℕ} {b : ZMod 2} {p : ℤ × ℤ}
 
--- Index each touching tile by the side where the checker turn starts.
-private def arcTile (p : ℤ × ℤ) : Fin 4 → ℤ × ℤ :=
+/-- Index each touching tile by the side where the checker turn starts. -/
+def arcTile (p : ℤ × ℤ) : Fin 4 → ℤ × ℤ :=
   ![(p.1 - 1, p.2 - 1), (p.1, p.2 - 1), p, (p.1 - 1, p.2)]
 
-private def arcIn (f : Flag M) (p : ℤ × ℤ) (i : Fin 4) : Flag M :=
+/-- Incoming flag of the corresponding checker turn. -/
+def arcIn (f : Flag M) (p : ℤ × ℤ) (i : Fin 4) : Flag M :=
   lift f (arcTile p i) i
 
-private theorem pass_arcIn (he : Even M) (f : Flag M) (p : ℤ × ℤ) (i : Fin 4) :
+theorem pass_arcIn (he : Even M) (f : Flag M) (p : ℤ × ℤ) (i : Fin 4) :
     pass (checker he (colour he (arcIn f p i))) (arcIn f p i) =
       opp (arcIn f p (i + 3)) := by
   have step : arcTile p (i + 3) + dir (i + 3) = arcTile p i := by
@@ -38,7 +39,7 @@ private theorem arc_strip (hp : Core r b p) (hy : 0 < p.2) (i : Fin 4) :
   simp only [Core, radius, max_lt_iff, abs_lt] at hp
   fin_cases i <;> simp [Strip, arcTile] <;> omega
 
-private theorem arc_side (hp : Primal b p) (i : Fin 4) :
+theorem arc_side (hp : Primal b p) (i : Fin 4) :
     west b (arcTile p i) = p ∨ east b (arcTile p i) = p := by
   fin_cases i
   · right
@@ -58,13 +59,13 @@ private theorem arc_side (hp : Primal b p) (i : Fin 4) :
       omega
     simp [east, arcTile, h]
 
-private theorem west_zero {f : Flag M} {he : Even M} (col : Colours he f)
+theorem west_zero {f : Flag M} {he : Even M} (col : Colours he f)
     (hp : Primal (parity he f) p) : colour he (lift f p 2) = 0 := by
   have shift : ∀ i : Fin 4, ((2 + i + 1).val : ZMod 2) = ((0 + i + 1).val : ZMod 2) := by
     decide
   simpa only [colour, lift, shift] using (col p).mp hp
 
-private theorem arc_zero {f : Flag M} {he : Even M} (col : Colours he f)
+theorem arc_zero {f : Flag M} {he : Even M} (col : Colours he f)
     (hp : Primal (parity he f) p) (i : Fin 4) : colour he (arcIn f p i) = 0 := by
   have step (j : Fin 4) : colour he (arcIn f p j) = colour he (arcIn f p (j + 3)) := by
     have e := congrArg (colour he) (pass_arcIn he f p j)
@@ -78,18 +79,15 @@ private theorem arc_zero {f : Flag M} {he : Even M} (col : Colours he f)
 
 variable [NeZero M] {D : Diagram M} {cap : Flag M → Flag M} {f : Flag M}
 
-private theorem arc_orbit (hD : D.Regular r) (hc : D.Caps cap) (pan : Panel D f r)
-    (col : Colours hD.even f) (hp : Core r (parity hD.even f) p) (hy : 0 < p.2)
+/-- With the four incident turns free of walls, the checker component cannot
+leave these four tiles, regardless of the remaining wiring. -/
+theorem arc_orbit_free (hD : D.Regular r) (hc : D.Caps cap) (col : Colours hD.even f)
+    (hp : Primal (parity hD.even f) p) (free : ∀ i, ¬D.wall (arcIn f p i))
     {g : Flag M} (hg : D.port cap (checker hD.even 0) g = vertex D cap hD.even f p) :
     ∃ i, g = arcIn f p i ∨ g = pass (checker hD.even 0) (arcIn f p i) := by
   let σ := checker hD.even 0
   have turn (i : Fin 4) : pass σ (arcIn f p i) = opp (arcIn f p (i + 3)) := by
-    simpa only [σ, arc_zero col hp.1 i] using pass_arcIn hD.even f p i
-  have free (i : Fin 4) : ¬D.wall (arcIn f p i) := by
-    obtain ⟨hl, hu, hn, ht⟩ := arc_strip hp hy i
-    intro hw
-    obtain ⟨h, rfl⟩ := (pan _ (abs_le.mpr ⟨hl, hu.le⟩) hn ht.le i).mp hw
-    exact hy.ne' h
+    simpa only [σ, arc_zero col hp i] using pass_arcIn hD.even f p i
   have hm := mem_loopOf.mp ((port_eq_iff hD.wall_opp hc).mp hg.symm)
   clear hg
   induction hm with
@@ -109,6 +107,17 @@ private theorem arc_orbit (hD : D.Regular r) (hc : D.Caps cap) (pan : Panel D f 
       · exact (free i hw).elim
       · rw [turn, hD.wall_opp] at hw
         exact (free _ hw).elim
+
+private theorem arc_orbit (hD : D.Regular r) (hc : D.Caps cap) (pan : Panel D f r)
+    (col : Colours hD.even f) (hp : Core r (parity hD.even f) p) (hy : 0 < p.2)
+    {g : Flag M} (hg : D.port cap (checker hD.even 0) g = vertex D cap hD.even f p) :
+    ∃ i, g = arcIn f p i ∨ g = pass (checker hD.even 0) (arcIn f p i) := by
+  have free (i : Fin 4) : ¬D.wall (arcIn f p i) := by
+    obtain ⟨hl, hu, hn, ht⟩ := arc_strip hp hy i
+    intro hw
+    obtain ⟨h, rfl⟩ := (pan _ (abs_le.mpr ⟨hl, hu.le⟩) hn ht.le i).mp hw
+    exact hy.ne' h
+  exact arc_orbit_free hD hc col hp.1 free hg
 
 -- Keep the scale and mark in the chart interface. Their role here is to supply the panel.
 set_option linter.unusedVariables false in

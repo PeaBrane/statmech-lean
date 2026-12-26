@@ -47,10 +47,12 @@ public import StatMech.FK.Tiles.FoldIntervals
 public import StatMech.FK.Tiles.FrozenPlacement
 public import StatMech.FK.Tiles.LeafThreshold
 public import StatMech.FK.Tiles.LiftSeams
+public import StatMech.FK.Tiles.LowerAllowance
 public import StatMech.FK.Tiles.MarkedDirections
 public import StatMech.FK.Tiles.MedianSupport
 public import StatMech.FK.Tiles.MixedDifference
 public import StatMech.FK.Tiles.Move
+public import StatMech.FK.Tiles.OneMesh
 public import StatMech.FK.Tiles.PivotSources
 public import StatMech.FK.Tiles.PivotTypes
 public import StatMech.FK.Tiles.PlaneDomination

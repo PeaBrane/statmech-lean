@@ -16,7 +16,8 @@ open Diagram DiamondCover Classical
 
 variable {M r : ℕ} [NeZero M] {D : Diagram M} {cap : Flag M → Flag M} {f : Flag M}
 
-private theorem frame_ends (hD : D.Regular r) (hc : D.Caps cap) (σ : Tile M → Bool)
+/-- The physical bond has these two ports in any rotation of the tile frame. -/
+theorem frame_ends (hD : D.Regular r) (hc : D.Caps cap) (σ : Tile M → Bool)
     (f : Flag M) (t : ℤ × ℤ) :
     Ends (D.network cap σ) (place f t)
       (D.port cap σ (lift f t 2)) (D.port cap σ (lift f t 0)) := by
@@ -43,7 +44,8 @@ private theorem cross_free (hD : D.Regular r) (hc : D.Caps cap) (pan : Panel D f
   have hw := Bool.eq_false_iff.mpr fun h ↦ ha ((pan t hx hy ht.le a).mp h).2
   exact port_eq hD.wall_opp hc (.inl (.inr ⟨hw, rfl⟩))
 
-private theorem west_turn (hD : D.Regular r) (hc : D.Caps cap) (col : Colours hD.even f)
+/-- The checker turn at the left edge selects the adjacent horizontal flag. -/
+theorem west_turn (hD : D.Regular r) (hc : D.Caps cap) (col : Colours hD.even f)
     (t : ℤ × ℤ) :
     D.port cap (checker hD.even 0) (lift f t 2) =
       D.port cap (checker hD.even 0) (lift f t (if Primal (parity hD.even f) t then 3 else 1)) := by

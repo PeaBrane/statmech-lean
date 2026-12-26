@@ -105,16 +105,27 @@ slits and depth limits $h,d$.
 
 [TestBudget.scheduledData](../StatMech/FK/Tiles/ScheduledData.lean) combines that
 construction with the polygon exits, the lower comparison and the terminal tests.
-The graph must realize the rounded paths, including the discarded halves that the
-placement tests can request. The common geometry, clearance, legal entries and
-placement across periods still need witnesses for the intended probes.
+This construction uses a graph that covers the discarded halves too.
+
+There is a second route through (I7).
+[EntryPaths.table](../StatMech/FK/Tiles/EntryPaths.lean) needs only one retained
+path per terminal job. It uses shared row cuts, clear splits, bounded encodings of
+the cuts and an ordered readout with the diagonal tests at each chosen entry.
+Each discarded sibling needs its own leaf bound. An empty list of active copies
+does not make the underlying diagram empty.
+[FiniteGuards](../StatMech/FK/Tiles/FiniteGuards.lean) trims the guard set while
+preserving the selected copies and the diagonal tests. For signed rows bounded by
+$L$, [GridCode](../StatMech/FK/Tiles/FiniteInventories.lean) has at most
+$4^{2L+1}$ labels. The alphabet can grow with the mesh index but must work across
+periods. Existence of these paths and readouts with uniform geometric and cost
+bounds for the intended probes remains to be shown in Lean.
 
 ## What is checked at a leaf
 
 | Step | Checked reduction | Input still needed |
 | --- | --- | --- |
 | Geometry and baseline | [Polygon](../StatMech/FK/Tiles/Polygon.lean) derives charges, regularity and mark counts. [TagTransport](../StatMech/FK/Tiles/TagTransport.lean) carries original log costs on unused off-wall bases. This leaves the stencil unchanged. [PlacedBand](../StatMech/FK/Tiles/PlacedBand.lean) uses the same diagonals for the physical walls and the labels. | Polygon, paths, intact string patches, matching costs on the actual fragments and the lower bound on the root normalization. |
-| (I1) | [SiteBoxes](../StatMech/FK/Tiles/SiteBoxes.lean) separates the two banks and the distant points from each other and from tip arcs. [SlitComparison](../StatMech/FK/Tiles/SlitComparison.lean) compares both laws with exponent $2+\#\mathrm{tips}+\lfloor\#\mathrm{marked\ banks}/2\rfloor$, independent of wall length. | Two lattice crossing estimates for the upper comparison, the tip comparison and identification of the original law. See below. |
+| (I1) | [SiteBoxes](../StatMech/FK/Tiles/SiteBoxes.lean) separates the two banks and the distant points from each other and from tip arcs. [SlitComparison](../StatMech/FK/Tiles/SlitComparison.lean) compares both laws with exponent $2+\#\mathrm{tips}+\lfloor\#\mathrm{marked\ banks}/2\rfloor$, independent of wall length. | Bulk, wall and slit-sector crossing estimates and identification of the original law. See below. |
 | (I2) | [BoxSupport](../StatMech/FK/Tiles/BoxSupport.lean) propagates support through axis cuts. [PatchGrid](../StatMech/FK/Tiles/PatchGrid.lean) covers $J$ boxes of radius $Br$ with $J(12B+1)^2+12$ buffered patches, including both winding directions. | Initial support, control of any rerouting in norm children and uniform crossing tails. |
 | (I3)–(I5) | [LeafData](../StatMech/FK/Tiles/LeafData.lean) transfers FK means to the capped law. [FeatureBudget](../StatMech/FK/Tiles/FeatureBudget.lean) chooses constants for the two fixed charge lists and [SignedCopies](../StatMech/FK/Tiles/SignedCopies.lean) tracks both signs. | The one-site, moment, tip and surface estimates and the scalar rectangle, cylinder and strict arm bounds. |
 | (I6) | [AngleBound](../StatMech/FK/Tiles/AngleBound.lean) derives the squared inequality from Gram data and a bound on the combined operator. [PlaneTransfer](../StatMech/FK/Tiles/PlaneTransfer.lean) transfers finitely many reachable steps with slack. | Physical kernel identities, the angular norm estimate and the fixed-mesh limits used by the transfer. |
@@ -157,10 +168,21 @@ see [Duminil-Copin, Manolescu and Tassion, Theorem 1.2](https://arxiv.org/pdf/20
 [PointDensity](../StatMech/FK/Tiles/PointDensity.lean) gives the opposite
 comparison at an original point for $r\ge36$ and cutoffs at most $r$. Passing
 to the cap measure costs three changes of law, giving $d^{3m}C^{68}$ for
-reference exponent $m$. The estimate survives any supplied local limit of
-the original capped laws. [CutoffBaseline](../StatMech/FK/Tiles/CutoffBaseline.lean)
-uses one joint reading of all sites. It still needs the correct original
-normalization, tip densities and single-site lower bounds.
+reference exponent $m$. [TipAnnuli](../StatMech/FK/Tiles/TipAnnuli.lean) handles the slit tips for every
+admissible cap. The comparison uses an annulus slit along the negative horizontal
+radius. The law wires both rims and both banks together. The path test uses
+ordinary occupied edges between radii $r+2$ and $2r-2$. A uniform lower bound
+$1/S$ on the probability of no such path, for both parities and $r\ge8$,
+gives an upper comparison with factor $d^{2m}S$ and a lower one with $d^{3m}S$.
+
+[CapCompact](../StatMech/FK/Tiles/CapCompact.lean) extracts one subsequence for
+all finite switch readings. Given growing regular capped slit volumes with a
+common reference bound, matching sites and enough room for the window,
+[RootWindow](../StatMech/FK/Tiles/RootWindow.lean) obtains a simultaneous
+lower comparison with factor $d^{3m}\max(C^{68},S)$ for $r\ge36$. Every site in
+the cutoff product reads a switch in the window. The limit still needs the
+prescribed slit connections and normalization. [RootEvents.of_window](../StatMech/FK/Tiles/RootWindow.lean)
+uses the single-site lower bounds and surface comparison for that same law.
 
 The direct sum of current point costs fails as a general solution to the unrestricted cut
 condition. [Baseline](../StatMech/FK/Tiles/Baseline.lean) exhibits a seam with incompatible
@@ -199,6 +221,19 @@ the result to the full-sequence root value. It requires a finite graph with the 
 cut histories and lattice data. [sample_of_schedule](../StatMech/FK/Tiles/ScheduledSample.lean) uses the actual
 products of the cut graph for this step. Only the selected fixed sums need the
 angular estimate.
+
+[TestBudget.direct_of_tables](../StatMech/FK/Tiles/OneMesh.lean) combines the
+second placement route with this transfer. At fixed mesh, sufficiently large
+periods must each admit one valid table with an accepted placement and bounds for
+its live terminal products. There is one retained path per terminal job, so the
+number of paths need not be two. A subsequence fixes the table, cut coordinates
+and actual sums. The proof uses validity, acceptance and terminal bounds
+internally. Callers needing those witnesses for the angular step must retain
+them during selection. The angular inequalities for the selected sums then
+suffice for the original eight plane readings. This uses the square reference law, fixed projected
+routes and one common upper bound $b$ on the normalized cutoff expression
+$Z\,\mathbb E_\nu[\mathrm{tilt}]$. The positive law $\nu$ and $Z$ must work across
+periods. Compactness alone does not prove this comparison for $b=B_g$.
 
 For (I6), [AngularOperator](../StatMech/FK/Tiles/AngularOperator.lean) derives that
 estimate from the two Gram identities, the grouped kernel, a phase bound, available
