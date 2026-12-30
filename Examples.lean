@@ -9,6 +9,20 @@ noncomputable section
 
 namespace Examples
 
+-- With zero off-diagonal correlation, the two diagonal terms still give half the overlap.
+example (μ : Weight (Bool → Bool))
+    (h : (μ.expect fun σ ↦ Tilt.sign (σ true) * Tilt.sign (σ false)) = 0) :
+    (μ.expect fun σ ↦ μ.expect fun τ ↦ SpinGlass.siteOverlap σ τ ^ 2) = 1 / 2 := by
+  have h' : (μ.expect fun σ ↦ Tilt.sign (σ false) * Tilt.sign (σ true)) = 0 := by
+    simpa only [mul_comm] using h
+  have diag (a : Bool) : Tilt.sign a * Tilt.sign a = 1 := by cases a <;> simp [Tilt.sign]
+  rw [SpinGlass.expect_siteOverlap_sq]
+  norm_num [Fintype.sum_bool, diag, h, h']
+
+-- Two equal blocks can lose their entire overlap on merging.
+example : SpinGlass.mergeLoss Tilt.sign = 1 := by
+  norm_num [SpinGlass.mergeLoss, Fintype.sum_bool, Tilt.sign]
+
 def twoSites : Network Bool Unit := ⟨fun _ => false, fun _ => true⟩
 
 -- Zero bonds leave two singletons. Global charge zero is insufficient.
