@@ -188,15 +188,6 @@ def mixed := B.square B.a B.b B.c
 def corr (u : Fin B.sites → Fin B.states → ℝ) (i j : Fin B.sites) :=
   B.w.expect fun σ ↦ u i σ * u j σ
 
-private theorem expect_sum {X I : Type*} [Fintype X] [Fintype I]
-    (w : Weight X) (f : I → X → ℝ) :
-    w.expect (fun σ ↦ ∑ i, f i σ) = ∑ i, w.expect (f i) := by
-  simp only [Weight.expect, smul_eq_mul, mul_sum]
-  rw [sum_comm]
-
-private theorem expect_mul {X : Type*} [Fintype X] (w : Weight X) (c : ℝ) (f : X → ℝ) :
-    w.expect (fun σ ↦ c * f σ) = c * w.expect f := w.expect_smul c f
-
 /-- Replica independence turns the box square into a double sum of products of
 one-replica correlations. -/
 theorem square_eq (u v : Fin B.sites → Fin B.states → ℝ) (c : Fin B.sites → ℝ) :
@@ -212,10 +203,10 @@ theorem square_eq (u v : Fin B.sites → Fin B.states → ℝ) (c : Fin B.sites 
   have he' (i j) :
       B.w.expect (fun σ ↦ c i * c j * (u i σ * u j σ) * B.corr v i j) =
         c i * c j * B.corr u i j * B.corr v i j := by
-    simp_rw [mul_comm _ (B.corr v i j), expect_mul]
+    simp_rw [mul_comm _ (B.corr v i j), Weight.expect_mul]
     rfl
   unfold square
-  simp_rw [he, expect_mul, expect_sum, expect_mul]
+  simp_rw [he, Weight.expect_mul, Weight.expect_finsetSum, Weight.expect_mul]
   change _ * (∑ i, ∑ j, B.w.expect
     (fun σ ↦ c i * c j * (u i σ * u j σ) * B.corr v i j)) = _
   simp_rw [he']

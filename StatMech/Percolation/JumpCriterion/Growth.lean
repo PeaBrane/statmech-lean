@@ -24,11 +24,8 @@ def lowerGrowth (J : ℕ → ℝ≥0) : ℝ≥0∞ :=
   liminf (fun N : ℕ ↦ ENNReal.ofReal (crossing J N / Real.log N)) atTop
 
 theorem crossing_smul (J : ℕ → ℝ≥0) (β : ℝ≥0) (N : ℕ) :
-    crossing (β • J) N = β * crossing J N := by
-  rw [crossing, crossing, ← _root_.tsum_mul_left]
-  refine tsum_congr fun d ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
-  ring
+    crossing (β • J) N = β * crossing J N :=
+  ScaleChoice.crossing_smul J β N
 
 /-- `C₋` is linear in the couplings. -/
 theorem lowerGrowth_smul (J : ℕ → ℝ≥0) (β : ℝ≥0) :

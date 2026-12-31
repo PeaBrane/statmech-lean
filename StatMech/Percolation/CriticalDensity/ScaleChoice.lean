@@ -67,6 +67,13 @@ theorem exists_inverse_square_bound {β : ℝ}
 /-- The bound for the deficit in `deficit_le`. -/
 def crossing (K : ℕ → ℝ≥0) (N : ℕ) : ℝ := ∑' d, (min (d + 1) N : ℕ) * (K (d + 1) : ℝ)
 
+theorem crossing_smul (J : ℕ → ℝ≥0) (β : ℝ≥0) (N : ℕ) :
+    crossing (β • J) N = β * crossing J N := by
+  rw [crossing, crossing, ← _root_.tsum_mul_left]
+  refine tsum_congr fun d ↦ ?_
+  simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
+  ring
+
 theorem crossing_double (hK : Summable K) {C : ℝ}
     (hC : ∀ d : ℕ, (K (d + 1) : ℝ) ≤ C * (((d + 1 : ℕ) : ℝ) ^ 2)⁻¹) {N : ℕ} (hN : 0 < N) :
     crossing K (2 * N) ≤ crossing K N + C := by

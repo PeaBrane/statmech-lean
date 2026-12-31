@@ -14,9 +14,8 @@ variable {d N : ℕ} {A : Finset (Fin d × Torus d N)} {x y z : Torus d N}
 
 theorem dist_self (x : Torus d N) : torusDist x x = 0 := by simp [torusDist]
 
-theorem dist_comm (x y : Torus d N) : torusDist x y = torusDist y x := by
-  refine sum_congr rfl fun i _ ↦ ?_
-  rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
+theorem dist_comm (x y : Torus d N) : torusDist x y = torusDist y x :=
+  torusDist_comm x y
 
 theorem adj_symm (h : OpenAdj A x y) : OpenAdj A y x := by
   obtain ⟨i, h | h⟩ := h
@@ -73,11 +72,8 @@ theorem mem_near (h : OpenAdj A x y) : y ∈ near x := by
   · exact mem_image.mpr ⟨(i, true), mem_univ _, by simp [h.2]⟩
   · exact mem_image.mpr ⟨(i, false), mem_univ _, by simp [h.2]⟩
 
-theorem dist_triangle (x y z : Torus d N) : torusDist x z ≤ torusDist x y + torusDist y z := by
-  rw [torusDist, torusDist, torusDist, ← sum_add_distrib]
-  refine sum_le_sum fun i _ ↦ ?_
-  rw [← sub_add_sub_cancel (x i) (y i) (z i)]
-  exact (ZMod.natAbs_valMinAbs_add_le _ _).trans (Int.natAbs_add_le _ _)
+theorem dist_triangle (x y z : Torus d N) : torusDist x z ≤ torusDist x y + torusDist y z :=
+  torusDist_triangle x y z
 
 variable [NeZero N]
 
@@ -87,14 +83,8 @@ theorem adj_univ (h : OpenAdj A x y) : OpenAdj univ x y := by
   · exact ⟨i, .inr ⟨mem_univ _, h.2⟩⟩
 
 theorem dist_shift (x : Torus d N) (i : Fin d) : torusDist x (x + shift N i) ≤ 1 := by
-  have h (j : Fin d) : (x j - (x + shift N i) j).valMinAbs.natAbs ≤ if j = i then 1 else 0 := by
-    split_ifs with hj
-    · subst hj
-      have : x j - (x + shift N j) j = -((1 : ℤ) : ZMod N) := by simp [shift]
-      rw [this, ZMod.natAbs_valMinAbs_neg]
-      exact ZMod.natAbs_min_of_le_div_two N _ 1 (by simp) (ZMod.natAbs_valMinAbs_le _)
-    · simp [shift, Pi.single_eq_of_ne hj]
-  exact (sum_le_sum fun j _ ↦ h j).trans (by simp)
+  rw [torusDist_comm]
+  exact torusDist_shift x i
 
 theorem dist_adj (h : OpenAdj A x y) : torusDist x y ≤ 1 := by
   obtain ⟨i, h | h⟩ := h

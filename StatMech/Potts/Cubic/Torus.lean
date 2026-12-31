@@ -31,6 +31,30 @@ def torusNet (d N : ℕ) : Network (Torus d N) (Fin d × Torus d N) where
 /-- Graph distance on the periodic cube. -/
 def torusDist (x y : Torus d N) : ℕ := ∑ i, (x i - y i).valMinAbs.natAbs
 
+theorem torusDist_comm (x y : Torus d N) : torusDist x y = torusDist y x := by
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
+
+theorem torusDist_triangle (x y z : Torus d N) :
+    torusDist x z ≤ torusDist x y + torusDist y z := by
+  rw [torusDist, torusDist, torusDist, ← sum_add_distrib]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [← sub_add_sub_cancel (x i) (y i) (z i)]
+  exact (ZMod.natAbs_valMinAbs_add_le _ _).trans (Int.natAbs_add_le _ _)
+
+theorem torusDist_shift [NeZero N] (x : Torus d N) (i : Fin d) :
+    torusDist (x + shift N i) x ≤ 1 := by
+  have h (j : Fin d) : ((x + shift N i) j - x j).valMinAbs.natAbs ≤ if j = i then 1 else 0 := by
+    rw [Pi.add_apply, add_sub_cancel_left, shift]
+    by_cases hj : j = i
+    · subst hj
+      rw [Pi.single_eq_same, ZMod.valMinAbs_natAbs_eq_min, ite_eq_left rfl]
+      refine (min_le_left _ _).trans ?_
+      rw [ZMod.val_one_eq_one_mod]
+      exact Nat.mod_le _ _
+    · simp [hj]
+  exact (sum_le_sum fun j _ ↦ h j).trans (by simp)
+
 /-- One step of simple random walk. -/
 def avg (f : Torus d N → ℝ) (x : Torus d N) : ℝ :=
   (2 * d : ℝ)⁻¹ * ∑ i, (f (x + shift N i) + f (x - shift N i))

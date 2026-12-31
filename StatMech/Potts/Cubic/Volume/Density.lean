@@ -16,12 +16,12 @@ open Classical Finset
 namespace StatMech.Cubic.Volume
 
 theorem expect_sum {Ω ι : Type*} [Fintype Ω] (μ : Weight Ω) (s : Finset ι) (f : ι → Ω → ℝ) :
-    (μ.expect fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, μ.expect (f i) := by
-  simp only [Weight.expect_prob, mul_sum]
-  exact sum_comm
+    (μ.expect fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, μ.expect (f i) :=
+  μ.expect_finsetSum s f
 
 theorem expect_const_mul {Ω : Type*} [Fintype Ω] (μ : Weight Ω) (a : ℝ) (f : Ω → ℝ) :
-    (μ.expect fun x ↦ a * f x) = a * μ.expect f := μ.expect_smul a f
+    (μ.expect fun x ↦ a * f x) = a * μ.expect f :=
+  μ.expect_mul a f
 
 variable {d L r : ℕ}
 

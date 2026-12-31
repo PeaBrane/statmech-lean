@@ -311,11 +311,8 @@ theorem denseBlocks_of_stretch (hK : Summable K)
 /-! ### The hypothesis along the powers of two -/
 
 theorem crossing_smul (J : ℕ → ℝ≥0) (β : ℝ≥0) (N : ℕ) :
-    crossing (β • J) N = β * crossing J N := by
-  rw [crossing, crossing, ← _root_.tsum_mul_left]
-  refine tsum_congr fun d ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
-  ring
+    crossing (β • J) N = β * crossing J N :=
+  StatMech.Excess.ScaleChoice.crossing_smul J β N
 
 theorem longPart_smul (J : ℕ → ℝ≥0) (β : ℝ≥0) (D N : ℕ) :
     longPart (β • J) D N = β * longPart J D N := by

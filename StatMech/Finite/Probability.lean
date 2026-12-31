@@ -22,6 +22,9 @@ theorem sum_prob : ∑ x, μ.prob x = 1 := by
   rw [← mul_sum]
   exact inv_mul_cancel₀ μ.total_pos.ne'
 
+theorem prob_le_one (x : Ω) : μ.prob x ≤ 1 :=
+  (single_le_sum (fun y _ ↦ μ.prob_nonneg y) (mem_univ x)).trans_eq μ.sum_prob
+
 theorem expect_prob (f : Ω → ℝ) :
     μ.expect f = ∑ x, μ.prob x * f x := by
   simp only [expect, smul_eq_mul, prob, mul_sum, mul_assoc]

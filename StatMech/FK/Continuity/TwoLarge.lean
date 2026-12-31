@@ -161,10 +161,8 @@ end Merge
 variable [Fintype ι] [Fintype E]
 
 theorem expect_sum {Ω κ : Type*} [Fintype Ω] (μ : Weight Ω) (s : Finset κ) (f : κ → Ω → ℝ) :
-    μ.expect (fun ω ↦ ∑ k ∈ s, f k ω) = ∑ k ∈ s, μ.expect (f k) := by
-  unfold Weight.expect
-  simp only [smul_eq_mul, mul_sum]
-  exact sum_comm
+    μ.expect (fun ω ↦ ∑ k ∈ s, f k ω) = ∑ k ∈ s, μ.expect (f k) :=
+  μ.expect_finsetSum s f
 
 /-- The mean of an absolute value, from the second moment. -/
 theorem expect_abs_le {Ω : Type*} [Fintype Ω] (μ : Weight Ω) {f : Ω → ℝ} {k : ℕ} (hk : 0 < k)

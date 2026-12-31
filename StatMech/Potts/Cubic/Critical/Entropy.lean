@@ -17,12 +17,11 @@ section Jensen
 variable {Ω : Type*} [Fintype Ω] (μ : Weight Ω)
 
 theorem expect_mul (a : ℝ) (f : Ω → ℝ) : μ.expect (fun x ↦ a * f x) = a * μ.expect f :=
-  μ.expect_smul a f
+  μ.expect_mul a f
 
 theorem expect_sum {ι : Type*} (s : Finset ι) (f : ι → Ω → ℝ) :
-    μ.expect (fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, μ.expect (f i) := by
-  simp only [Weight.expect_prob, mul_sum]
-  exact sum_comm
+    μ.expect (fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, μ.expect (f i) :=
+  μ.expect_finsetSum s f
 
 theorem exp_expect_le (f : Ω → ℝ) :
     Real.exp (μ.expect f) ≤ μ.expect (fun x ↦ Real.exp (f x)) := by

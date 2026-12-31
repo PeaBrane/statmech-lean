@@ -176,16 +176,6 @@ end Law
 section FiniteLaw
 variable {Ω J : Type*} [Fintype Ω] [Fintype J] (μ : Weight Ω)
 
-private theorem expect_sum (g : J → Ω → ℂ) :
-    μ.expect (fun ω ↦ ∑ j, g j ω) = ∑ j, μ.expect (g j) := by
-  simp only [Weight.expect, Finset.smul_sum]
-  rw [sum_comm]
-
-private theorem expect_mul (c : ℂ) (g : Ω → ℂ) :
-    μ.expect (fun ω ↦ c * g ω) = c * μ.expect g := by
-  simp only [Weight.expect, Complex.real_smul, Finset.mul_sum]
-  exact sum_congr rfl fun _ _ ↦ by ring
-
 private theorem expect_real (g : Ω → ℝ) :
     μ.expect (fun ω ↦ (g ω : ℂ)) = Complex.ofReal (μ.expect g) := by
   simp only [Weight.expect, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_sum]
@@ -193,7 +183,7 @@ private theorem expect_real (g : Ω → ℝ) :
 theorem expect_word (Z : Ω → Fin n → ℂ) (s : Fin n → Bool) :
     μ.expect (fun ω ↦ word s (Z ω)) =
       reconstruct s (fun d ↦ μ.expect (fun ω ↦ probe d (Z ω) ^ n)) := by
-  simp_rw [word_eq, reconstruct, expect_sum, expect_mul, expect_real]
+  simp_rw [word_eq, reconstruct, Weight.expect_finsetSum, Weight.expect_mul, expect_real]
 
 end FiniteLaw
 
@@ -386,7 +376,7 @@ private theorem expect_linear (x : J → ℂ) (b : Fin n → J → Bool) (a : Fi
     (spinLaw M).expect (linearProduct M x b a) =
       ∑ p : Fin n → J, (∏ i, a i (p i)) * M.moment n (fun i ↦ b i (p i)) (x ∘ p) := by
   unfold linearProduct
-  simp_rw [Fintype.prod_sum, prod_mul_distrib, expect_sum, expect_mul]
+  simp_rw [Fintype.prod_sum, prod_mul_distrib, Weight.expect_finsetSum, Weight.expect_mul]
   exact sum_congr rfl fun p _ ↦ congrArg _ (expect_atoms M (fun i ↦ b i (p i)) (x ∘ p))
 
 /-- Finite test sums. Quadrature weights can be included in `f`. -/

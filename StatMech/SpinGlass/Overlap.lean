@@ -54,14 +54,6 @@ theorem overlap_disagreement (i j : V) :
       sum_sub_distrib, μ.sum_prob]
   simp_rw [h, Tilt.sign_xor, lin]
 
-private theorem expect_sum {Ω I : Type*} [Fintype Ω] [Fintype I] (w : Weight Ω) (f : I → Ω → ℝ) :
-    (w.expect fun σ ↦ ∑ i, f i σ) = ∑ i, w.expect (f i) := by
-  simp only [Weight.expect_prob, mul_sum]
-  exact sum_comm
-
-private theorem expect_mul {Ω : Type*} [Fintype Ω] (w : Weight Ω) (a : ℝ) (f : Ω → ℝ) :
-    (w.expect fun σ ↦ a * f σ) = a * w.expect f := w.expect_smul a f
-
 /-- Mean squared overlap equals the mean squared correlation over ordered pairs, diagonal
 included. No independence among the sites of a single configuration is required. -/
 theorem expect_siteOverlap_sq :
@@ -74,7 +66,7 @@ theorem expect_siteOverlap_sq :
     rw [siteOverlap, div_pow, div_eq_inv_mul, sq (∑ _, _)]
     rw [sum_mul]
     simp only [mul_sum]
-  simp_rw [expand, expect_mul, expect_sum, overlap_pair]
+  simp_rw [expand, Weight.expect_mul, Weight.expect_finsetSum, overlap_pair]
 
 end StatMech.SpinGlass
 

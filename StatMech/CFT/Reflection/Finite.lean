@@ -76,18 +76,6 @@ private theorem boxGram_eq (k r : ℕ) (X Y : UpperWord) :
     map_mul, Complex.conj_ofReal]
   ring
 
-private theorem expect_sum {Ω ι : Type} [Fintype Ω] [Fintype ι]
-    (μ : Weight Ω) (f : ι → Ω → ℂ) :
-    μ.expect (fun σ ↦ ∑ i, f i σ) = ∑ i, μ.expect (f i) := by
-  simp only [Weight.expect, Finset.smul_sum]
-  rw [Finset.sum_comm]
-
-private theorem expect_mul {Ω : Type} [Fintype Ω]
-    (μ : Weight Ω) (c : ℂ) (f : Ω → ℂ) :
-    μ.expect (fun σ ↦ c * f σ) = c * μ.expect f := by
-  simp only [Weight.expect, Complex.real_smul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ ↦ by ring
-
 /-- Each free square has a positive reflected kernel at every mesh. -/
 theorem boxGram_positive (k r : ℕ) : PositiveKernel (boxGram k r) := by
   intro ι _ w c
@@ -96,7 +84,7 @@ theorem boxGram_positive (k r : ℕ) : PositiveKernel (boxGram k r) := by
     apply row_positive
     intro σ τ he
     exact Finset.sum_congr rfl fun i _ ↦ by rw [observable_upper k r (w i) σ τ he]
-  simp_rw [boxGram_eq, ← expect_mul, ← expect_sum]
+  simp_rw [boxGram_eq, ← Weight.expect_mul, ← Weight.expect_finsetSum]
   refine h.trans_eq ?_
   apply congrArg (law r).expect
   funext σ

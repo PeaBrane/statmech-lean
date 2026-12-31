@@ -45,7 +45,7 @@ theorem continuous_prob (β : ℝ) (Λ : Finset ι) (a : ↥Λ → Bool) :
     ((model ω.1).weights β Λ ω.2).total_pos.ne').mul (hm a)
 
 theorem prob_le_one {Ω : Type*} [Fintype Ω] (w : Weight Ω) (x : Ω) : w.prob x ≤ 1 :=
-  (single_le_sum (fun y _ ↦ w.prob_nonneg y) (mem_univ x)).trans_eq w.sum_prob
+  w.prob_le_one x
 
 /-- The exponent of the sample `c` relative to the plus sample, a linear form in the couplings. -/
 def form (D : Finset ι) (β : ℝ) (Λ : Finset ι) (c : ↥Λ → Bool) :
